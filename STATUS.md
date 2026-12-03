@@ -1,5 +1,12 @@
 # Weekly Dictation status
 
+## Published — four homepage cards removed, December 2
+
+The owner-requested Maxton grade 5, Aaron grade 5 and both named pretest-prototype cards are removed from **[MeghanGames](https://meghangames.com/)**. Nine cards remain, including Finnbar reading. Live homepage source **9f38cc6**, Worker version `807ed0da-d954-45b7-b0c3-5db2dfa31843`, verified at 100%. All ten public file hashes match; nine supporting files and every remaining card's content/destination are preserved. Desktop and iPad-size local/hosted checks pass. [Exact release, scope and evidence](./docs/homepage-card-removal-2026-12-02.md).
+
+Ready for a one-minute iPad/iMac check: refresh the permanent live homepage and confirm the four cards are gone and the heading says nine. No expiry or unfinished homepage-removal work. Separate application hosts and saved records remain intact. Source is committed/pushed on its task branch; no main merge is claimed. No new test site or routine email was created. Existing app/curriculum work below is unchanged.
+
+
 ## Published — automatic lesson continuation, November 5
 
 **LIVE and verified:** build **5d22107** at [Kindergarten](https://ninjadojo.meghangames.com/family-beta-preview.html?grade=kindergarten) · [Grade 2](https://ninjadojo.meghangames.com/family-beta-preview.html?grade=grade2) · [Grade 5](https://ninjadojo.meghangames.com/family-beta-preview.html?grade=grade5). These are permanent canonical links with no scheduled expiry. Ordinary Writing/Reading now reopen the selected child's confirmed unfinished position, preserving its original source after weekly updates. The extra Activities / Ninja Skills / Progress bar and separate Saved lessons chooser are removed; main challenges, parent settings and scores remain. Grade 2 starts syncing after confirmed teaching milestones.

@@ -1,5 +1,12 @@
 # Weekly Dictation roadmap
 
+## Published — four homepage cards removed, December 2
+
+The owner-requested Maxton grade 5, Aaron grade 5 and both named pretest-prototype cards are removed from **[MeghanGames](https://meghangames.com/)**. Nine cards remain, including Finnbar reading. Live homepage source **9f38cc6**, Worker version `807ed0da-d954-45b7-b0c3-5db2dfa31843`, verified at 100%. All ten public file hashes match; nine supporting files and every remaining card's content/destination are preserved. Desktop and iPad-size local/hosted checks pass. [Exact release, scope and evidence](./docs/homepage-card-removal-2026-12-02.md).
+
+Ready for a one-minute iPad/iMac check: refresh the permanent live homepage and confirm the four cards are gone and the heading says nine. No expiry or unfinished homepage-removal work. Separate application hosts and saved records remain intact. Source is committed/pushed on its task branch; no main merge is claimed. No new test site or routine email was created. Existing app/curriculum work below is unchanged.
+
+
 ## Completed — automatic continuation published November 5
 
 The owner's navigation/continuation request is complete at **ninjadojo.meghangames.com**, live build **5d22107**. Ordinary Writing/Reading restore confirmed unfinished work through their usual entries; the extra three-tab bar and Saved lessons chooser are removed. Main challenges and parent settings/scores remain. Normal PR 77 integration, all ten final-source CI checks, independent release approval, exact package/provider/recovery checks and hosted real-service acceptance are complete. [Publication, retained failures and exact device links](./docs/academy-continuation-release-2026-11-05.md).

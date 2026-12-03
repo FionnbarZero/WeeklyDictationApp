@@ -1,5 +1,10 @@
 # Meghan Games homepage
 
+## December 2 card removal
+
+Published homepage build **9f38cc6** removes the Maxton/Aaron Grade 5 cards and both corresponding pretest-prototype cards. Nine cards remain, including Finnbar reading. Version `807ed0da-d954-45b7-b0c3-5db2dfa31843` is verified live at 100%; all ten public files and desktop/iPad-size rendering match. [Exact publication and one-minute check](../../docs/homepage-card-removal-2026-12-02.md). Historical records below describe earlier homepage states.
+
+
 ## November 4 Academy branding publication
 
 The existing Mandarin card is now published as **Mandarin Ninja Academy**, leading to the approved canonical family app. Homepage version `a1731526-7ea1-4627-a89f-9247bb9e2109`; all ten homepage files and three desktop/iPad layouts verified. Only the card heading, accessible link label and SVG title changed. The ten cards, Saoirse button and all destinations remain intact. [Exact release and handoff](../../docs/academy-homepage-2026-11-04.md). Historical records below describe earlier site states; the current Academy card opens the shared parent account entry.
