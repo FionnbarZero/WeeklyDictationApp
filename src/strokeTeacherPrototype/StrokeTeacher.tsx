@@ -1,3 +1,4 @@
+import { writtenCharacters } from '../learningGames/strokeOrder/writtenCharacters.ts'
 import { ArrowRight, Play } from 'lucide-react'
 import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef, useState } from 'react'
 import { activityClock } from '../activity/activityLifecycle.ts'
@@ -88,7 +89,7 @@ export function StrokeTeacher({
     pinyin,
     meaning,
     wordCharacterIndex: characterIndex,
-    wordCharacterCount: [...word].length,
+    wordCharacterCount: writtenCharacters(word).length,
     audioText: word,
     strokes,
   }
@@ -188,7 +189,7 @@ export function StrokeTeacher({
       gameId={`stroke-order-slay-${profile.id}`}
       title={profile.title}
       eyebrow={profile.eyebrow}
-      progress={`${characterIndex + (comparison ? 1 : 0)}/${[...word].length} completed`}
+      progress={`${characterIndex + (comparison ? 1 : 0)}/${writtenCharacters(word).length} completed`}
       onExit={onExit}
     >
       <section
@@ -204,7 +205,7 @@ export function StrokeTeacher({
       >
         <div className="lg-stroke-roundbar">
           <p className="lg-round-label">
-            Character {characterIndex + 1} / {[...word].length} · Step {step + 1} of {sequence.length}{import.meta.env.VITE_OCT26_REPORTS_PREVIEW === 'true' ? ` · ${strokes.length} strokes` : ''}
+            Character {characterIndex + 1} / {writtenCharacters(word).length} · Step {step + 1} of {sequence.length}{import.meta.env.VITE_OCT26_REPORTS_PREVIEW === 'true' ? ` · ${strokes.length} strokes` : ''}
           </p>
           <div className="lg-phase-steps" aria-label={`Current step: ${TEACHER_STEPS[stage]}`}>
             {['Trace', 'Write', 'Compare'].map((label, index) => (

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { revealAcquisition } from './acquisition/engine.ts'
 import { activityClock } from './activity/activityLifecycle.ts'
-import { writingCharacterGuides } from './application/writingAcquisition/lesson.ts'
+import { writingCharacterGuides, writtenCharacters } from './application/writingAcquisition/lesson.ts'
 import {
   createWritingCommand,
   createWritingProgress,
@@ -259,7 +259,7 @@ function Preview() {
           <StrokeTeacher
             key={`${progress.attemptId}:${position.targetId}:${position.characterIndex}:${resumeVisit}`}
             targetId={target.id}
-            character={[...target.text][position.characterIndex]}
+            character={writtenCharacters(target.text)[position.characterIndex]}
             characterIndex={position.characterIndex}
             word={target.text}
             pinyin={target.pinyin}

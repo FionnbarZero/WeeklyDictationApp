@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { writtenCharacters } from '../src/learningGames/strokeOrder/writtenCharacters.ts'
 import test from 'node:test'
 import { extractGrade5Presentation } from '../src/curriculum/adapters/grade5GoogleSlides.ts'
 import type { SheetsWorkbookPayload, SlidesPresentationPayload } from '../src/curriculum/model.ts'
@@ -113,7 +114,7 @@ test('Sky Writing is a standalone source module with no Kindergarten or persiste
   assert.match(acquisition, /skywriting-workspace skywriting-acquisition/)
   assert.match(acquisition, /data-character-count=\{characterCount\}/)
   assert.match(acquisition, /characterCount=\{characterCount\}/)
-  assert.match(acquisition, /traceText=\{reviewing \|\| !traceTarget \? undefined : word\}/)
+  assert.match(acquisition, /traceText=\{reviewing \|\| !traceTarget \? undefined : characters\.join\(''\)\}/)
   assert.match(acquisition, /traceFont="songti"/)
   assert.match(acquisition, /presentation=\{presentation\}/)
   assert.match(acquisition, /padState=\{padState\}/)
@@ -258,4 +259,9 @@ test('the development font study compares Songti SC Light and Kaiti SC Regular w
   assert.match(moduleStyles, /font-family: "Songti SC", STSong, SimSun, serif;[^}]*font-weight: 300/)
   assert.match(moduleStyles, /font-family: "Kaiti SC", STKaiti, KaiTi, serif;[^}]*font-weight: 400/)
   assert.doesNotMatch(productionEntries, /skywritingFontComparison|skywriting-font-comparison/)
+})
+
+test('sentence frames keep stroke lanes only for characters the child writes', () => {
+  assert.deepEqual(writtenCharacters('从…到…'), ['从', '到'])
+  assert.deepEqual(writtenCharacters('从…来'), ['从', '来'])
 })

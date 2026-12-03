@@ -1,3 +1,4 @@
+import { writtenCharacters } from '../../learningGames/strokeOrder/writtenCharacters.ts'
 import { acquisitionDigest } from '../../acquisition/persistence/identity.ts'
 import type { Dataset } from '../../domain/contracts.ts'
 import { strokeOrderGuide } from '../../familyBeta/strokeOrderSlay.ts'
@@ -6,7 +7,7 @@ import { withDictationContent } from '../../ninjaSkills/dictationContent.ts'
 import { withSupplementalContent } from '../../ninjaSkills/supplemental.ts'
 import { COPY_MEMORY_WRITING_POLICY } from '../../writingAcquisition/correctionStrategy.ts'
 
-export { COPY_MEMORY_WRITING_POLICY }
+export { COPY_MEMORY_WRITING_POLICY, writtenCharacters }
 
 export const WRITING_TEACHER_POLICY = 'grade2-six-step-v4' as const
 // Keep the approved preview's exact pinned identity when integrating its sequence.
@@ -42,8 +43,8 @@ export function writingTeacherStepCount(lesson: Pick<WritingLesson, 'policy'>) {
 }
 
 export function writingCharacterGuides(text: string) {
-  const characters = [...text]
-  if (!/^[\p{Script=Han}]{1,4}$/u.test(text))
+  const characters = writtenCharacters(text)
+  if (!/^[\p{Script=Han}]{1,4}$/u.test(characters.join('')))
     throw new Error(`Writing target “${text}” must contain one to four Chinese characters. Nothing was skipped.`)
   return characters.map((character, index) => {
     try {

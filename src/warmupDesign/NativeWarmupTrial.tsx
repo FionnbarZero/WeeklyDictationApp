@@ -3,7 +3,7 @@ import { Headphones } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { activityClock } from '../activity/activityLifecycle.ts'
 import { promptAudioCompleted, stopPromptAudio, type PromptAudioAttempt } from '../audio/promptAudio.ts'
-import { writingCharacterGuides } from '../application/writingAcquisition/lesson.ts'
+import { writingCharacterGuides, writtenCharacters } from '../application/writingAcquisition/lesson.ts'
 import type { Word } from '../domain.ts'
 import { previewProfile } from '../familyBeta/runtime.ts'
 import { withScrollsWrite } from '../familyBeta/scrollsCompletion.ts'
@@ -78,7 +78,7 @@ export default function NativeWarmupTrial({
   const request = useRef(0)
   const speak = useRef(onSpeakWord)
   speak.current = onSpeakWord
-  const lengths = useMemo(() => [[...word.text].length], [word.text])
+  const lengths = useMemo(() => [writtenCharacters(word.text).length], [word.text])
   const guideResult = useMemo(() => {
     try {
       return { guides: writingCharacterGuides(word.text), error: '' }
@@ -259,7 +259,7 @@ export default function NativeWarmupTrial({
               round={{
                 id: `${word.id}:${state.character}`,
                 targetId: word.id,
-                targetText: [...word.text][state.character],
+                targetText: writtenCharacters(word.text)[state.character],
                 word: word.text,
                 pinyin: '',
                 meaning: '',

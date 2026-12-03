@@ -53,7 +53,7 @@ function selectedScope(
   const generated = cohort.terms.some((term) => eligibleGameTier(id, term.tier) && term.supplementalVersion)
   return {
     selection: { policyVersion: GAME_POLICY_VERSION, visit, available, eligible, included },
-    scopeNote: `${included} of ${available} source targets this round; ${eligible} have usable content. Completed visits rotate the usable subset.${generated ? ' Supporting language is generated and validated, not teacher-authored.' : ''}`,
+    scopeNote: `${included} of ${available} source targets this round; ${eligible} have usable content.${generated ? ' Supporting language is generated and validated, not teacher-authored.' : ''}`,
   }
 }
 

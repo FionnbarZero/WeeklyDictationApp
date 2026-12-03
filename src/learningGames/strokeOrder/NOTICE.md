@@ -12,6 +12,7 @@ The October 19 supplement adds 虫 from the same revision, with six validated st
 The October 25 automatic-curriculum isolated prototype adds 马、名、字、穷、苦、庭、喜、伟 from that pinned revision. Existing guides remain unchanged; this supplement is enabled only in the automatic-update prototype.
 The November 30 Kindergarten lesson adds 火 and 飞 from the same pinned revision.
 The October 26 Grade 2 Wetland review prototype adds 湿、食、还、蛋 from that same pinned revision in `wetlandStrokeAssets.ts`, enabled only for that isolated preview. Existing guides remain unchanged.
+The Grade 2 November vocabulary supplement in `grade2WeeklyMedians.json` uses the same pinned source for the missing writing characters.
 The upstream data originated in Make Me A Hanzi and
 Arphic Technology fonts.
 

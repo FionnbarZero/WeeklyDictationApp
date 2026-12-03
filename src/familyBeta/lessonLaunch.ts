@@ -1,3 +1,4 @@
+import { isGrade2TierLegend } from '../curriculum/grade2TierLegend.ts'
 import type { AcquisitionProgressEnvelope } from '../acquisition/persistence/contracts.ts'
 import { resolveAcquisitionLesson } from '../acquisition/persistence/lessonSnapshot.ts'
 import { envelopeIdentity, isAcquisitionRetired, retireAcquisition } from './acquisitionRetirement.ts'
@@ -200,6 +201,7 @@ export async function readSavedLesson(
   if (envelope.id !== launch.progressionId || launch.channel !== (envelope.tier === 'tier-1' ? 'writing' : 'reading'))
     throw new Error(failure)
   if (envelope.lessonSnapshot!.fingerprint !== launch.lessonFingerprint) return null
+  if (isGrade2TierLegend(envelope.grade, envelope.lessonSnapshot!.targetSet.targets)) return null
   const raw = storage.getItem(sourceKey(profile.id, launch.sourceHash))
   if (!raw) throw new Error(failure)
   const { snapshot } = await validateCurriculum(
@@ -290,6 +292,7 @@ export async function unfinishedFamilyLesson(
       isAcquisitionRetired(storage, envelopeIdentity(envelope))
     )
       return null
+    if (isGrade2TierLegend(envelope.grade, envelope.lessonSnapshot!.targetSet.targets)) return null
     if (launch.channel !== channel || (selectedWeek && launch.week !== selectedWeek)) return null
     const module = envelope.activityModule.split(':restart-')[0]
     if (module === 'whispering-scrolls' || module === 'stroke-order-slay') return null

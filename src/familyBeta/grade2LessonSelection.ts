@@ -1,3 +1,4 @@
+import { isGrade2TierLegend } from '../curriculum/grade2TierLegend.ts'
 import { acquisitionFactId } from '../acquisition/persistence/identity.ts'
 import { originalDatasetId, sourceGrade2Datasets } from '../curriculum/grade2Revisions.ts'
 import type { AppState, Dataset } from '../domain.ts'
@@ -35,6 +36,7 @@ export function grade2WritingDatasets(
   return sourceGrade2Datasets(state, incoming).map((latest) => {
     const editions = state.datasets.filter((dataset) => originalDatasetId(dataset) === originalDatasetId(latest))
     const unfinished = editions.filter((dataset) => {
+      if (isGrade2TierLegend(dataset.grade, dataset.words)) return false
       const envelope = state.acquisitionProgressEnvelopes?.find(
         (item) => item.childId === childId && item.datasetId === dataset.id && !retired(item),
       )

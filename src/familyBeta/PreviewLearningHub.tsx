@@ -1,5 +1,5 @@
 import { writingCharacterGuides } from '../application/writingAcquisition/lesson.ts'
-import { reserveMaintenanceGame } from '../reportRepairs/maintenanceRotation.ts'
+import { reserveMaintenanceGame, reserveSpiritListening } from '../reportRepairs/maintenanceRotation.ts'
 import { PreviewScoreRecord } from '../reportRepairs/PreviewScoreRecord.tsx'
 import { reportRepairsPreview } from '../reportRepairs/policy.ts'
 import '../reportRepairs/repairs.css'
@@ -72,10 +72,11 @@ export type ExtraLaunch =
       boss?: boolean
     }
   | {
-      previewAction: 'continue-lesson' | 'reenter' | 'stroke' | 'sky' | 'lily' | 'test' | 'recognition-reading'
+      previewAction: 'continue-lesson' | 'reenter' | 'stroke' | 'sky' | 'test' | 'recognition-reading'
       channel: PracticeChannel
       datasets: Dataset[]
     }
+  | { previewAction: 'lily'; channel: 'reading'; datasets: Dataset[]; mastered?: boolean; targets?: string[] }
   | { previewAction: 'spirit'; channel: PracticeChannel; datasets: Dataset[]; direct: boolean }
   | { previewAction: 'scrolls'; channel: 'reading'; datasets: Dataset[] }
 
@@ -375,7 +376,7 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
             action: {
               kind: 'launch',
               label: 'Listening Lily Pads',
-              launch: { previewAction: 'lily', channel: 'reading', datasets: reading },
+              launch: { previewAction: 'lily', channel: 'reading', datasets: reading, mastered: masteredArcade },
             },
           })
         const games = masteredArcade
@@ -642,6 +643,10 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
             ...next,
             pack: reserveMaintenanceGame(localStorage, previewProfile()?.id || '', grade, next.pack),
           }
+        if (next.previewAction === 'lily' && next.mastered) {
+          const pool = next.datasets.flatMap((d) => channelWords(d, 'reading').map((word) => word.text))
+          next = { ...next, targets: reserveSpiritListening(localStorage, previewProfile()?.id || '', grade, pool) }
+        }
         if (reportRepairsPreview && next.previewAction === 'reenter' && next.channel === 'writing')
           next.datasets
             .flatMap((dataset) => channelWords(dataset, 'writing'))
@@ -737,7 +742,7 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
       {active?.previewAction === 'lily' && (
         <Suspense fallback={<p>Loading game…</p>}>
           <ListeningLilyPads
-            targets={active.datasets.flatMap((d) => channelWords(d, 'reading').map((w) => w.text))}
+            targets={active.targets || active.datasets.flatMap((d) => channelWords(d, 'reading').map((w) => w.text))}
             choicePool={active.datasets.flatMap((d) => channelWords(d, 'reading').map((w) => w.text))}
             speak={audio}
             onExit={exit}

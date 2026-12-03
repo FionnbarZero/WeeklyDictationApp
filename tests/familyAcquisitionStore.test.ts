@@ -382,3 +382,22 @@ test('finishing completed teaching preserves its history and resumes earned prac
   assert.deepEqual(store.current.assessments, [])
   assert.deepEqual(openAcquisitionStore(storage, ctx).current, JSON.parse(JSON.stringify(store.current)))
 })
+
+test('a corrected Grade 2 entrance keeps an English-key checkpoint as history and resumes the new Mandarin checkpoint', () => {
+  const storage = memory()
+  const ctx = context(grade2Tier2ReadingProfile.acquisitionStrategy)
+  ctx.identity.grade = 'Grade 2'
+  const withWords = (words: string[]) => ({
+    ...ctx, targetSet: { ...ctx.targetSet, targets: words.map((text, i) => ({ ...ctx.targetSet.targets[0], text, id: 'word-' + i })) },
+  })
+  const old = openAcquisitionStore(storage, withWords(['Icansay', 'read', 'andlisten']), { random: () => 0 })
+  old.answer(true, 'timer')
+  const before = [...storage.records.entries()]
+  const corrected = withWords(['事情', '以前'])
+  const next = openAcquisitionStore(storage, corrected, { random: () => 0 })
+  assert.notEqual(next.current.envelope.id, old.current.envelope.id)
+  assert.deepEqual(next.current.envelope.lessonSnapshot?.targetSet.targets.map(t => t.text), ['事情', '以前'])
+  for (const [key, raw] of before) assert.equal(storage.getItem(key), raw)
+  next.answer(true, 'timer')
+  assert.deepEqual(openAcquisitionStore(storage, corrected).current.envelope, JSON.parse(JSON.stringify(next.current.envelope)))
+})

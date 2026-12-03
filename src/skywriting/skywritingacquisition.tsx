@@ -1,3 +1,4 @@
+import { writtenCharacters } from '../learningGames/strokeOrder/writtenCharacters.ts'
 import { WritingPad, type WritingPadPresentation, type WritingPadStateUpdater } from './WritingPad.tsx'
 import type { WritingPadState } from './model.ts'
 import './skywriting.css'
@@ -22,7 +23,8 @@ export type SkyWritingAcquisitionProps = {
  */
 export function SkyWritingAcquisition({ word, phase, traceTarget = true, presentation = 'standard', pinyinPrototype = false, padState, onPadStateChange }: SkyWritingAcquisitionProps) {
   const reviewing = phase === 'review'
-  const characterCount = Math.max(1, [...word].length)
+  const characters = writtenCharacters(word)
+  const characterCount = Math.max(1, characters.length)
 
   return <div className={`skywriting-workspace skywriting-acquisition${presentation === 'grand-scroll' ? ' is-grand-scroll' : ''}${reviewing ? ' is-review' : ''}`}>
     <section className="skywriting-child-example" aria-label={reviewing ? 'Your writing' : undefined}>
@@ -31,7 +33,7 @@ export function SkyWritingAcquisition({ word, phase, traceTarget = true, present
         key={word}
         disabled={reviewing}
         characterCount={characterCount}
-        traceText={reviewing || !traceTarget ? undefined : word}
+        traceText={reviewing || !traceTarget ? undefined : characters.join('')}
         traceFont="songti"
         presentation={presentation}
         pinyinPrototype={pinyinPrototype && !reviewing}

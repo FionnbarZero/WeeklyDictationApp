@@ -6,7 +6,7 @@ import { masteredGamesForGrade } from '../src/grade5PresentationPreview/mastered
 import { octoberStrokeMedians } from '../src/learningGames/strokeOrder/octoberStrokeAssets.ts'
 import { buildStrokeOrderRounds } from '../src/learningGames/strokeOrder/rounds.ts'
 import { CONTEXT_GAP_MS, playGappedContext } from '../src/reportRepairs/contextAudio.ts'
-import { reserveMaintenanceGame } from '../src/reportRepairs/maintenanceRotation.ts'
+import { reserveMaintenanceGame, reserveSpiritListening } from '../src/reportRepairs/maintenanceRotation.ts'
 import { reportRepairsPreview } from '../src/reportRepairs/policy.ts'
 import { zuiOutlines } from '../src/reportRepairs/zuiOutlines.ts'
 import { FIVE_STEP_SEQUENCE, strokeMatchesGuide, suppliedStrokes } from '../src/strokeTeacherPrototype/model.ts'
@@ -84,4 +84,33 @@ test('最 retains all twelve strokes through backward chaining and uses twelve s
   }
   assert.equal(suppliedStrokes(3, 12), 8)
   assert.equal(suppliedStrokes(4, 12), 4)
+})
+
+test('re-entering different Spirit Realm games shares coverage and a small pool varies its first prompt', async () => {
+  const records = new Map<string, string>()
+  const storage = { getItem: (k: string) => records.get(k) ?? null, setItem: (k: string, v: string) => { records.set(k, v) } }
+  const source = await validateCurriculum(readFileSync('tests/fixtures/game-content-2026-10-26/grade2.json', 'utf8'), 'Grade 2')
+  const activities = masteredGamesForGrade(withGameLanguage(source.datasets.filter(d => d.startDate < '2026-09-29')), [], 'one', 'Grade 2')
+  const ready = activities.flatMap(a => a.capability.status === 'ready' ? [a.capability.pack] : [])
+  const memory = ready.find(p => p.moduleId === 'memory-flip')!
+  const blast = ready.find(p => p.moduleId === 'target-blast')!
+  assert.ok(memory && blast)
+  const pool = new Set(memory.cohort.terms.filter(t => t.tier === 'tier-2').map(t => t.text))
+  const seen = new Set<string>()
+  for (let round = 0; round < pool.size; round++) {
+    const pack = reserveMaintenanceGame(storage, 'one', 'Grade 2', round % 2 ? blast : memory)
+    const prompts = 'pairs' in pack ? pack.pairs : pack.rounds
+    const offered = prompts.map(p => pack.cohort.terms.find(t => t.occurrenceId === p.targetId)!.text)
+    if (pool.size - seen.size >= offered.length) assert.ok(offered.every(word => !seen.has(word)))
+    for (const word of offered) seen.add(word)
+    if (seen.size === pool.size) break
+  }
+  assert.deepEqual(seen, pool)
+  const words = ['火车', '飞机', '看', '汽车', '玩具', '红色', '黄色', '方']
+  const first = reserveSpiritListening(storage, 'one', 'Kindergarten', words)
+  const second = reserveSpiritListening(storage, 'one', 'Kindergarten', words)
+  assert.deepEqual(new Set([...first, ...second]), new Set(words))
+  assert.deepEqual(reserveSpiritListening(storage, 'two', 'Kindergarten', words), first)
+  assert.notEqual(reserveSpiritListening(storage, 'two', 'Kindergarten', words.slice(0, 3))[0],
+    reserveSpiritListening(storage, 'two', 'Kindergarten', words.slice(0, 3))[0])
 })

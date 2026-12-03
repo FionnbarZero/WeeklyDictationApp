@@ -21,6 +21,7 @@ import {
   type WritingLesson,
   writingPolicyGrade,
   writingTeacherStepCount,
+  writtenCharacters,
 } from './lesson.ts'
 
 export const WRITING_PROGRESS_CONTRACT = 'grade2-writing-progress-v1' as const
@@ -102,7 +103,7 @@ export function teachingPosition(progress: WritingProgress): TeachingPosition | 
     return null
   const target = progress.lesson.targets[index]
   const stepCount = writingTeacherStepCount(progress.lesson)
-  if (!target || progress.completedTeachingSteps[index] === [...target.text].length * stepCount) return null
+  if (!target || progress.completedTeachingSteps[index] === writtenCharacters(target.text).length * stepCount) return null
   if (flow.currentTarget?.id !== target.id || flow.phase !== 'introduction' || flow.step !== 0)
     throw new Error('The writing target advanced before its teaching was complete. Your progress was preserved.')
   const completed = progress.completedTeachingSteps[index]
@@ -179,12 +180,12 @@ export function validateWritingProgress(value: unknown, owner: string): asserts 
         (steps, i) =>
           !Number.isInteger(steps) ||
           steps < 0 ||
-          steps > [...p.lesson.targets[i].text].length * stepCount ||
+          steps > writtenCharacters(p.lesson.targets[i].text).length * stepCount ||
           (i < p.firstTeacherTargetIndex && steps !== 0) ||
           (i > currentIndex && steps !== 0) ||
           (i >= p.firstTeacherTargetIndex &&
             i < currentIndex &&
-            steps !== [...p.lesson.targets[i].text].length * stepCount),
+            steps !== writtenCharacters(p.lesson.targets[i].text).length * stepCount),
       )
     )
       throw new Error(fail)

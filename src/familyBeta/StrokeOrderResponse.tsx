@@ -1,3 +1,4 @@
+import { writtenCharacters } from '../learningGames/strokeOrder/writtenCharacters.ts'
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import type { EngineAcquisitionPrompt } from '../acquisition/contracts.ts'
 import { activityClock } from '../activity/activityLifecycle.ts'
@@ -227,12 +228,12 @@ export function StrokeOrderResponse({
       )}
       <div
         className={`skywriting-workspace stroke-writing-workspace${stage === 'review' ? ' is-review' : ''}`}
-        style={{ '--stroke-lanes': [...prompt.word.text].length } as CSSProperties}
+        style={{ '--stroke-lanes': writtenCharacters(prompt.word.text).length } as CSSProperties}
       >
         <section aria-label={stage === 'review' ? 'Your writing' : 'Write your response'}>
           <WritingPad
             disabled={stage !== 'writing' || paused || timerPaused}
-            characterCount={[...prompt.word.text].length}
+            characterCount={writtenCharacters(prompt.word.text).length}
             padState={pad}
             onPadStateChange={(update) => {
               if (!activityClock.paused) setPad(update)
@@ -252,7 +253,7 @@ export function StrokeOrderResponse({
               Correct word: <span lang="zh-Hans">{prompt.word.text}</span>
             </p>
             <svg
-              viewBox={`0 0 ${[...prompt.word.text].length * 100} 100`}
+              viewBox={`0 0 ${writtenCharacters(prompt.word.text).length * 100} 100`}
               role="img"
               aria-label="Numbered stroke order"
             >
