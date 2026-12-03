@@ -17,11 +17,18 @@ export function grade5MasteredDatasets(mastered: Dataset[], all: Dataset[], date
 export function masteredDatasetsForGrade(mastered: Dataset[], all: Dataset[], date: string, grade: BetaGrade) {
   const ids = new Set(mastered.map((dataset) => dataset.id))
   const years = new Set(mastered.map((dataset) => dataset.schoolYear))
+  // Kindergarten moves one completed unit into Spirit Realm. Units preceding it
+  // have finished too, so shared words from those units cannot exclude this unit's targets.
+  const firstMasteredWeek = grade === 'Kindergarten' ? mastered.map((d) => d.startDate).sort()[0] : undefined
   const active = new Set(
     all
       .filter(
         (dataset) =>
-          dataset.grade === grade && years.has(dataset.schoolYear) && dataset.startDate <= date && !ids.has(dataset.id),
+          dataset.grade === grade &&
+          years.has(dataset.schoolYear) &&
+          dataset.startDate <= date &&
+          !ids.has(dataset.id) &&
+          (!firstMasteredWeek || dataset.startDate >= firstMasteredWeek),
       )
       .flatMap((dataset) => [...(dataset.vocabulary?.tier1 || dataset.words), ...(dataset.vocabulary?.tier2 || [])])
       .map((word) => normalizedText(word.text)),

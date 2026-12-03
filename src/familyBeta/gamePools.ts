@@ -80,22 +80,6 @@ export function sectionDatasets<Launch>(
   const arrived = datasets.filter((d) => d.startDate <= date)
   const direct = arrived.filter((d) => section.cohorts.some((c) => c.id === d.id))
   if (direct.length) return direct
-  if (arrived[0]?.grade === 'Kindergarten' && section.id === 'spirit-realm') {
-    const completedUnits = new Set(
-      candidates
-        .filter(
-          (c) =>
-            c.status === 'no-instruction' &&
-            c.noInstructionReason === 'unit-review' &&
-            c.normalizedEndDate &&
-            c.normalizedEndDate < date,
-        )
-        .map((c) => c.curriculumUnit?.id),
-    )
-    return arrived.filter((d) =>
-      candidates.some((c) => c.datasetId === d.id && c.curriculumUnit && completedUnits.has(c.curriculumUnit.id)),
-    )
-  }
   if (arrived[0]?.grade === 'Grade 2') {
     const lifecycle = resolveDatasetLifecycles(datasets, new Date(`${date}T12:00:00-07:00`))
     if (section.id === 'spirit-realm') return lifecycle.mastered

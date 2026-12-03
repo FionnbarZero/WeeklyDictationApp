@@ -89,6 +89,7 @@ export function inspectSnapshot(snapshot: CurriculumSnapshot) {
     datasets.push(review.dataset)
   }
   let practiceDatasets = datasets
+  let reviewCandidates: WeeklyDatasetCandidate[] = []
   if (snapshot.grade === 'Kindergarten' && p.sourceType === 'google-sheets' && p.reviewSheets?.length) {
     const earlier = inspectKindergartenWorkbook({ spreadsheetId: p.spreadsheetId, sheets: p.reviewSheets })
     const seen = new Set<string>()
@@ -108,9 +109,10 @@ export function inspectSnapshot(snapshot: CurriculumSnapshot) {
         throw new Error('The Kindergarten review words do not match a revised weekly tab.')
       seen.add(lesson.datasetId)
     }
+    reviewCandidates = earlier
     practiceDatasets = [...datasets, ...earlier.map((c) => datasetFromCanonicalCandidate(c))]
   }
-  return { candidates, datasets, practiceDatasets, warnings }
+  return { candidates, datasets, practiceDatasets, reviewCandidates, warnings }
 }
 
 type InspectedCurriculum = ReturnType<typeof inspectSnapshot>

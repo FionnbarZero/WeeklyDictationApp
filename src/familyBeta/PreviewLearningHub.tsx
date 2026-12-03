@@ -195,7 +195,15 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
       const review = grade5ReadingReviewPreview && grade === 'Grade 5' && source.datasets.find(isGrade5ReadingReview)
       if (review && date === review.startDate && ['homework', 'test-review-1', 'test-review-2'].includes(section.id))
         return recognitionReviewSection(section, review, completedGames, previewProfile()?.id || '')
-      const scope = sectionDatasets(section, source.datasets, source.candidates, date)
+      const unitReview = grade === 'Kindergarten' && (section.id === 'spirit-realm' || section.id === 'final-boss')
+      const scope = unitReview
+        ? sectionDatasets(
+            section,
+            source.practiceDatasets,
+            [...source.candidates.filter((candidate) => candidate.status === 'valid'), ...source.reviewCandidates],
+            date,
+          )
+        : sectionDatasets(section, source.datasets, source.candidates, date)
       const assessment =
         grade5PresentationPreview &&
         grade === 'Grade 5' &&
@@ -209,8 +217,8 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
         ? masteredDatasetsForGrade(
             scope,
             grade5ReadingReviewPreview
-              ? source.datasets.filter((dataset) => !isGrade5ReadingReview(dataset))
-              : source.datasets,
+              ? source.practiceDatasets.filter((dataset) => !isGrade5ReadingReview(dataset))
+              : source.practiceDatasets,
             date,
             grade,
           )
@@ -465,7 +473,7 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
             ? [
                 {
                   id: `mastered:${masteredScope.map((dataset) => dataset.id).join(':')}`,
-                  label: 'Mastered word sets',
+                  label: (grade === 'Kindergarten' && section.cohorts[0]?.label) || 'Mastered word sets',
                   countLabel: `${words.length} mastered words`,
                   groups: [{ label: 'Mastered words', words }],
                 },

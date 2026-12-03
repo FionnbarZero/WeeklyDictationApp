@@ -253,9 +253,19 @@ test('Grade 2 confirmed teaching starts cloud saving without waiting for the per
 test('Kindergarten opens November 30 writing and carries November 16 words into Ninja Skills', async ({ page }) => {
   await setup(page)
   await page.clock.setFixedTime(new Date('2026-12-02T19:00:00Z'))
+  const unitOne = {
+    sheetId: 1,
+    title: 'Week 6 09/21',
+    values: [['Mandarin'], ['Unit 1: Building Communities\nWriting character 九、十\nHigh frequency word 红色、蓝色']],
+  }
+  const firstReview = {
+    sheetId: 2,
+    title: 'Week 7 09/28',
+    values: [['Mandarin'], ['Unit 1: Building Communities\nEnd of Unit Assessment Review']],
+  }
   const plan = prepareCurriculumRefresh(
-    weeklyPlan([oldWords, project, october], '2026-11-17'),
-    weeklyPlan([newWords, crafts, assessment, project, october]),
+    weeklyPlan([oldWords, project, october, firstReview, unitOne], '2026-11-17'),
+    weeklyPlan([newWords, crafts, assessment, project, october, firstReview, unitOne]),
   )
   await page.route('**/curriculum/beta/kindergarten.json', (route) => route.fulfill({ json: plan }))
   await page.goto('/family-beta-preview.html?grade=kindergarten')
@@ -265,6 +275,13 @@ test('Kindergarten opens November 30 writing and carries November 16 words into 
   for (const text of ['木', '车', '玩具', '汽车', '方']) {
     await expect(frame(page).getByText(text, { exact: true }).first()).toBeVisible()
   }
+  await page.reload()
+  await frame(page)
+    .getByRole('button', { name: /Enter the Spirit Realm/ })
+    .click()
+  await expect(frame(page).getByText(/Unit 2 · 1 week/)).toBeVisible()
+  const mastery = await frame(page).locator('.learning-hub-word-list span').allTextContents()
+  expect(mastery.sort()).toEqual(['大', '马', '绿色', '黄色', '吃'].sort())
   await page.reload()
   await enter(page, 'Writing characters')
   await expect((await teacher(page)).getByRole('heading', { name: '火', exact: true })).toBeVisible()
