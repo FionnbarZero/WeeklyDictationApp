@@ -1,5 +1,9 @@
 # Weekly Dictation roadmap
 
+## Grade 2 November vocabulary and Spirit Realm review — December 2
+
+Released `108c122` on the permanent Academy. The Grade 2 vocabulary repair and per-child Spirit Realm assignments passed the release and recovery checks recorded in STATUS. The next device check is Grade 2 reading, writing and re-entry into a Spirit Realm game on iPad. Existing curriculum, audio and device-specific follow-ups retain their current priority.
+
 ## Kindergarten priority — advance words through the weekly cycle, December 2
 
 Kindergarten now moves to the current teacher week on ordinary entry. Previously taught words from a revised assessment or project tab advance into the normal review cycle. The latest completed unit supplies Spirit Realm. The owner’s December 2 direction supersedes the older cross-week lesson continuation policy for Kindergarten. The release and report analysis are recorded in STATUS. The permanent site serves build `4cb37ee`. Its November 30 writing and reading lists, retained review words, Unit 2 pool and automatic saving were verified. The remaining device check covers actual iPad sound and reading progression. Grade 2's deferred curriculum finding is separate.
