@@ -1,3 +1,4 @@
+import type { WeeklyDatasetCandidate } from '../curriculum/model.ts'
 import type { Dataset } from '../domain/contracts.ts'
 
 /** Isolated review only. The canonical and frozen presentation builds stay unchanged. */
@@ -14,7 +15,32 @@ export function curriculumDateKey(now = new Date()) {
   }).format(now)
 }
 
-export function scheduledCurriculumWeek(datasets: readonly Dataset[], today: string, requested = '') {
+/** Non-vocabulary weeks belong in the calendar, never in a game's target pool. */
+export function curriculumCalendar(datasets: readonly Dataset[], candidates: readonly WeeklyDatasetCandidate[]) {
+  const weeks = datasets.map(({ id, startDate, dateRange }) => ({ id, startDate, dateRange }))
+  for (const candidate of candidates) {
+    if (
+      candidate.grade === 'Kindergarten' &&
+      candidate.status === 'no-instruction' &&
+      candidate.datasetId &&
+      candidate.normalizedStartDate &&
+      candidate.dateRangeLabel
+    ) {
+      weeks.push({
+        id: candidate.datasetId,
+        startDate: candidate.normalizedStartDate,
+        dateRange: candidate.dateRangeLabel,
+      })
+    }
+  }
+  return weeks
+}
+
+export function scheduledCurriculumWeek(
+  datasets: readonly Pick<Dataset, 'startDate'>[],
+  today: string,
+  requested = '',
+) {
   const available = datasets.filter((d) => d.startDate <= today).sort((a, b) => b.startDate.localeCompare(a.startDate))
   return (available.find((d) => d.startDate === requested) || available[0])?.startDate || ''
 }

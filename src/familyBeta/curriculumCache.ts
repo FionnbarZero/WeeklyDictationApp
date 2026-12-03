@@ -1,4 +1,4 @@
-import { type CurriculumSnapshot, validateCurriculum } from './curriculum.ts'
+import { type CurriculumSnapshot, retainsCurriculumWeeks, validateCurriculum } from './curriculum.ts'
 import type { BetaGrade } from './model.ts'
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>
@@ -58,8 +58,7 @@ export async function retainAutomaticCurriculum(storage: Store, snapshot: Curric
       signal?.throwIfAborted()
       if (Date.parse(snapshot.retrievedAt) < Date.parse(old.snapshot.retrievedAt))
         throw new Error('An older curriculum response was ignored. The newer validated lessons are retained.')
-      const ids = new Set(next.datasets.map((dataset) => dataset.id))
-      if (old.datasets.some((dataset) => !ids.has(dataset.id)))
+      if (!retainsCurriculumWeeks(old, next))
         throw new Error('The update omits an existing valid week. The previous curriculum is retained.')
     }
     signal?.throwIfAborted()

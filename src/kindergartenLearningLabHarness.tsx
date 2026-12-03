@@ -26,7 +26,7 @@ import {
   NinjaRecord,
   type KindergartenScoreRecord,
 } from './kindergartenLab/games.tsx'
-import { kindergartenLearningHubView, type KindergartenHubActivityKind, type KindergartenHubLaunch } from './kindergartenLab/learningHub.ts'
+import { kindergartenCalendarNote, kindergartenLearningHubView, type KindergartenHubActivityKind, type KindergartenHubLaunch } from './kindergartenLab/learningHub.ts'
 import { kindergartenCurrentSourceWeek } from './kindergartenLab/currentWeek.ts'
 import { kindergartenWritingLabProfile } from './kindergartenLab/practiceProfile.ts'
 import {
@@ -699,6 +699,7 @@ function KindergartenLearningLab() {
       </label>
     </details>}
     {error && <p className="k-status error" role="alert">{status}</p>}
+    {familyPreview && kindergartenCalendarNote(selectedCandidate) && <p className="k-status">{kindergartenCalendarNote(selectedCandidate)}</p>}
     <LearningHub model={hubModel} onLaunch={launchFromHub} hideUnavailable={familyPreview} />
     {!(familyPreview && import.meta.env.VITE_OCT26_REPORTS_PREVIEW === 'true') && <NinjaRecord scores={scores} persistent={familyPreview} />}
     {!error && <p className="k-status" role="status" aria-live="polite">{status}</p>}

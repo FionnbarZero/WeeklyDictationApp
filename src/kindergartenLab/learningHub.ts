@@ -92,6 +92,16 @@ function section(
   }
 }
 
+export function kindergartenCalendarNote(candidate: WeeklyDatasetCandidate) {
+  if (candidate.status !== 'no-instruction') return ''
+  switch (candidate.noInstructionReason) {
+    case 'unit-review': return `${candidate.curriculumUnit?.label || 'Unit'} review and assessment this week.`
+    case 'class-project': return 'This week is for the class project. The teacher has assigned no new words.'
+    case 'class-crafts': return 'This week is for class crafts. The teacher has assigned no new words.'
+    default: return ''
+  }
+}
+
 export function kindergartenLearningHubView(
   candidate: WeeklyDatasetCandidate,
   finalBossPool: KindergartenCumulativePoolLab | null,

@@ -15,6 +15,8 @@ export type SheetsParserProfile = {
   highFrequencyWordHeading: RegExp
   unitHeading?: RegExp
   reviewWeekHeading?: RegExp
+  projectWeekHeading?: RegExp
+  craftsWeekHeading?: RegExp
   termSeparators: RegExp
 }
 
@@ -113,7 +115,7 @@ function activationBlockers(
   cycle: MondaySundayCycle | null,
   tier1Count: number,
   tier2Count: number,
-  isReviewWeek: boolean,
+  isNonVocabularyWeek: boolean,
   sourceDocumentId: string,
   profile: SheetsParserProfile,
 ): ValidationOutcome[] {
@@ -132,7 +134,7 @@ function activationBlockers(
       message: 'The sheet title does not contain a real date in the observed Kindergarten weekly-tab convention.',
     })
   }
-  if (tier1Count === 0 && tier2Count === 0 && !isReviewWeek) {
+  if (tier1Count === 0 && tier2Count === 0 && !isNonVocabularyWeek) {
     outcomes.push({
       code: 'kindergarten_no_instruction_unresolved',
       severity: 'error',
@@ -156,7 +158,14 @@ export function candidateFromSheet(
   const tier1 = extractLabeledTerms(text, profile.writingCharacterHeading, profile)
   const tier2 = extractLabeledTerms(text, profile.highFrequencyWordHeading, profile)
   const curriculumUnit = extractCurriculumUnit(text, profile)
-  const isReviewWeek = Boolean(profile.reviewWeekHeading && stableMatch(profile.reviewWeekHeading, text))
+  // An empty vocabulary list alongside a calendar note may be a partial teacher edit.
+  // Only an explicit Mandarin schedule with no vocabulary headings can retire a lesson.
+  let noInstructionReason: string | undefined
+  if (/^Mandarin[ \t]*$/im.test(text) && !stableMatch(profile.writingCharacterHeading, text) && !stableMatch(profile.highFrequencyWordHeading, text)) {
+    if (profile.reviewWeekHeading && stableMatch(profile.reviewWeekHeading, text)) noInstructionReason = 'unit-review'
+    else if (profile.projectWeekHeading && stableMatch(profile.projectWeekHeading, text)) noInstructionReason = 'class-project'
+    else if (profile.craftsWeekHeading && stableMatch(profile.craftsWeekHeading, text)) noInstructionReason = 'class-crafts'
+  }
   const assignedWeek = cycle ? { startDate: cycle.startDate, endDate: cycle.endDate } : null
 
   return canonicalizeWeeklyDatasetCandidate({
@@ -179,9 +188,9 @@ export function candidateFromSheet(
     tier1,
     tier2,
     tier3: [],
-    requestedStatus: isReviewWeek ? 'no-instruction' : 'valid',
-    ...(isReviewWeek ? { noInstructionReason: 'unit-review' } : {}),
-    validationOutcomes: activationBlockers(title, cycle, tier1.length, tier2.length, isReviewWeek, sourceDocumentId, profile),
+    requestedStatus: noInstructionReason ? 'no-instruction' : 'valid',
+    ...(noInstructionReason ? { noInstructionReason } : {}),
+    validationOutcomes: activationBlockers(title, cycle, tier1.length, tier2.length, Boolean(noInstructionReason), sourceDocumentId, profile),
   })
 }
 

@@ -351,10 +351,10 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
             .filter((d) => d.startDate <= date)
             .sort((a, b) => b.startDate.localeCompare(a.startDate))[0]?.startDate ||
           date
-        const writing = latestEarlierTargets(source.datasets, anchor, 'writing')
+        const writing = latestEarlierTargets(source.practiceDatasets, anchor, 'writing')
         const reading = masteredArcade
           ? masteredScope.filter((dataset) => channelWords(dataset, 'reading').length > 0)
-          : latestEarlierTargets(source.datasets, anchor, 'reading')
+          : latestEarlierTargets(source.practiceDatasets, anchor, 'reading')
         if (grade === 'Kindergarten' && reading.some((d) => channelWords(d, 'reading').length >= 2))
           activities.push({
             id: 'preview-lily-pads',
@@ -374,7 +374,7 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
           ? masteredGamesForGrade(masteredScope, completedGames || [], previewProfile()?.id || '', grade)
           : grade5PresentationPreview && assessment
             ? grade5AssessmentGames(scope, completedGames || [], previewProfile()?.id || '')
-            : reinforcementGames(source.datasets, anchor, grade, completedGames || [], previewProfile()?.id)
+            : reinforcementGames(source.practiceDatasets, anchor, grade, completedGames || [], previewProfile()?.id)
         for (const { capability: availableCapability, channel, datasets } of games) {
           if (assessment && availableCapability.status !== 'ready') continue
           const capability =

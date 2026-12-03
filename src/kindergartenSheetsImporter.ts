@@ -15,10 +15,12 @@ export const kindergartenSheetsProfile: SheetsParserProfile = {
   sourceWorkbookId: KINDERGARTEN_SHEETS_ID,
   weekTabHeading: /^Week\s+\d+\s+(\d{1,2})\/(\d{1,2})$/i,
   academicYearStartMonth: 8,
-  writingCharacterHeading: /Writing\s+character\s*[:：]?/i,
-  highFrequencyWordHeading: /High(?:\s*[-–—]\s*|\s+)frequency(?:\s+reading)?\s+words?\s*[:：]?/i,
-  unitHeading: /Unit\s+(\d+)\s*:\s*([^\r\n]+)/i,
-  reviewWeekHeading: /End\s+of\s+Unit(?:\s+Project\s+Making)?[\s\S]*End\s+of\s+Unit\s+Assessment\s+Review/i,
+  writingCharacterHeading: /Writing\s+characters?[ \t]*[:：]?/i,
+  highFrequencyWordHeading: /High(?:\s*[-–—]\s*|\s+)frequency(?:\s+reading)?\s+words?[ \t]*[:：]?/i,
+  unitHeading: /^[ \t]*[-•]?[ \t]*Unit[ \t]+(\d+)\b(?:[ \t:：]+(?:End[ \t]+of[ \t]+Unit[ \t]+Assessment(?:[ \t]+Review)?|([^\r\n]+?)))?[ \t]*$/im,
+  reviewWeekHeading: /^(?:[ \t]*[-•][ \t]*)?(?:[ \t]*Unit[ \t]+\d+[ \t:：]+)?[ \t]*End[ \t]+of[ \t]+Unit[ \t]+Assessment(?:[ \t]+Review)?[ \t.]*$/im,
+  projectWeekHeading: /^[ \t]*[-•]?[ \t]*Final[ \t]+Project[ \t]+(?:Creating|Presentation)[ \t.]*$/im,
+  craftsWeekHeading: /^[ \t]*[-•]?[ \t]*Thanksgiving[ \t]+Crafts[ \t.]*$/im,
   termSeparators: /[、,，;；]+/,
 }
 

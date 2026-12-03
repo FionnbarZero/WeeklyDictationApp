@@ -9,6 +9,10 @@ export function koreTextKey(text: string) {
   return text.trim().replace(/[。！？.!?]+$/u, '')
 }
 
+export function koreRecordingForText(text: string) {
+  return assets[koreTextKey(text)]
+}
+
 /** One shared route covers writing, reading, tests, Warmup and every game.
  * Recordings already contain the selected slow pace. Replay controls express
  * the desired speech rate, so divide once rather than slowing the clip twice.
@@ -20,12 +24,12 @@ export function koreAudioSegments(segment: AudioPlanSegment): AudioPlanSegment[]
   const recording = (text: string, last = true): AudioPlanSegment => ({
     ...segment,
     text,
-    storagePath: assets[koreTextKey(text)],
+    storagePath: koreRecordingForText(text),
     rate: effectiveRate / KORE_RECORDING_RATE,
     speechRate: effectiveRate,
     pauseAfterMs: last ? segment.pauseAfterMs : 350,
   })
-  if (assets[koreTextKey(segment.text)]) return [recording(segment.text)]
+  if (koreRecordingForText(segment.text)) return [recording(segment.text)]
   // Dictation games combine word, context, word, word into one owned prompt.
   // Split only complete sentences, never synthesize words by splicing characters.
   const parts =
@@ -33,7 +37,7 @@ export function koreAudioSegments(segment: AudioPlanSegment): AudioPlanSegment[]
       .match(/[^。！？.!?]+[。！？.!?]*/gu)
       ?.map((text) => text.trim())
       .filter(Boolean) || []
-  if (parts.length > 1 && parts.every((text) => assets[koreTextKey(text)]))
+  if (parts.length > 1 && parts.every(koreRecordingForText))
     return parts.map((text, index) => recording(text, index === parts.length - 1))
   // New teacher content may arrive before a recording is generated. Retain the
   // existing visible retry/browser-speech recovery; never label old clips Kore.

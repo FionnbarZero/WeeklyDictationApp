@@ -4,8 +4,8 @@
   "languageCode": "cmn-CN",
   "speakingRate": 0.65,
   "generatedAt": "2026-10-26T21:15:33.308754+00:00",
-  "inputCharactersIncludingRetries": 3993,
-  "costUpperEstimateUsdBeforeFreeAllowance": 0.11978999999999998,
+  "inputCharactersIncludingRetries": 3998,
+  "costUpperEstimateUsdBeforeFreeAllowance": 0.11994,
   "assets": [
     {
       "text": "桌子上有一层薄薄的灰尘",
@@ -1491,6 +1491,16 @@
       "durationSeconds": 4.8753,
       "sampleRate": 24000,
       "rms": 3792.98
+    },
+    {
+      "text": "火车",
+      "file": "228e2ed446e684a31e0d6e3a.wav",
+      "sha256": "46392ded5d1161e5d57e2e4918efe5bc9ac80788abf3acaccbce36d56b98c2b9",
+      "bytes": 83532,
+      "durationSeconds": 1.7393,
+      "sampleRate": 24000,
+      "rms": 3720.45,
+      "generatedAt": "2026-12-03T00:22:46.587418+00:00"
     },
     {
       "text": "前方",
@@ -8252,6 +8262,16 @@
       "rms": 3658.19
     },
     {
+      "text": "飞机",
+      "file": "c05f7cd6ed3587a2e538304d.wav",
+      "sha256": "522c1988aa055b8c75e99809a37b115838adab74100c0b48e2e4ab2fb1329b11",
+      "bytes": 101196,
+      "durationSeconds": 2.1073,
+      "sampleRate": 24000,
+      "rms": 2252.76,
+      "generatedAt": "2026-12-03T00:22:47.521605+00:00"
+    },
+    {
       "text": "湿地",
       "file": "c06063869722a3de0bd3f5f5.wav",
       "sha256": "5985c205f548132685abb529c69366aca58530fd6d944895bd542f2042680852",
@@ -9258,6 +9278,16 @@
       "durationSeconds": 4.1393,
       "sampleRate": 24000,
       "rms": 4152.83
+    },
+    {
+      "text": "火",
+      "file": "d4cfe8c82c9c3045cd06a6c6.wav",
+      "sha256": "7184beb1da70f5d356f97609599764442632971fc96d780b2202669160b4efe9",
+      "bytes": 71244,
+      "durationSeconds": 1.4833,
+      "sampleRate": 24000,
+      "rms": 4670.82,
+      "generatedAt": "2026-12-03T00:22:45.499386+00:00"
     },
     {
       "text": "散步",
