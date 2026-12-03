@@ -130,10 +130,10 @@ test('Grade 2 maintenance chooses another set on every entrance, including unfin
   expect(sets[1]).not.toEqual(sets[0])
   expect(sets[2]).not.toEqual(sets[1])
   const values = await page.evaluate(() =>
-    Object.entries(localStorage).filter(([k]) => k.startsWith('maintenance-entrances-v1:')),
+    Object.entries(localStorage).filter(([k]) => k.includes(':spirit-word-rotation-v1:')),
   )
   expect(values).toHaveLength(1)
-  expect(values[0][1]).toBe('3')
+  expect(JSON.parse(values[0][1]).length).toBeGreaterThan(sets[0].length)
 })
 test('Lantern words remain centered after repeated flips', async ({ page }) => {
   const f = await open(page, 'grade2', /Practice.*Ninja Skills/i)

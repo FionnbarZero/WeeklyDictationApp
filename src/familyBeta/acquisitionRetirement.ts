@@ -1,3 +1,5 @@
+import { resolveAcquisitionLesson } from '../acquisition/persistence/lessonSnapshot.ts'
+import { isGrade2TierLegend } from '../curriculum/grade2TierLegend.ts'
 import type { AcquisitionTarget } from '../acquisition/contracts.ts'
 import type {
   AcquisitionPersistenceContext,
@@ -54,7 +56,21 @@ export function currentAcquisitionContext<T extends AcquisitionTarget>(
 ) {
   let current = context
   for (let count = 0; count < 100; count++) {
-    if (!isAcquisitionRetired(storage, current.identity)) {
+    let replacedLegend = false
+    if (current.identity.grade === 'Grade 2' && !requestedProgressionId) {
+      const id = acquisitionProgressionId(current.identity)
+      const raw = storage.getItem(`family-beta-acquisition-v1:${id}`)
+      if (raw) {
+        let saved
+        try { saved = JSON.parse(raw)?.envelope } catch { /* The ordinary checkpoint reader reports invalid records. */ }
+        if (saved?.id === id && isGrade2TierLegend(current.identity.grade, saved.lessonSnapshot?.targetSet?.targets)
+          && current.targetSet.targets.every((target) => /\p{Script=Han}/u.test(target.text))) {
+          resolveAcquisitionLesson(saved, current)
+          replacedLegend = true
+        }
+      }
+    }
+    if (!replacedLegend && !isAcquisitionRetired(storage, current.identity)) {
       if (requestedProgressionId && acquisitionProgressionId(current.identity) !== requestedProgressionId)
         throw new Error('The saved attempt changed. Return to Saved lessons; no other attempt was opened.')
       return current

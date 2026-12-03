@@ -290,3 +290,17 @@ test('Kindergarten opens November 30 writing and carries November 16 words into 
   await enter(page, 'High-frequency words', ['火车', '飞机', '看'])
   await expect(frame(page).getByRole('button', { name: 'Record my reading', exact: true })).toBeVisible()
 })
+
+test('Grade 2 opens the current Mandarin writing and reading targets from the November table', async ({ page }) => {
+  const { novemberGrade2Snapshot } = await import('../fixtures/grade2November.ts')
+  await setup(page)
+  await page.clock.setFixedTime(new Date('2026-12-02T19:00:00Z'))
+  await page.route('**/curriculum/beta/grade2.json', (route) => route.fulfill({ json: novemberGrade2Snapshot() }))
+  await page.goto('/family-beta-preview.html?grade=grade2')
+  await enter(page, 'Learn to Write', ['谁', '现在', '从…来', '从…到', '发生', '会'])
+  await expect((await teacher(page)).getByRole('heading', { name: '谁', exact: true })).toBeVisible()
+  await page.reload()
+  await enter(page, 'Read the Words', ['事情', '以前', '加州', '中文', '英文', '英国', '中国', '美国'])
+  await expect(frame(page).getByRole('button', { name: 'Record my reading', exact: true })).toBeVisible()
+  await expect(page.locator('iframe:visible')).toHaveAttribute('data-family-week', '2026-11-30')
+})

@@ -2,6 +2,7 @@ import { firebaseConfig } from '../config.ts'
 import { getIdToken } from '../firebaseClient.ts'
 import { firebaseAppCheckHeaders } from '../firebaseSdkRuntime.ts'
 import { documentValue, plainValue } from '../firestoreClient.ts'
+import { isSpiritWordKey, mergeSpiritWordHistories } from '../reportRepairs/spiritWordHistory.ts'
 import { isRetirementKey } from './acquisitionRetirement.ts'
 import { chooseCheckpointWinner } from './checkpointConflict.ts'
 import { chooseNativeWritingPayload, nativeWritingPayload } from './nativeWritingCheckpoint.ts'
@@ -264,7 +265,7 @@ export function createDeviceSyncRepository(options: {
         const id = await recordId(key)
         const baseKey = `family-beta-sync-base-v1:${options.familyId}:${childId}:${id}`
         let baseline = storage.getItem(baseKey)
-        const local = workspaceSyncKey ? workspace?.read(key) || null : storage.getItem(key)
+        let local = workspaceSyncKey ? workspace?.read(key) || null : storage.getItem(key)
         const server = remote.get(key)
         const online = server?.record.payload ?? null
         const nativeWritingKey = key.startsWith('family-beta-acquisition-v1:')
@@ -302,7 +303,17 @@ export function createDeviceSyncRepository(options: {
           }
           continue
         }
-        if (online !== baseline) {
+        if (online !== baseline && online !== null && isSpiritWordKey(key, childId)) {
+          if (!(typeof allowDownload === 'function' ? allowDownload() : allowDownload))
+            throw new Error('Spirit Realm choices are ready to sync when you return to the menu.')
+          local = mergeSpiritWordHistories(local, online)
+          storage.setItem(key, local)
+          if (storage.getItem(key) !== local) throw new Error('Spirit Realm choices could not be saved. Please retry.')
+          if (local === online) {
+            acknowledgePractice(storage, baseKey, online)
+            continue
+          }
+        } else if (online !== baseline) {
           const writingConflict =
             (workspaceSyncKey || nativeWritingKey) && [local, online].some((raw) => raw && JSON.parse(raw).schema === 2)
           const writingWinner =

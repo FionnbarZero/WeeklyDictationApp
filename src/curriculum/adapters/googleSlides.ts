@@ -1,3 +1,4 @@
+import { grade2MandarinTable } from './grade2MandarinTable.ts'
 import { canonicalizeWeeklyDatasetCandidate } from '../canonical.ts'
 import { importResultFromCandidates } from '../importResult.ts'
 import type { SlidesPresentationPayload, SourceAdapter, WeeklyDatasetCandidate } from '../model.ts'
@@ -65,7 +66,8 @@ export function dateRangeFromText(text: string, profile: SlidesParserProfile) {
   return { startDate, endDate, dateRange: `${startMonth}/${startDay}–${endMonth}/${endDay}` }
 }
 
-function mandarinText(text: string) {
+function mandarinText(text: string, profile: SlidesParserProfile) {
+  if (profile.grade === 'Grade 2') text = text.split(/(?:tier|tire)\s*[123]\s*[:：]\s*I can say\b/i, 1)[0]
   const match = text.match(/Mandarin[\s\S]*?(?=\bELA\b|\bMath\b|\bScience\b|\bSocial\s+Studies?\b|$)/i)
   return match?.[0] || text
 }
@@ -79,7 +81,7 @@ function cleanVocabularyValues(values: string, profile: SlidesParserProfile) {
 }
 
 export function extractTier1(text: string, profile: SlidesParserProfile) {
-  const mandarin = mandarinText(text)
+  const mandarin = mandarinText(text, profile)
   const heading = mandarin.match(profile.tier1Heading)
   if (!heading || heading.index === undefined) return []
   let values = mandarin.slice(heading.index + heading[0].length)
@@ -93,7 +95,7 @@ export function extractTier1(text: string, profile: SlidesParserProfile) {
 
 function extractTier(text: string, tier: 1 | 2 | 3, profile: SlidesParserProfile) {
   if (tier === 1) return extractTier1(text, profile)
-  const mandarin = mandarinText(text)
+  const mandarin = mandarinText(text, profile)
   const heading = mandarin.match(new RegExp(`tier\\s*${tier}\\s*[:：]`, 'i'))
   if (!heading || heading.index === undefined) return []
   let values = mandarin.slice(heading.index + heading[0].length)
@@ -119,7 +121,7 @@ export function candidateFromSlide(
   profile: SlidesParserProfile,
   sourceDocumentId = profile.sourceDeckId,
 ): WeeklyDatasetCandidate {
-  const text = slideText(slide)
+  const text = (profile.grade === 'Grade 2' && slide.pageElements?.length ? grade2MandarinTable(slide.pageElements) : undefined) ?? slideText(slide)
   const sourceUnitId = slide.objectId || slide.pageObjectId || ''
   const range = dateRangeFromText(text, profile)
   const workshop = classifyWritingWorkshop(text, profile)

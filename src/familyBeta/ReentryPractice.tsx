@@ -1,4 +1,4 @@
-import { writingCharacterGuides } from '../application/writingAcquisition/lesson.ts'
+import { writingCharacterGuides, writtenCharacters } from '../application/writingAcquisition/lesson.ts'
 import { reportRepairsPreview } from '../reportRepairs/policy.ts'
 import { FIVE_STEP_SEQUENCE } from '../strokeTeacherPrototype/model.ts'
 import { StrokeTeacher } from '../strokeTeacherPrototype/StrokeTeacher.tsx'
@@ -116,7 +116,7 @@ export function ReentryPractice({
               grade={grade}
               targetId={target.id}
               word={target.text}
-              character={[...target.text][character]}
+              character={writtenCharacters(target.text)[character]}
               characterIndex={character}
               strokes={guides[character]}
               sequence={FIVE_STEP_SEQUENCE}

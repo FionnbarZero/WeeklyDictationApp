@@ -20,13 +20,6 @@ import {
 import { writingSessionAnswers } from './application/testReview.ts'
 import { originalGrade2Dataset, sourceGrade2Datasets } from './curriculum/grade2Revisions.ts'
 import type { SavedWritingLesson } from './familyBeta/grade2LessonSelection.ts'
-import {
-  completeAcquisitionForToday as completeAcquisitionForTodayOperation,
-  completePractice as completePracticeOperation,
-  discardTestReview as discardTestReviewOperation,
-  prepareCloudCompletionAttempt,
-} from './application/practice/completion.ts'
-import { advancePracticeInterstitial } from './application/practice/advancePracticeInterstitial.ts'
 import { continueAfterPartialWarmup as continueAfterPartialWarmupOperation, leavePractice as leavePracticeOperation,
   primaryStartState, skipWarmup as skipWarmupOperation } from './application/practice/warmupTransitions.ts'
 import { recordPracticeAnswer as recordPracticeAnswerOperation, type PracticeAnswerBackgroundTask } from './application/practice/recordPracticeAnswer.ts'
@@ -847,7 +840,7 @@ function AuthenticatedApp({ auth, now }: { auth: AuthState; now: AppClock }) {
       continueToPrimaryAfterPartialWarmup()
       return
     }
-    if (strokeWarmupReady.current && current?.stage === 'warmup-intro' && !current.queue.length) {
+    if (current?.stage === 'warmup-intro' && !current.warmupOnly && !current.queue.length) {
       setSession(primaryStartState(current))
       return
     }
@@ -890,7 +883,12 @@ function AuthenticatedApp({ auth, now }: { auth: AuthState; now: AppClock }) {
     runPracticeBackgroundTasks(result.background)
   }
   const completeInterstitial = async () => {
-    const result = await advancePracticeInterstitial({
+    const operation = await import('./application/practice/advancePracticeInterstitial.ts').catch((error) => {
+      setCloudError(authErrorMessage(error))
+      return null
+    })
+    if (!operation) return
+    const result = await operation.advancePracticeInterstitial({
       state,
       session,
       child: selectedChild,
@@ -962,22 +960,23 @@ function AuthenticatedApp({ auth, now }: { auth: AuthState; now: AppClock }) {
     if (!acquisitionIsActive(finished)) return
     if (completionInFlightRef.current) return
     completionInFlightRef.current = finished.id
-    const storedCloud = finished.cloudSessionId ? cloudSessionsRef.current.get(finished.cloudSessionId) : undefined
-    const completionAttempt = prepareCloudCompletionAttempt(storedCloud, now())
-    const cloud = completionAttempt.session
-    const completionDate = completionAttempt.completedAt
-    if (cloud) cloudSessionsRef.current.set(cloud.id, cloud)
-    const outcome = completePracticeOperation({
-      state: baseState,
-      session: finished,
-      completedAt: completionDate,
-      cloud:
-        cloud && practiceCompletionPersistence
-          ? { session: cloud, persistence: practiceCompletionPersistence }
-          : undefined,
-    })
-    setCloudError(null)
     try {
+      const { completePractice: completePracticeOperation, prepareCloudCompletionAttempt } = await import('./application/practice/completion.ts')
+      const storedCloud = finished.cloudSessionId ? cloudSessionsRef.current.get(finished.cloudSessionId) : undefined
+      const completionAttempt = prepareCloudCompletionAttempt(storedCloud, now())
+      const cloud = completionAttempt.session
+      const completionDate = completionAttempt.completedAt
+      if (cloud) cloudSessionsRef.current.set(cloud.id, cloud)
+      const outcome = completePracticeOperation({
+        state: baseState,
+        session: finished,
+        completedAt: completionDate,
+        cloud:
+          cloud && practiceCompletionPersistence
+            ? { session: cloud, persistence: practiceCompletionPersistence }
+            : undefined,
+      })
+      setCloudError(null)
       await outcome.cloudCommit
       const scores = outcome.state.scores.filter((score) => score.sessionId === finished.id)
       if (scores.length)
@@ -1016,22 +1015,23 @@ function AuthenticatedApp({ auth, now }: { auth: AuthState; now: AppClock }) {
     if (!acquisitionIsActive(current)) return
     if (completionInFlightRef.current) return
     completionInFlightRef.current = current.id
-    const storedCloud = current.cloudSessionId ? cloudSessionsRef.current.get(current.cloudSessionId) : undefined
-    const completionAttempt = prepareCloudCompletionAttempt(storedCloud, now())
-    const cloud = completionAttempt.session
-    const completionDate = completionAttempt.completedAt
-    if (cloud) cloudSessionsRef.current.set(cloud.id, cloud)
-    const outcome = completeAcquisitionForTodayOperation({
-      state,
-      session: current,
-      completedAt: completionDate,
-      cloud:
-        cloud && practiceCompletionPersistence
-          ? { session: cloud, persistence: practiceCompletionPersistence }
-          : undefined,
-    })
-    setCloudError(null)
     try {
+      const { completeAcquisitionForToday, prepareCloudCompletionAttempt } = await import('./application/practice/completion.ts')
+      const storedCloud = current.cloudSessionId ? cloudSessionsRef.current.get(current.cloudSessionId) : undefined
+      const completionAttempt = prepareCloudCompletionAttempt(storedCloud, now())
+      const cloud = completionAttempt.session
+      const completionDate = completionAttempt.completedAt
+      if (cloud) cloudSessionsRef.current.set(cloud.id, cloud)
+      const outcome = completeAcquisitionForToday({
+        state,
+        session: current,
+        completedAt: completionDate,
+        cloud:
+          cloud && practiceCompletionPersistence
+            ? { session: cloud, persistence: practiceCompletionPersistence }
+            : undefined,
+      })
+      setCloudError(null)
       await outcome.cloudCommit
       const scores = outcome.state.scores.filter((score) => score.sessionId === current.id)
       if (scores.length)
@@ -1073,22 +1073,23 @@ function AuthenticatedApp({ auth, now }: { auth: AuthState; now: AppClock }) {
     if (!current || current.primaryPhase !== 'test-review') return
     if (completionInFlightRef.current) return
     completionInFlightRef.current = current.id
-    const storedCloud = current.cloudSessionId ? cloudSessionsRef.current.get(current.cloudSessionId) : undefined
-    const completionAttempt = prepareCloudCompletionAttempt(storedCloud, now())
-    const cloud = completionAttempt.session
-    const completionDate = completionAttempt.completedAt
-    if (cloud) cloudSessionsRef.current.set(cloud.id, cloud)
-    const outcome = discardTestReviewOperation({
-      state,
-      session: current,
-      completedAt: completionDate,
-      cloud:
-        cloud && practiceCompletionPersistence
-          ? { session: cloud, persistence: practiceCompletionPersistence }
-          : undefined,
-    })
-    setCloudError(null)
     try {
+      const { discardTestReview: discardTestReviewOperation, prepareCloudCompletionAttempt } = await import('./application/practice/completion.ts')
+      const storedCloud = current.cloudSessionId ? cloudSessionsRef.current.get(current.cloudSessionId) : undefined
+      const completionAttempt = prepareCloudCompletionAttempt(storedCloud, now())
+      const cloud = completionAttempt.session
+      const completionDate = completionAttempt.completedAt
+      if (cloud) cloudSessionsRef.current.set(cloud.id, cloud)
+      const outcome = discardTestReviewOperation({
+        state,
+        session: current,
+        completedAt: completionDate,
+        cloud:
+          cloud && practiceCompletionPersistence
+            ? { session: cloud, persistence: practiceCompletionPersistence }
+            : undefined,
+      })
+      setCloudError(null)
       await outcome.cloudCommit
       setState(outcome.state)
       setCompletedSummary(outcome.summary)

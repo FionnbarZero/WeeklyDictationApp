@@ -1,9 +1,11 @@
+import { writtenCharacters } from '../learningGames/strokeOrder/writtenCharacters.ts'
 import type { AcquisitionStrategy, AcquisitionTarget } from '../acquisition/contracts.ts'
 import { grade2AcquisitionStrategy } from '../acquisition/strategies/grade2.ts'
 import { grade5AcquisitionStrategy } from '../acquisition/strategies/grade5.ts'
 import { kindergartenAcquisitionStrategy } from '../acquisition/strategies/kindergarten.ts'
 import { schoolYearToken } from '../curriculum/identity.ts'
 import type { Dataset } from '../domain/contracts.ts'
+import grade2WeeklyMedians from '../learningGames/strokeOrder/grade2WeeklyMedians.json' with { type: 'json' }
 import { automaticCurriculumStrokeMedians } from '../learningGames/strokeOrder/automaticCurriculumStrokeAssets.ts'
 import { grade2StrokeMedians } from '../learningGames/strokeOrder/grade2StrokeAssets.ts'
 import { buildStrokeOrderRounds, strokeAssetIsAvailable } from '../learningGames/strokeOrder/rounds.ts'
@@ -14,7 +16,7 @@ import { grade2WetlandReviewPreview } from './grade2WetlandReview.ts'
 
 const teacherMedians = {
   ...grade2StrokeMedians,
-  ...(automaticCurriculumPreview ? automaticCurriculumStrokeMedians : {}),
+  ...(automaticCurriculumPreview ? { ...automaticCurriculumStrokeMedians, ...grade2WeeklyMedians } : {}),
   ...(grade2WetlandReviewPreview ? wetlandStrokeMedians : {}),
 }
 
@@ -26,14 +28,15 @@ const strategies: Record<string, AcquisitionStrategy> = {
   'Grade 5': grade5AcquisitionStrategy,
 }
 export function strokeOrderGuide(target: Pick<AcquisitionTarget, 'id' | 'text'>) {
-  const guide = supported(target.text) ? buildStrokeOrderRounds([target], teacherMedians).rounds[0] : undefined
+  const guide = supported(target.text) ? buildStrokeOrderRounds([{ ...target, text: writtenCharacters(target.text).join('') }], teacherMedians).rounds[0] : undefined
   if (!guide) throw new Error('This saved target has no validated stroke guide. Your progress is preserved.')
   return guide
 }
 
 function supported(text: string) {
   // The shared writing pad has six lanes. Never silently crop a longer source.
-  return [...text].length <= 6 && strokeAssetIsAvailable(text, teacherMedians)
+  const characters = writtenCharacters(text)
+  return characters.length <= 6 && strokeAssetIsAvailable(characters.join(''), teacherMedians)
 }
 
 /** Current writing cohort only. Every eligible supported target is included in

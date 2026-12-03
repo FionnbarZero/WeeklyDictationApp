@@ -1,5 +1,5 @@
 import type { WritingProgress } from '../application/writingAcquisition/contracts.ts'
-import { writingCharacterGuides, writingTeacherStepCount } from '../application/writingAcquisition/lesson.ts'
+import { writingCharacterGuides, writingTeacherStepCount, writtenCharacters } from '../application/writingAcquisition/lesson.ts'
 import { teachingPosition } from '../application/writingAcquisition/progress.ts'
 import { PracticeView, type PracticeViewProps } from '../practice/PracticeView.tsx'
 import { FIVE_STEP_SEQUENCE, SIX_STEP_SEQUENCE } from '../strokeTeacherPrototype/model.ts'
@@ -38,7 +38,7 @@ export default function Grade2WritingPractice({
             grade={props.session.grade}
             key={`${props.session.id}:${position.targetId}:${position.characterIndex}`}
             targetId={target.id}
-            character={[...target.text][position.characterIndex]}
+            character={writtenCharacters(target.text)[position.characterIndex]}
             characterIndex={position.characterIndex}
             word={target.text}
             pinyin={target.pinyin}

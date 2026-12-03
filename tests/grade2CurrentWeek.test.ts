@@ -111,3 +111,42 @@ test('retained Grade 2 snapshot identities, vocabulary and fingerprints remain u
   assert.deepEqual(inspectSnapshot(refreshed).datasets, inspectSnapshot(old).datasets)
   assert.deepEqual(old, before)
 })
+
+test('all four November vocabulary tables supply the teacher’s words even when the English tier key comes first', async () => {
+  const { novemberGrade2Snapshot } = await import('./fixtures/grade2November.ts')
+  const result = inspectSnapshot(novemberGrade2Snapshot())
+  const expected = [
+    [
+      '2026-11-30',
+      '谁、现在、从…来、从…到、发生、会',
+      '事情、以前、加州、中文、英文、英国、中国、美国',
+      '家谱、记录、德州、外公、外婆、医生、东北、上海、埃及、移民',
+    ],
+    [
+      '2026-11-16',
+      '种、第一、足够、每天、高兴、比、朵、春天、晚上、时候、从…到…、湿地、食物、还有、动物、蛋、带、走、最、哪里、家',
+      '',
+      '',
+    ],
+    [
+      '2026-11-09',
+      '朵、春天、晚上、时候、从…到…',
+      '张开、白天、蜜蜂、颜色、帮手',
+      '蒲公英、旅行、花瓣、昆虫、采蜜、花粉、授粉',
+    ],
+    [
+      '2026-11-02',
+      '种、第一、足够、每天、高兴、比',
+      '颗、袋、件、老师、种子、花园、阳光、希望',
+      '发芽、开花、浇水、收获、剩下、向日葵、送',
+    ],
+  ]
+  for (const [week, ...tiers] of expected) {
+    const candidate = result.candidates.find((item) => item.assignedWeek?.startDate === week)!
+    assert.deepEqual(
+      [candidate.tier1, candidate.tier2, candidate.tier3].map((words) => words.map((w) => w.text).join('、')),
+      tiers,
+      week,
+    )
+  }
+})

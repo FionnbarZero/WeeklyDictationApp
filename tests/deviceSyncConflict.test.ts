@@ -7,8 +7,6 @@ import { documentValue, plainValue } from '../src/firestoreClient.ts'
 const key = 'family-beta-acquisition-v1:child:week'
 const digest = createHash('sha256').update(key).digest('hex')
 const baseKey = `family-beta-sync-base-v1:family:child:${digest}`
-const name = `projects/synthetic/databases/(default)/documents/families/family/children/child/betaPractice/${digest}`
-
 function payload(sessionId: string, reviewedAt?: string, writerId = sessionId, reviewedSessionId = sessionId) {
   return JSON.stringify({
     sessionId,
@@ -18,7 +16,11 @@ function payload(sessionId: string, reviewedAt?: string, writerId = sessionId, r
   })
 }
 
-function fixture(local: string, baseline: string, online: string) {
+function fixture(local: string, baseline: string, online: string, recordKey = key) {
+  const key = recordKey
+  const digest = createHash('sha256').update(key).digest('hex')
+  const baseKey = `family-beta-sync-base-v1:family:child:${digest}`
+  const name = `projects/synthetic/databases/(default)/documents/families/family/children/child/betaPractice/${digest}`
   const values = new Map<string, string>([[key, local], [baseKey, baseline]])
   let remote = online
   let writes = 0
@@ -109,4 +111,19 @@ test('checkpoint arbitration uses the shared Firestore update time for clock ske
   await f.repository.sync(f.storage, 'child')
   assert.equal(f.writes(), 1)
   assert.equal(f.remote(), local)
+})
+
+test('sync combines independent Spirit Realm word assignments from two devices', async () => {
+  const key = 'family-beta-activity:child:spirit-word-rotation-v1:Grade 2'
+  const a = JSON.stringify([['谁', 3], ['会', 2]])
+  const b = JSON.stringify([['谁', 1], ['家', 2]])
+  const baseline = JSON.stringify([['谁', 1]])
+  for (const [local, remote] of [[a, b], [b, a]]) {
+    const f = fixture(local, baseline, remote, key)
+    await f.repository.sync(f.storage, 'child')
+    assert.deepEqual(Object.fromEntries(JSON.parse(f.remote())), { 谁: 3, 会: 2, 家: 2 })
+    assert.equal(f.remote(), f.storage.getItem(key))
+    await f.repository.sync(f.storage, 'child')
+    assert.equal(f.writes(), 1)
+  }
 })
