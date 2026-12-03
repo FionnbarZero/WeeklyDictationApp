@@ -63,10 +63,11 @@ async function setup(page: Page, documents: SyntheticFamilyDocuments = new Map()
   }
 }
 
-async function enter(page: Page, label: string) {
+async function enter(page: Page, label: string, words: string[] = []) {
   const dojo = frame(page).getByRole('button', { name: /Enter the Dojo/ })
   await expect(dojo.or(frame(page).getByRole('button', { name: label, exact: true }))).toBeVisible()
   if (await dojo.isVisible()) await dojo.click()
+  for (const word of words) await expect(frame(page).getByText(word, { exact: true }).first()).toBeVisible()
   await frame(page).getByRole('button', { name: label, exact: true }).click()
 }
 
@@ -148,11 +149,11 @@ for (const grade of grades) {
     const before = await read()
     const week = await page.locator('iframe:visible').getAttribute('data-family-week')
     await nextWeek()
-    await enter(page, label)
+    await enter(page, label, grade.slug === 'kindergarten' ? ['绿色', '黄色', '吃'] : [])
     await expect(frame(page).getByRole('button', { name: 'Record my reading', exact: true })).toBeVisible()
     if (grade.slug === 'kindergarten') {
       await expect(page.locator('iframe:visible')).toHaveAttribute('data-family-week', '2026-10-26')
-      await expect(frame(page).getByText('绿色', { exact: true }).first()).toBeVisible()
+      await expect(frame(page).locator('.reading-practice-page')).toHaveAttribute('data-report-position', '1')
       return
     }
     await expect(page.locator('iframe:visible')).toHaveAttribute('data-family-week', week!)
@@ -268,4 +269,7 @@ test('Kindergarten opens November 30 writing and carries November 16 words into 
   await enter(page, 'Writing characters')
   await expect((await teacher(page)).getByRole('heading', { name: '火', exact: true })).toBeVisible()
   await expect(page.locator('iframe:visible')).toHaveAttribute('data-family-week', '2026-11-30')
+  await page.reload()
+  await enter(page, 'High-frequency words', ['火车', '飞机', '看'])
+  await expect(frame(page).getByRole('button', { name: 'Record my reading', exact: true })).toBeVisible()
 })
