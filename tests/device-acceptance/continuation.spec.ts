@@ -2,6 +2,16 @@ import { readFileSync } from 'node:fs'
 import { expect, type Page, test } from '@playwright/test'
 import { strokeOrderGuide } from '../../src/familyBeta/strokeOrderSlay.ts'
 import { getStrokeLayout } from '../../src/strokeTeacherPrototype/original/strokeLayout.ts'
+import { prepareCurriculumRefresh } from '../../backend/betaCurriculum.ts'
+import {
+  assessment,
+  crafts,
+  newWords,
+  october,
+  oldWords,
+  project,
+  weeklyPlan,
+} from '../fixtures/kindergartenCalendar.ts'
 import { installFamilyFixtures, type SyntheticFamilyDocuments } from '../family-sync/fixtures.ts'
 
 const grades = [
@@ -53,10 +63,11 @@ async function setup(page: Page, documents: SyntheticFamilyDocuments = new Map()
   }
 }
 
-async function enter(page: Page, label: string) {
+async function enter(page: Page, label: string, words: string[] = []) {
   const dojo = frame(page).getByRole('button', { name: /Enter the Dojo/ })
   await expect(dojo.or(frame(page).getByRole('button', { name: label, exact: true }))).toBeVisible()
   if (await dojo.isVisible()) await dojo.click()
+  for (const word of words) await expect(frame(page).getByText(word, { exact: true }).first()).toBeVisible()
   await frame(page).getByRole('button', { name: label, exact: true }).click()
 }
 
@@ -92,9 +103,7 @@ async function advance(page: Page, character: string) {
 }
 
 for (const grade of grades) {
-  test(`${grade.slug}: normal Writing entry continues the original position after the weekly source changes`, async ({
-    page,
-  }) => {
+  test(`${grade.slug}: normal Writing follows its grade policy after the weekly source changes`, async ({ page }) => {
     const nextWeek = await setup(page)
     await page.goto(`/family-beta-preview.html?grade=${grade.slug}`)
     await enter(page, grade.button)
@@ -104,6 +113,12 @@ for (const grade of grades) {
     await expect(page.getByRole('navigation', { name: 'Family preview navigation' })).toHaveCount(0)
     await enter(page, grade.button)
     const teaching = await teacher(page)
+    if (grade.slug === 'kindergarten') {
+      await expect(page.locator('iframe:visible')).toHaveAttribute('data-family-week', '2026-10-26')
+      await expect(teaching).toHaveAttribute('data-step', '1')
+      await expect(teaching.getByRole('heading', { name: '大', exact: true })).toBeVisible()
+      return
+    }
     await expect(page.locator('iframe:visible')).toHaveAttribute('data-family-week', grade.week)
     await expect(teaching).toHaveAttribute('data-step', '2')
     await expect(teaching.getByRole('heading', { name: grade.character, exact: true })).toBeVisible()
@@ -113,9 +128,7 @@ for (const grade of grades) {
     await expect(await teacher(page)).toHaveAttribute('data-step', '2')
   })
 
-  test(`${grade.slug}: normal Reading entry retains the original targets and reviewed position after a new week`, async ({
-    page,
-  }) => {
+  test(`${grade.slug}: normal Reading follows its grade policy after a new week`, async ({ page }) => {
     const nextWeek = await setup(page)
     await page.goto(`/family-beta-preview.html?grade=${grade.slug}`)
     const label = grade.slug === 'kindergarten' ? 'High-frequency words' : 'Read the Words'
@@ -136,8 +149,13 @@ for (const grade of grades) {
     const before = await read()
     const week = await page.locator('iframe:visible').getAttribute('data-family-week')
     await nextWeek()
-    await enter(page, label)
+    await enter(page, label, grade.slug === 'kindergarten' ? ['绿色', '黄色', '吃'] : [])
     await expect(frame(page).getByRole('button', { name: 'Record my reading', exact: true })).toBeVisible()
+    if (grade.slug === 'kindergarten') {
+      await expect(page.locator('iframe:visible')).toHaveAttribute('data-family-week', '2026-10-26')
+      await expect(frame(page).locator('.reading-practice-page')).toHaveAttribute('data-report-position', '1')
+      return
+    }
     await expect(page.locator('iframe:visible')).toHaveAttribute('data-family-week', week!)
     const after = await read()
     expect(after.envelope).toEqual(before.envelope)
@@ -166,7 +184,7 @@ test('switching children keeps their automatic lesson positions separate', async
   await expect(await teacher(page)).toHaveAttribute('data-step', '2')
 })
 
-test('ordinary Writing bypasses an idle older menu and continues directly without a reload', async ({ page }) => {
+test('Kindergarten current Writing advances after practicing an older week', async ({ page }) => {
   await setup(page)
   await page.goto('/family-beta-preview.html?grade=kindergarten')
   await expect(frame(page).getByRole('button', { name: /Enter the Dojo/ })).toBeVisible()
@@ -181,8 +199,8 @@ test('ordinary Writing bypasses an idle older menu and continues directly withou
   await page.getByRole('combobox', { name: 'Practice week', exact: true }).selectOption('')
   await controls.click()
   await enter(page, grades[0].button)
-  await expect(await teacher(page)).toHaveAttribute('data-step', '2')
-  await expect(page.locator('iframe:visible')).toHaveAttribute('data-family-week', '2026-09-21')
+  await expect(await teacher(page)).toHaveAttribute('data-step', '1')
+  await expect(page.locator('iframe:visible')).toHaveAttribute('data-family-week', '2026-10-12')
 })
 
 test('parent settings and scores have a return path without the extra tab bar or saved-lesson menu', async ({
@@ -230,4 +248,45 @@ test('Grade 2 confirmed teaching starts cloud saving without waiting for the per
   await page.waitForLoadState('networkidle')
   await advance(page, '走')
   await expect.poll(remoteRevision, { timeout: 5000 }).toBe(1)
+})
+
+test('Kindergarten opens November 30 writing and carries November 16 words into Ninja Skills', async ({ page }) => {
+  await setup(page)
+  await page.clock.setFixedTime(new Date('2026-12-02T19:00:00Z'))
+  const unitOne = {
+    sheetId: 1,
+    title: 'Week 6 09/21',
+    values: [['Mandarin'], ['Unit 1: Building Communities\nWriting character 九、十\nHigh frequency word 红色、蓝色']],
+  }
+  const firstReview = {
+    sheetId: 2,
+    title: 'Week 7 09/28',
+    values: [['Mandarin'], ['Unit 1: Building Communities\nEnd of Unit Assessment Review']],
+  }
+  const plan = prepareCurriculumRefresh(
+    weeklyPlan([oldWords, project, october, firstReview, unitOne], '2026-11-17'),
+    weeklyPlan([newWords, crafts, assessment, project, october, firstReview, unitOne]),
+  )
+  await page.route('**/curriculum/beta/kindergarten.json', (route) => route.fulfill({ json: plan }))
+  await page.goto('/family-beta-preview.html?grade=kindergarten')
+  await frame(page)
+    .getByRole('button', { name: /Ninja Skills/ })
+    .click()
+  for (const text of ['木', '车', '玩具', '汽车', '方']) {
+    await expect(frame(page).getByText(text, { exact: true }).first()).toBeVisible()
+  }
+  await page.reload()
+  await frame(page)
+    .getByRole('button', { name: /Enter the Spirit Realm/ })
+    .click()
+  await expect(frame(page).getByText(/Unit 2 · 1 week/)).toBeVisible()
+  const mastery = await frame(page).locator('.learning-hub-word-list span').allTextContents()
+  expect(mastery.sort()).toEqual(['大', '马', '绿色', '黄色', '吃'].sort())
+  await page.reload()
+  await enter(page, 'Writing characters')
+  await expect((await teacher(page)).getByRole('heading', { name: '火', exact: true })).toBeVisible()
+  await expect(page.locator('iframe:visible')).toHaveAttribute('data-family-week', '2026-11-30')
+  await page.reload()
+  await enter(page, 'High-frequency words', ['火车', '飞机', '看'])
+  await expect(frame(page).getByRole('button', { name: 'Record my reading', exact: true })).toBeVisible()
 })

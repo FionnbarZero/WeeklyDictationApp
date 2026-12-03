@@ -88,7 +88,60 @@ export function inspectSnapshot(snapshot: CurriculumSnapshot) {
     candidates = [...candidates, review.candidate]
     datasets.push(review.dataset)
   }
-  return { candidates, datasets, warnings }
+  let practiceDatasets = datasets
+  let reviewCandidates: WeeklyDatasetCandidate[] = []
+  if (snapshot.grade === 'Kindergarten' && p.sourceType === 'google-sheets' && p.reviewSheets?.length) {
+    const earlier = inspectKindergartenWorkbook({ spreadsheetId: p.spreadsheetId, sheets: p.reviewSheets })
+    const seen = new Set<string>()
+    for (const lesson of earlier) {
+      const matching = candidates.filter(
+        (c) => c.datasetId === lesson.datasetId || c.source.sourceUnitId === lesson.source.sourceUnitId,
+      )
+      if (
+        lesson.status !== 'valid' ||
+        !lesson.datasetId ||
+        seen.has(lesson.datasetId) ||
+        matching.length !== 1 ||
+        matching[0].status !== 'no-instruction' ||
+        matching[0].datasetId !== lesson.datasetId ||
+        matching[0].source.sourceUnitId !== lesson.source.sourceUnitId
+      )
+        throw new Error('The Kindergarten review words do not match a revised weekly tab.')
+      seen.add(lesson.datasetId)
+    }
+    reviewCandidates = earlier
+    practiceDatasets = [...datasets, ...earlier.map((c) => datasetFromCanonicalCandidate(c))]
+  }
+  return { candidates, datasets, practiceDatasets, reviewCandidates, warnings }
+}
+
+type InspectedCurriculum = ReturnType<typeof inspectSnapshot>
+
+/** Accept explicit schedule changes while guarding missing tabs and their review words. */
+export function retainsCurriculumWeeks(previous: InspectedCurriculum, next: InspectedCurriculum) {
+  const ids = new Set(next.datasets.map((dataset) => dataset.id))
+  if (previous.datasets[0]?.grade !== 'Kindergarten') return previous.datasets.every((dataset) => ids.has(dataset.id))
+  const established = previous.candidates.filter((candidate) => candidate.status !== 'malformed')
+  const practice = new Map(next.practiceDatasets.map((d) => [d.id, d]))
+  const current = new Set(next.datasets.map((d) => d.id))
+  if (
+    previous.practiceDatasets.some(
+      (d) => !current.has(d.id) && practice.get(d.id)?.contentFingerprint !== d.contentFingerprint,
+    )
+  )
+    return false
+  return established.every((old) => {
+    const matching = next.candidates.filter(
+      (candidate) => candidate.datasetId === old.datasetId || candidate.source.sourceUnitId === old.source.sourceUnitId,
+    )
+    return (
+      matching.length === 1 &&
+      matching[0].status !== 'malformed' &&
+      matching[0].datasetId === old.datasetId &&
+      matching[0].source.sourceUnitId === old.source.sourceUnitId &&
+      matching[0].source.sourceDocumentId === old.source.sourceDocumentId
+    )
+  })
 }
 
 export async function validateCurriculum(raw: string, grade: BetaGrade) {

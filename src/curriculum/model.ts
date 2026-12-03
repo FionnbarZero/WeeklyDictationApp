@@ -75,6 +75,8 @@ export type SheetsWorkbookPayload = {
   sourceType: 'google-sheets'
   spreadsheetId?: string
   sheets?: SheetSourceUnit[]
+  /** Prior projected Mandarin tabs used only for reinforcement after a dated change of plan. */
+  reviewSheets?: SheetSourceUnit[]
 }
 
 export type OwnerAssessmentPayload = {

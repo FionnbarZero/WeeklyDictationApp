@@ -61,6 +61,7 @@ import {
   curriculumDateKey,
   curriculumMenuReady,
   scheduledCurriculumWeek,
+  curriculumCalendar,
   watchCurriculum,
 } from './automaticCurriculum.ts'
 import { gameRecoveryPreview, savedGameRecoveryExample } from './gameRecoveryPreview.ts'
@@ -199,9 +200,16 @@ function FamilyPreview() {
   const reviewWeek = preferredReadingReviewWeek(available, today, week)
   if (reviewWeek) available.sort((a, b) => Number(isGrade5ReadingReview(b)) - Number(isGrade5ReadingReview(a)))
   const dataset = available.find((d) => d.startDate === week) || available[0]
+  const calendar =
+    automaticCurriculumPreview && currentGrade === 'Kindergarten' && curriculum
+      ? curriculumCalendar(curriculum.datasets, curriculum.candidates)
+          .filter((item) => item.startDate <= today)
+          .sort((a, b) => b.startDate.localeCompare(a.startDate))
+      : available
+  const practiceWeek = (calendar.find((item) => item.startDate === week) || calendar[0])?.startDate
   const resumeSlot =
     tab === 'activities' ? slots.find((slot) => slot.id === resumingId && slot.profile.id === child?.id) : undefined
-  const workspace = resumeSlot?.workspace || (child ? activityWorkspace(child, dataset?.startDate || week) : '')
+  const workspace = resumeSlot?.workspace || (child ? activityWorkspace(child, practiceWeek || week) : '')
   const selectedSlot = selectedSlots[`${workspace}:${tab}`]
   const pack = slots.find((slot) => slot.id === selectedSlot)?.game?.pack
   const scope = `${auth.user?.uid || ''}:${familyId || ''}`
@@ -220,7 +228,8 @@ function FamilyPreview() {
     const slot = slotsRef.current.find((item) => item.id === frame?.dataset.familySlot)
     if (frame && (!slot || slot.kind !== 'activities' || slot.resumeChannel || !curriculumMenuReady(frame))) return
     const nextWeek =
-      preferredReadingReviewWeek(loaded.datasets, date, week) || scheduledCurriculumWeek(loaded.datasets, date, week)
+      preferredReadingReviewWeek(loaded.datasets, date, week) ||
+      scheduledCurriculumWeek(curriculumCalendar(loaded.datasets, loaded.candidates), date, week)
     // Replace only a visible idle menu. Hidden/paused games and saved lessons
     // keep their original document, source and temporary work.
     if (slot && (slot.curriculumVersion !== loaded.snapshot.contentSha256 || slot.week !== nextWeek)) {
@@ -352,6 +361,8 @@ function FamilyPreview() {
   useEffect(() => {
     if (!child || !practiceReady) return
     let cancelled = false
+    // Kindergarten follows the current cycle. Its native activity restores progress within that week.
+    if (connectedFamilyFixes && child.grade === 'Kindergarten') return
     void listSavedLessons(localStorage, child)
       .then(async (value) => {
         if (connectedFamilyFixes) {
@@ -749,8 +760,9 @@ function FamilyPreview() {
     }
   }
 
-  const earlierWriting = latestEarlierTargets(available, dataset?.startDate || today, 'writing')
-  const earlierReading = latestEarlierTargets(available, dataset?.startDate || today, 'reading')
+  const practiceDatasets = curriculum?.practiceDatasets || []
+  const earlierWriting = latestEarlierTargets(practiceDatasets, practiceWeek || today, 'writing')
+  const earlierReading = latestEarlierTargets(practiceDatasets, practiceWeek || today, 'reading')
   let completedGames: BetaResult[] | null = null
   try {
     completedGames = previewResults()
@@ -770,8 +782,8 @@ function FamilyPreview() {
       ? resumableGameCheckpoints(savedGames.checkpoints, completedGames, child.id, child.grade)
       : new Map<string, GameCheckpoint>()
   const capabilities = reinforcementGames(
-    available,
-    dataset?.startDate || today,
+    practiceDatasets,
+    practiceWeek || today,
     currentGrade,
     completedGames || [],
     child?.id,
@@ -788,13 +800,13 @@ function FamilyPreview() {
     const saved = savedByModule.get(moduleId)
     return saved ? { status: 'ready' as const, pack: saved.pack } : game.capability
   })
-  const frameWeek = automaticCurriculumPreview ? dataset?.startDate || week : week
+  const frameWeek = automaticCurriculumPreview ? practiceWeek || week : week
   const frameUrl = `${routes[currentGrade]}?family-preview=1${frameWeek ? `&week=${encodeURIComponent(frameWeek)}` : ''}`
 
   function newSlot(kind: FamilyActivitySlot['kind'], gamePack?: LearningModulePack, savedWeek?: string) {
     if (!child || !practiceReady) return
     const savedGame = kind === 'game' && gamePack && savedWeek
-    if (!savedGame && (!curriculum || curriculum.snapshot.grade !== currentGrade || !dataset)) return
+    if (!savedGame && (!curriculum || curriculum.snapshot.grade !== currentGrade || !practiceWeek)) return
     if (!savedGame) {
       try {
         cacheLessonSource(localStorage, child.id, curriculum!.snapshot)
@@ -804,7 +816,7 @@ function FamilyPreview() {
       }
     }
     const id = crypto.randomUUID()
-    const launchWeek = savedWeek || dataset!.startDate || week
+    const launchWeek = savedWeek || practiceWeek || week
     const launchWorkspace = activityWorkspace(child, launchWeek)
     const slot: FamilyActivitySlot = {
       id,
@@ -942,7 +954,7 @@ function FamilyPreview() {
     const slot = slotsRef.current.find((item) => item.id === frame?.dataset.familySlot)
     if (!frame || !slot || slot.profile.id !== child.id || slot.kind !== 'activities')
       throw new Error('The activity changed. Open it again from this child’s challenges.')
-    if (slot.resumeChannel) return false
+    if (slot.resumeChannel || child.grade === 'Kindergarten') return false
     const saved = await unfinishedFamilyLesson(
       localStorage,
       child,
@@ -1052,7 +1064,7 @@ function FamilyPreview() {
       data-report-grade={currentGrade}
       data-report-screen={tab}
       data-report-section={tab === 'games' ? 'ninja-skills' : undefined}
-      data-report-week={dataset?.startDate || week || 'unavailable'}
+      data-report-week={practiceWeek || week || 'unavailable'}
       data-report-curriculum={curriculum?.snapshot.contentSha256}
       data-report-game={tab === 'games' ? pack?.title : undefined}
       data-report-mode={familyId ? 'account' : 'device-preview'}
@@ -1215,7 +1227,7 @@ function FamilyPreview() {
                     ? wetlandReviewLabel(currentGrade, available[0]?.startDate, today)
                     : 'Current teacher lesson'}
               </option>
-              {available.map((d) => (
+              {calendar.map((d) => (
                 <option key={d.id} value={d.startDate}>
                   {d.dateRange}
                 </option>

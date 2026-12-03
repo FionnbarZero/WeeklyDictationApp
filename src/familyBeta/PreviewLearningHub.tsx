@@ -195,7 +195,15 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
       const review = grade5ReadingReviewPreview && grade === 'Grade 5' && source.datasets.find(isGrade5ReadingReview)
       if (review && date === review.startDate && ['homework', 'test-review-1', 'test-review-2'].includes(section.id))
         return recognitionReviewSection(section, review, completedGames, previewProfile()?.id || '')
-      const scope = sectionDatasets(section, source.datasets, source.candidates, date)
+      const unitReview = grade === 'Kindergarten' && (section.id === 'spirit-realm' || section.id === 'final-boss')
+      const scope = unitReview
+        ? sectionDatasets(
+            section,
+            source.practiceDatasets,
+            [...source.candidates.filter((candidate) => candidate.status === 'valid'), ...source.reviewCandidates],
+            date,
+          )
+        : sectionDatasets(section, source.datasets, source.candidates, date)
       const assessment =
         grade5PresentationPreview &&
         grade === 'Grade 5' &&
@@ -209,8 +217,8 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
         ? masteredDatasetsForGrade(
             scope,
             grade5ReadingReviewPreview
-              ? source.datasets.filter((dataset) => !isGrade5ReadingReview(dataset))
-              : source.datasets,
+              ? source.practiceDatasets.filter((dataset) => !isGrade5ReadingReview(dataset))
+              : source.practiceDatasets,
             date,
             grade,
           )
@@ -351,10 +359,10 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
             .filter((d) => d.startDate <= date)
             .sort((a, b) => b.startDate.localeCompare(a.startDate))[0]?.startDate ||
           date
-        const writing = latestEarlierTargets(source.datasets, anchor, 'writing')
+        const writing = latestEarlierTargets(source.practiceDatasets, anchor, 'writing')
         const reading = masteredArcade
           ? masteredScope.filter((dataset) => channelWords(dataset, 'reading').length > 0)
-          : latestEarlierTargets(source.datasets, anchor, 'reading')
+          : latestEarlierTargets(source.practiceDatasets, anchor, 'reading')
         if (grade === 'Kindergarten' && reading.some((d) => channelWords(d, 'reading').length >= 2))
           activities.push({
             id: 'preview-lily-pads',
@@ -374,7 +382,7 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
           ? masteredGamesForGrade(masteredScope, completedGames || [], previewProfile()?.id || '', grade)
           : grade5PresentationPreview && assessment
             ? grade5AssessmentGames(scope, completedGames || [], previewProfile()?.id || '')
-            : reinforcementGames(source.datasets, anchor, grade, completedGames || [], previewProfile()?.id)
+            : reinforcementGames(source.practiceDatasets, anchor, grade, completedGames || [], previewProfile()?.id)
         for (const { capability: availableCapability, channel, datasets } of games) {
           if (assessment && availableCapability.status !== 'ready') continue
           const capability =
@@ -465,7 +473,7 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
             ? [
                 {
                   id: `mastered:${masteredScope.map((dataset) => dataset.id).join(':')}`,
-                  label: 'Mastered word sets',
+                  label: (grade === 'Kindergarten' && section.cohorts[0]?.label) || 'Mastered word sets',
                   countLabel: `${words.length} mastered words`,
                   groups: [{ label: 'Mastered words', words }],
                 },

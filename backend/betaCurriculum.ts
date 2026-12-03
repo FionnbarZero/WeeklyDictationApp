@@ -1,9 +1,14 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { sourceIds, inspectSnapshot, type CurriculumSnapshot } from '../src/familyBeta/curriculum.ts'
+import {
+  sourceIds,
+  inspectSnapshot,
+  retainsCurriculumWeeks,
+  type CurriculumSnapshot,
+} from '../src/familyBeta/curriculum.ts'
 import type { BetaGrade } from '../src/familyBeta/model.ts'
-import type { CurriculumSourcePayload } from '../src/curriculum/model.ts'
+import type { CurriculumSourcePayload, SheetSourceUnit } from '../src/curriculum/model.ts'
 import { projectGrade2CurriculumPresentation } from '../src/curriculum/grade2CurriculumSnapshot.ts'
 import { slideText } from '../src/slidesImporter.ts'
 
@@ -11,7 +16,8 @@ export function projectCurriculum(grade: BetaGrade, payload: CurriculumSourcePay
   if (grade === 'Kindergarten') {
     if (payload.sourceType !== 'google-sheets') throw new Error('Expected a Google Sheet.')
     return {
-      ...payload,
+      spreadsheetId: payload.spreadsheetId,
+      sourceType: 'google-sheets',
       sheets: (payload.sheets || []).map((sheet) => {
         const rows = sheet.values || []
         const heading = rows.findIndex((row) =>
@@ -65,18 +71,56 @@ export function buildCurriculumSnapshot(
   return snapshot
 }
 
-export async function publishCurriculumSnapshot(path: string, snapshot: CurriculumSnapshot) {
-  const inspected = inspectSnapshot(snapshot)
-  // Reject loss of previously valid weeks, preserving the last known good snapshot.
-  const old = await readFile(path, 'utf8')
-    .then((raw) => JSON.parse(raw) as CurriculumSnapshot)
-    .catch(() => null)
-  if (old) {
-    const previous = inspectSnapshot(old)
-    const ids = new Set(inspected.datasets.map((d) => d.id))
-    if (previous.datasets.some((d) => !ids.has(d.id)))
-      throw new Error('Curriculum refresh would remove a valid week; retained the previous snapshot.')
+/** Carry the last validated targets for a revised tab into the next reinforcement cycle.
+ * The original tab identity stays with the words. The current calendar still follows Google. */
+export function prepareCurriculumRefresh(previous: CurriculumSnapshot, incoming: CurriculumSnapshot) {
+  if (Date.parse(previous.retrievedAt) > Date.parse(incoming.retrievedAt))
+    throw new Error('Refusing an older curriculum refresh.')
+  const old = inspectSnapshot(previous)
+  let snapshot = incoming
+  let next = inspectSnapshot(snapshot)
+  if (
+    incoming.grade === 'Kindergarten' &&
+    incoming.payload.sourceType === 'google-sheets' &&
+    previous.payload.sourceType === 'google-sheets'
+  ) {
+    const previousSheets = new Map(
+      [...(previous.payload.sheets || []), ...(previous.payload.reviewSheets || [])].map((sheet) => [
+        String(sheet.sheetId),
+        sheet,
+      ]),
+    )
+    const previousLessons = new Map(old.practiceDatasets.map((dataset) => [dataset.id, dataset]))
+    const reviewSheets: SheetSourceUnit[] = []
+    for (const candidate of next.candidates) {
+      if (candidate.status !== 'no-instruction' || !candidate.datasetId) continue
+      const prior = previousLessons.get(candidate.datasetId)
+      const sheet = previousSheets.get(candidate.source.sourceUnitId)
+      if (prior?.source?.sourceUnitId === candidate.source.sourceUnitId && sheet) reviewSheets.push(sheet)
+    }
+    if (reviewSheets.length) {
+      const payload = { ...incoming.payload, reviewSheets }
+      snapshot = {
+        ...incoming,
+        payload,
+        contentSha256: createHash('sha256').update(JSON.stringify(payload)).digest('hex'),
+      }
+      next = inspectSnapshot(snapshot)
+    }
   }
+  if (!retainsCurriculumWeeks(old, next)) throw new Error('Curriculum refresh would remove a valid week.')
+  return snapshot
+}
+
+export async function publishCurriculumSnapshot(path: string, snapshot: CurriculumSnapshot) {
+  inspectSnapshot(snapshot)
+  let old: CurriculumSnapshot | undefined
+  try {
+    old = JSON.parse(await readFile(path, 'utf8')) as CurriculumSnapshot
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+  }
+  if (old) snapshot = prepareCurriculumRefresh(old, snapshot)
   await mkdir(dirname(path), { recursive: true })
   const temporary = `${path}.${process.pid}.tmp`
   await writeFile(temporary, `${JSON.stringify(snapshot, null, 2)}\n`)

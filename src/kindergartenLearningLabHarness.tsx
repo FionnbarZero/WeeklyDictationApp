@@ -26,7 +26,7 @@ import {
   NinjaRecord,
   type KindergartenScoreRecord,
 } from './kindergartenLab/games.tsx'
-import { kindergartenLearningHubView, type KindergartenHubActivityKind, type KindergartenHubLaunch } from './kindergartenLab/learningHub.ts'
+import { kindergartenCalendarNote, kindergartenLearningHubView, type KindergartenHubActivityKind, type KindergartenHubLaunch } from './kindergartenLab/learningHub.ts'
 import { kindergartenCurrentSourceWeek } from './kindergartenLab/currentWeek.ts'
 import { kindergartenWritingLabProfile } from './kindergartenLab/practiceProfile.ts'
 import {
@@ -229,6 +229,7 @@ function KindergartenLearningLab() {
   const attemptId = useRef<string>(crypto.randomUUID())
   const acquisitionStore = useRef<ReturnType<typeof familyAcquisitionStore<AcquisitionTarget, KindergartenLabRevealMethod>>>(null)
   const [candidates, setCandidates] = useState<WeeklyDatasetCandidate[]>([])
+  const [reviewCandidates, setReviewCandidates] = useState<WeeklyDatasetCandidate[]>([])
   const [selectedSourceUnitId, setSelectedSourceUnitId] = useState('')
   const [status, setStatus] = useState('Loading the trusted local Kindergarten fixture…')
   const [error, setError] = useState(false)
@@ -248,19 +249,18 @@ function KindergartenLearningLab() {
       setError(true)
       return
     }
-    void (familyPreview ? fetchCurriculum('Kindergarten').then(result => new Response(JSON.stringify(result.snapshot.payload))) : fetch(fixtureUrl, { cache: 'no-store' }))
-      .then((response) => {
-        if (!response.ok) throw new Error(`Fixture request failed with HTTP ${response.status}.`)
-        return response.json()
-      })
-      .then((payload) => {
-        const inspected = inspectKindergartenWorkbook(normalizeWorkbook(payload))
+    const source = familyPreview ? fetchCurriculum('Kindergarten') : fetch(fixtureUrl, { cache: 'no-store' }).then(async response => {
+      if (!response.ok) throw new Error(`Fixture request failed with HTTP ${response.status}.`)
+      return { candidates: inspectKindergartenWorkbook(normalizeWorkbook(await response.json())), reviewCandidates: [] }
+    })
+    void source.then(({ candidates: inspected, reviewCandidates: previousWords }) => {
         const selectedWeek = familyPreview ? new URLSearchParams(window.location.search).get('week') : null
         const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
         const preferred = (selectedWeek ? inspected.find(c => c.normalizedStartDate === selectedWeek) : null)
           || kindergartenCurrentSourceWeek(familyPreview ? inspected.filter(c => c.normalizedStartDate && c.normalizedStartDate <= today) : inspected)
         if (!preferred) throw new Error('The fixture has no dated Kindergarten source tab usable by the lab.')
         setCandidates(familyPreview ? inspected.filter(c => c.normalizedStartDate && c.normalizedStartDate <= today) : inspected)
+        setReviewCandidates(previousWords)
         setSelectedSourceUnitId(preferred.source.sourceUnitId)
         setStatus('Kindergarten paths loaded. Choose an adventure and your session scores will appear in the Ninja Record.')
       })
@@ -272,18 +272,19 @@ function KindergartenLearningLab() {
 
   const selectedCandidate = candidates.find((candidate) => candidate.source.sourceUnitId === selectedSourceUnitId)
     || kindergartenCurrentSourceWeek(candidates)
+  const unitCandidates = useMemo(() => [...candidates, ...reviewCandidates], [candidates, reviewCandidates])
   const finalBossPool = useMemo<KindergartenCumulativePoolLab | null>(() => {
     if (!selectedCandidate) return null
-    try { return kindergartenFinalBossPoolForLab(candidates, selectedCandidate) } catch { return null }
-  }, [candidates, selectedCandidate])
+    try { return kindergartenFinalBossPoolForLab(unitCandidates, selectedCandidate) } catch { return null }
+  }, [unitCandidates, selectedCandidate])
   const ninjaPools = useMemo<KindergartenCumulativePoolLab[]>(() => {
     if (!selectedCandidate) return []
-    try { return kindergartenNinjaUnitPoolsForLab(candidates, selectedCandidate) } catch { return [] }
-  }, [candidates, selectedCandidate])
+    try { return kindergartenNinjaUnitPoolsForLab(unitCandidates, selectedCandidate) } catch { return [] }
+  }, [unitCandidates, selectedCandidate])
   const completedUnitPool = useMemo<KindergartenCumulativePoolLab | null>(() => {
     if (!selectedCandidate) return null
-    try { return kindergartenCompletedUnitPoolForLab(candidates, selectedCandidate) } catch { return null }
-  }, [candidates, selectedCandidate])
+    try { return kindergartenCompletedUnitPoolForLab(unitCandidates, selectedCandidate) } catch { return null }
+  }, [unitCandidates, selectedCandidate])
   const masteryDataset = useMemo(() => masteryDatasetFor(completedUnitPool), [completedUnitPool])
   const tier1Words = selectedCandidate?.tier1.map((word) => word.text) || []
   const tier2Words = selectedCandidate?.tier2.map((word) => word.text) || []
@@ -296,7 +297,7 @@ function KindergartenLearningLab() {
     try {
       const pool = score.kind === 'Final Boss' ? finalBossPool : score.kind === 'Spirit Realm' ? completedUnitPool : score.kind === 'Ninja game' ? activeNinjaPool : null
       const sourceUnits = new Set(pool?.dataset.words.map(word => word.sourceSlideId))
-      const datasetIds = pool ? candidates.filter(candidate => sourceUnits.has(candidate.source.sourceUnitId)).flatMap(candidate => candidate.datasetId ? [candidate.datasetId] : []) : selectedCandidate?.datasetId ? [selectedCandidate.datasetId] : []
+      const datasetIds = pool ? unitCandidates.filter(candidate => candidate.status === 'valid' && sourceUnits.has(candidate.source.sourceUnitId)).flatMap(candidate => candidate.datasetId ? [candidate.datasetId] : []) : selectedCandidate?.datasetId ? [selectedCandidate.datasetId] : []
       if (familyPreview && score.total > 0) savePreviewResult({ id: attemptId.current, activity: score.label, channel: readingPathway ? 'reading' : score.kind === 'Ninja game' ? 'game' : 'writing', datasetIds, correct: score.correct, attempted: score.total })
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Saving failed. Keep this activity open and retry.'); setError(true)
@@ -699,6 +700,7 @@ function KindergartenLearningLab() {
       </label>
     </details>}
     {error && <p className="k-status error" role="alert">{status}</p>}
+    {familyPreview && kindergartenCalendarNote(selectedCandidate) && <p className="k-status">{kindergartenCalendarNote(selectedCandidate)}</p>}
     <LearningHub model={hubModel} onLaunch={launchFromHub} hideUnavailable={familyPreview} />
     {!(familyPreview && import.meta.env.VITE_OCT26_REPORTS_PREVIEW === 'true') && <NinjaRecord scores={scores} persistent={familyPreview} />}
     {!error && <p className="k-status" role="status" aria-live="polite">{status}</p>}

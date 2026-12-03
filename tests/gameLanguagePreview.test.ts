@@ -15,6 +15,7 @@ import { assertGamePack } from '../src/ninjaSkills/review.ts'
 import { startGameCheckpoint, validateGameCheckpoint } from '../src/ninjaSkills/progress.ts'
 import { dictationAudioText } from '../src/ninjaSkills/dictationContent.ts'
 import { currentSnapshot, newlySupported, nextLessonSnapshot } from './imported-game-content/fixtures.ts'
+import { oldWords, newWords, weeklyPlan } from './fixtures/kindergartenCalendar.ts'
 import { withGameLanguage } from './w2-recovery/contentFixtures.ts'
 
 const modules = [
@@ -31,9 +32,10 @@ const grades = [
   ['grade5', 'Grade 5'],
 ] as const
 function datasets(slug: string) {
-  return inspectSnapshot(
+  const october = inspectSnapshot(
     JSON.parse(readFileSync(new URL(`./fixtures/game-content-2026-10-26/${slug}.json`, import.meta.url), 'utf8')),
   ).datasets
+  return slug === 'kindergarten' ? [...october, ...inspectSnapshot(weeklyPlan([oldWords, newWords])).datasets] : october
 }
 
 for (const [slug, grade] of grades) {

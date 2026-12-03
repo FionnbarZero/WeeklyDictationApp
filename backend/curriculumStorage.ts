@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { gradeSlugs, inspectSnapshot, type CurriculumSnapshot } from '../src/familyBeta/curriculum.ts'
+import { prepareCurriculumRefresh } from './betaCurriculum.ts'
 import type { BetaGrade } from '../src/familyBeta/model.ts'
 
 export interface CurriculumStorage {
@@ -61,16 +62,10 @@ export function createGoogleCurriculumStorage(
       return (await readVersion(grade, await token()))?.snapshot || null
     },
     async publish(snapshot) {
-      const inspected = validateStoredSnapshot(snapshot, snapshot.grade)
+      validateStoredSnapshot(snapshot, snapshot.grade)
       const accessToken = await token()
       const previous = await readVersion(snapshot.grade, accessToken)
-      if (previous) {
-        const ids = new Set(inspected.datasets.map((d) => d.id))
-        if (inspectSnapshot(previous.snapshot).datasets.some((d) => !ids.has(d.id)))
-          throw new Error('Curriculum refresh would remove a valid week.')
-        if (Date.parse(previous.snapshot.retrievedAt) > Date.parse(snapshot.retrievedAt))
-          throw new Error('Refusing an older curriculum refresh.')
-      }
+      if (previous) snapshot = prepareCurriculumRefresh(previous.snapshot, snapshot)
       const query = new URLSearchParams({
         uploadType: 'media',
         name: `${gradeSlugs[snapshot.grade]}.json`,

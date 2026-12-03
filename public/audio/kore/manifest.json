@@ -4,8 +4,8 @@
   "languageCode": "cmn-CN",
   "speakingRate": 0.65,
   "generatedAt": "2026-10-26T21:15:33.308754+00:00",
-  "inputCharactersIncludingRetries": 3993,
-  "costUpperEstimateUsdBeforeFreeAllowance": 0.11978999999999998,
+  "inputCharactersIncludingRetries": 4062,
+  "costUpperEstimateUsdBeforeFreeAllowance": 0.12186,
   "assets": [
     {
       "text": "桌子上有一层薄薄的灰尘",
@@ -962,6 +962,16 @@
       "rms": 4605.22
     },
     {
+      "text": "机",
+      "file": "145676361e978970aae9fd49.wav",
+      "sha256": "cd5a586d98413641a6c6f139c32dec771b4e37c48e40bc1ef7a69a4d3fc5e449",
+      "bytes": 59724,
+      "durationSeconds": 1.2433,
+      "sampleRate": 24000,
+      "rms": 3320.44,
+      "generatedAt": "2026-12-03T00:36:39.641036+00:00"
+    },
+    {
       "text": "明天天气好，我们就去公园",
       "file": "1459d8c6be128d033472d0ab.wav",
       "sha256": "a994d22f2c8b8f1a5710e79e2a3612039f000f0a4f82560c3601bf47b598c032",
@@ -1005,6 +1015,16 @@
       "durationSeconds": 1.9793,
       "sampleRate": 24000,
       "rms": 2010.22
+    },
+    {
+      "text": "我坐车上学",
+      "file": "151c39e49243ac490fb89842.wav",
+      "sha256": "838a60c4cd4b77eef9b3cb0ec90f2527b77169386d6b38f9d1eb15df997552a1",
+      "bytes": 109644,
+      "durationSeconds": 2.2833,
+      "sampleRate": 24000,
+      "rms": 4171.45,
+      "generatedAt": "2026-12-03T00:36:27.100444+00:00"
     },
     {
       "text": "伟大",
@@ -1185,6 +1205,16 @@
       "durationSeconds": 1.3713,
       "sampleRate": 24000,
       "rms": 4413.04
+    },
+    {
+      "text": "汽车",
+      "file": "1a19b5468c0683ab60b045d0.wav",
+      "sha256": "707bdf008df9cdefe46f094d6c7aa474ca1ee3f3ab036bbef0c16f9adcb24b1b",
+      "bytes": 109644,
+      "durationSeconds": 2.2833,
+      "sampleRate": 24000,
+      "rms": 3427.97,
+      "generatedAt": "2026-12-03T00:36:30.304222+00:00"
     },
     {
       "text": "亚",
@@ -1493,6 +1523,16 @@
       "rms": 3792.98
     },
     {
+      "text": "火车",
+      "file": "228e2ed446e684a31e0d6e3a.wav",
+      "sha256": "46392ded5d1161e5d57e2e4918efe5bc9ac80788abf3acaccbce36d56b98c2b9",
+      "bytes": 83532,
+      "durationSeconds": 1.7393,
+      "sampleRate": 24000,
+      "rms": 3720.45,
+      "generatedAt": "2026-12-03T00:22:46.587418+00:00"
+    },
+    {
       "text": "前方",
       "file": "22d07e5bf14e6f67018362f0.wav",
       "sha256": "f40dfa5e5269e20ef8a8c82fc0297f2bc8d86e5cd798d4c9c3c51176d2f55765",
@@ -1635,6 +1675,16 @@
       "durationSeconds": 1.8513,
       "sampleRate": 24000,
       "rms": 3454.07
+    },
+    {
+      "text": "我看天上的飞机",
+      "file": "26af2e4e9d098dee6a7a6a9d.wav",
+      "sha256": "392d6c5f36e51ed8180a3f05a8fd1bc361f24e0444385b7b2022e4de90f9ee3d",
+      "bytes": 168780,
+      "durationSeconds": 3.5153,
+      "sampleRate": 24000,
+      "rms": 3382.86,
+      "generatedAt": "2026-12-03T00:36:42.714999+00:00"
     },
     {
       "text": "气孔",
@@ -2078,6 +2128,16 @@
       "rms": 3341.7
     },
     {
+      "text": "热",
+      "file": "312490eda9072580667cbdc5.wav",
+      "sha256": "6c073f7534d6f1a2d38c04ce584f9ffc964676c2892693dcc556b8bddedfb40e",
+      "bytes": 95052,
+      "durationSeconds": 1.9793,
+      "sampleRate": 24000,
+      "rms": 2437.13,
+      "generatedAt": "2026-12-03T00:36:37.545291+00:00"
+    },
+    {
       "text": "在这里",
       "file": "31325412cbd96ce98f82d93e.wav",
       "sha256": "a24a13fbb2fe1d1479d7b88fc1794d9738ff097c477cad4653ad701d895da639",
@@ -2346,6 +2406,16 @@
       "durationSeconds": 1.8513,
       "sampleRate": 24000,
       "rms": 2862.27
+    },
+    {
+      "text": "块",
+      "file": "36d89c8f512d8cce3b7fd6ec.wav",
+      "sha256": "dd8c9585750e1e6fd422987a49ee1b27985dd13fb65604a985dd528adfff0cf0",
+      "bytes": 71244,
+      "durationSeconds": 1.4833,
+      "sampleRate": 24000,
+      "rms": 5053.05,
+      "generatedAt": "2026-12-03T00:36:34.365193+00:00"
     },
     {
       "text": "大声",
@@ -2976,6 +3046,16 @@
       "durationSeconds": 2.4113,
       "sampleRate": 24000,
       "rms": 4200.1
+    },
+    {
+      "text": "火很热",
+      "file": "4588f6d801760a89e5c3434e.wav",
+      "sha256": "dd25f19a191363cd30dc0ff48d2057e7ee2de665e75ed88f803d32cbb49bc5e8",
+      "bytes": 109644,
+      "durationSeconds": 2.2833,
+      "sampleRate": 24000,
+      "rms": 3738.07,
+      "generatedAt": "2026-12-03T00:36:36.525703+00:00"
     },
     {
       "text": "妈妈",
@@ -3831,6 +3911,16 @@
       "durationSeconds": 1.9153,
       "sampleRate": 24000,
       "rms": 3927.46
+    },
+    {
+      "text": "天上",
+      "file": "59d1c376fb2a7fd9bdb45e01.wav",
+      "sha256": "d14a0099f1b9243ba567d1763fc57bf826c70524e089ae111613cd0ac725f2a1",
+      "bytes": 88908,
+      "durationSeconds": 1.8513,
+      "sampleRate": 24000,
+      "rms": 4509.17,
+      "generatedAt": "2026-12-03T00:36:41.553813+00:00"
     },
     {
       "text": "那",
@@ -4886,6 +4976,16 @@
       "rms": 3889.62
     },
     {
+      "text": "这是我的玩具",
+      "file": "74e81e716b4344d7be8efc15.wav",
+      "sha256": "4d11cc9b372b0bf079a0eb7b1e7528aa47ab9e9ee7919803d167665c7fc0093d",
+      "bytes": 115788,
+      "durationSeconds": 2.4113,
+      "sampleRate": 24000,
+      "rms": 4214.55,
+      "generatedAt": "2026-12-03T00:36:29.210936+00:00"
+    },
+    {
       "text": "端",
       "file": "74ec94a65d17bf0cb72fae2a.wav",
       "sha256": "bd017c5317ba4007c123b2b0915c2a81a9f25f208df50eb262b8ba1f2b980421",
@@ -5010,6 +5110,16 @@
       "durationSeconds": 3.0193,
       "sampleRate": 24000,
       "rms": 3881.11
+    },
+    {
+      "text": "飞机在天上飞",
+      "file": "76e1ff78ceadcbb00a37d100.wav",
+      "sha256": "71b07fe7cd1d535f2f259100727c00b96f14f37c40d80fea71480adc1a2ae72c",
+      "bytes": 154188,
+      "durationSeconds": 3.2113,
+      "sampleRate": 24000,
+      "rms": 4057.21,
+      "generatedAt": "2026-12-03T00:36:40.661309+00:00"
     },
     {
       "text": "共",
@@ -6056,6 +6166,16 @@
       "rms": 2975.47
     },
     {
+      "text": "汽车有四个轮子",
+      "file": "904a712c523c2feacb09f6ae.wav",
+      "sha256": "8d90adbd155595bb73d7adadc94fa5cc0bfca769665a8ac55b0a49744ef8c94a",
+      "bytes": 130380,
+      "durationSeconds": 2.7153,
+      "sampleRate": 24000,
+      "rms": 3785.72,
+      "generatedAt": "2026-12-03T00:36:31.312794+00:00"
+    },
+    {
       "text": "环境",
       "file": "904dd029c768820dedff355f.wav",
       "sha256": "15e80fc96df8ee81bd6ab8cd31ce2ad072ec8ddb6359c3395109f5a428bda520",
@@ -6441,6 +6561,16 @@
       "durationSeconds": 1.1153,
       "sampleRate": 24000,
       "rms": 3208.84
+    },
+    {
+      "text": "上学",
+      "file": "9a04b4b6dfffbfe9c2fe542f.wav",
+      "sha256": "8865ca1b6bef74d820991bb042968e5b72c3d4bee62b4493bde10595b69014fa",
+      "bytes": 115788,
+      "durationSeconds": 2.4113,
+      "sampleRate": 24000,
+      "rms": 2790.07,
+      "generatedAt": "2026-12-03T00:36:28.123917+00:00"
     },
     {
       "text": "小鱼快速地游向水草",
@@ -7361,6 +7491,16 @@
       "rms": 2714.4
     },
     {
+      "text": "我们坐火车",
+      "file": "ac0691484df634402234a696.wav",
+      "sha256": "aab92ab0eb13a375ca409361c7069e6769edf028450865f4e5a1c98b9b12b7c6",
+      "bytes": 130380,
+      "durationSeconds": 2.7153,
+      "sampleRate": 24000,
+      "rms": 4283.57,
+      "generatedAt": "2026-12-03T00:36:38.681181+00:00"
+    },
+    {
       "text": "鱼",
       "file": "ac3069de682490aca2ec37da.wav",
       "sha256": "edb81ffe6f0258f1ad79aea283cf42b695158bcd1716d2f42d21124d1c48b5af",
@@ -8252,6 +8392,16 @@
       "rms": 3658.19
     },
     {
+      "text": "飞机",
+      "file": "c05f7cd6ed3587a2e538304d.wav",
+      "sha256": "522c1988aa055b8c75e99809a37b115838adab74100c0b48e2e4ab2fb1329b11",
+      "bytes": 101196,
+      "durationSeconds": 2.1073,
+      "sampleRate": 24000,
+      "rms": 2252.76,
+      "generatedAt": "2026-12-03T00:22:47.521605+00:00"
+    },
+    {
       "text": "湿地",
       "file": "c06063869722a3de0bd3f5f5.wav",
       "sha256": "5985c205f548132685abb529c69366aca58530fd6d944895bd542f2042680852",
@@ -8340,6 +8490,16 @@
       "durationSeconds": 2.0433,
       "sampleRate": 24000,
       "rms": 3516.58
+    },
+    {
+      "text": "这个字是木",
+      "file": "c289eb41fe35a7ffd9d84180.wav",
+      "sha256": "562758f3e624e54c443e02e17555ebe952b76bbf6a222dab2ec31262f8ab6ab3",
+      "bytes": 115788,
+      "durationSeconds": 2.4113,
+      "sampleRate": 24000,
+      "rms": 3328.93,
+      "generatedAt": "2026-12-03T00:36:26.004488+00:00"
     },
     {
       "text": "形状",
@@ -9071,6 +9231,16 @@
       "rms": 3392.59
     },
     {
+      "text": "这块积木是方的",
+      "file": "cf99eab11127bd43fabf82ad.wav",
+      "sha256": "6d0d6e68caa6797ab587fdbc9447458c8f9ea1538d3d8ff88c49d21955416ca7",
+      "bytes": 154188,
+      "durationSeconds": 3.2113,
+      "sampleRate": 24000,
+      "rms": 3807.85,
+      "generatedAt": "2026-12-03T00:36:33.405525+00:00"
+    },
+    {
       "text": "苹果和香蕉",
       "file": "cfa632891206ae50483cb170.wav",
       "sha256": "c561c4d40768da599222cbcdbf004abd24a92002d8c76d3ee0653fd55c959e85",
@@ -9258,6 +9428,16 @@
       "durationSeconds": 4.1393,
       "sampleRate": 24000,
       "rms": 4152.83
+    },
+    {
+      "text": "火",
+      "file": "d4cfe8c82c9c3045cd06a6c6.wav",
+      "sha256": "7184beb1da70f5d356f97609599764442632971fc96d780b2202669160b4efe9",
+      "bytes": 71244,
+      "durationSeconds": 1.4833,
+      "sampleRate": 24000,
+      "rms": 4670.82,
+      "generatedAt": "2026-12-03T00:22:45.499386+00:00"
     },
     {
       "text": "散步",
@@ -10043,6 +10223,16 @@
       "rms": 3597.01
     },
     {
+      "text": "积木",
+      "file": "e6df1df966637debbe90b487.wav",
+      "sha256": "065e709f515c9055b789b5a3fdfba34b4c9b9df4a0deeac51d3a44885494fb46",
+      "bytes": 106572,
+      "durationSeconds": 2.2193,
+      "sampleRate": 24000,
+      "rms": 3014.95,
+      "generatedAt": "2026-12-03T00:36:35.470333+00:00"
+    },
+    {
       "text": "长出新叶",
       "file": "e72e7f3acaabf77f5e08d05f.wav",
       "sha256": "61302700f8ee23dffe49e71c46fa2af48170677f6d9c67efef97599d6b1e6e46",
@@ -10635,6 +10825,16 @@
       "durationSeconds": 3.1473,
       "sampleRate": 24000,
       "rms": 4197.59
+    },
+    {
+      "text": "轮子",
+      "file": "f73db8f7dbd069e59345c43a.wav",
+      "sha256": "ae5de769452b33dd3da44f89ff4565f1da4648c5388cc4b0d358af5717dba28e",
+      "bytes": 98124,
+      "durationSeconds": 2.0433,
+      "sampleRate": 24000,
+      "rms": 3224.08,
+      "generatedAt": "2026-12-03T00:36:32.349146+00:00"
     },
     {
       "text": "过",

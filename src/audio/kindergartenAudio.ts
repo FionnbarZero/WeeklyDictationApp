@@ -2,6 +2,7 @@ import { approvedContextTextForGradeTarget } from '../curriculum/contextCatalog.
 import { kindergartenDictationContextCatalog } from '../curriculum/kindergartenDictationContextCatalog.ts'
 import type { Word } from '../domain/contracts.ts'
 import { automaticCurriculumPreview } from '../familyBeta/automaticCurriculum.ts'
+import { KORE_VOICE, koreRecordingForText } from './koreVoice.ts'
 import automaticAssets from './kindergarten/automatic-manifest.json' with { type: 'json' }
 import manifest from './kindergarten/manifest.json' with { type: 'json' }
 
@@ -26,6 +27,10 @@ export function kindergartenInstructionAudio(key: keyof typeof manifest.instruct
 export function kindergartenAudioForText(text: string): Word['audio'] {
   const asset =
     assets[text] || (automaticCurriculumPreview ? (automaticAssets as Record<string, ManifestAsset>)[text] : undefined)
+  if (!asset && automaticCurriculumPreview && import.meta.env?.VITE_KORE_VOICE_PREVIEW === 'true') {
+    const storagePath = koreRecordingForText(text)
+    if (storagePath) return { storagePath, voice: KORE_VOICE }
+  }
   if (!asset) return undefined
   return {
     storagePath: asset.storagePath,
