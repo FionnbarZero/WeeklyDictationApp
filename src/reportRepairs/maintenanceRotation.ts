@@ -1,3 +1,4 @@
+import { encodeSpiritWordHistory, readSpiritWordHistory, spiritWordKey } from './spiritWordHistory.ts'
 import type { BetaGrade } from '../familyBeta/model.ts'
 import { learningModuleCapability } from '../ninjaSkills/content.ts'
 import type { LearningModulePack } from '../ninjaSkills/contracts.ts'
@@ -15,18 +16,16 @@ function reserve<T>(
   choose: (rank: (word: string) => number) => { game: T; words: string[] },
 ) {
   if (!child) throw new Error('Choose a child before opening a Spirit Realm game.')
-  const key = `family-beta-activity:${child}:spirit-word-rotation-v1:${grade}`
-  const raw = storage.getItem(key)
-  const history: unknown = raw === null ? [] : JSON.parse(raw)
-  if (!Array.isArray(history) || history.some((word) => typeof word !== 'string'))
-    throw new Error('The saved Spirit Realm word order could not be read.')
-  const ranks = new Map(history.map((word: string, i: number) => [word, i]))
-  const { game, words } = choose((word) => ranks.get(word) ?? -1)
-  const assigned = new Set(words)
-  // Move the opening prompt to the end as well, so small pools vary their
-  // starting word even when the entire eligible pool fits in every round.
-  const updated = [...history.filter((word) => !assigned.has(word)), ...words.slice(1), ...words.slice(0, 1)]
-  const encoded = JSON.stringify(updated)
+  const key = spiritWordKey(child, grade)
+  const ranks = readSpiritWordHistory(storage.getItem(key))
+  const { game, words } = choose((word) => ranks.get(word) ?? 0)
+  let rank = 0
+  for (const value of ranks.values()) rank = Math.max(rank, value)
+  // Put the opening prompt last so even a pool that fits in one round
+  // starts with a different word on the next entrance.
+  for (const word of [...words.slice(1), ...words.slice(0, 1)]) ranks.set(word, ++rank)
+  if (!Number.isSafeInteger(rank)) throw new Error('The new Spirit Realm round could not be saved.')
+  const encoded = encodeSpiritWordHistory(ranks)
   storage.setItem(key, encoded)
   if (storage.getItem(key) !== encoded) throw new Error('The new Spirit Realm round could not be saved.')
   return game

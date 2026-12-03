@@ -840,7 +840,7 @@ function AuthenticatedApp({ auth, now }: { auth: AuthState; now: AppClock }) {
       continueToPrimaryAfterPartialWarmup()
       return
     }
-    if (strokeWarmupReady.current && current?.stage === 'warmup-intro' && !current.queue.length) {
+    if (current?.stage === 'warmup-intro' && !current.warmupOnly && !current.queue.length) {
       setSession(primaryStartState(current))
       return
     }
