@@ -2,7 +2,7 @@
 
 ## Kindergarten priority — advance words through the weekly cycle, December 2
 
-Kindergarten now moves to the current teacher week on ordinary entry. Previously taught words from a revised assessment or project tab advance into the normal review cycle. The latest completed unit supplies Spirit Realm. The owner’s December 2 direction supersedes the older cross-week lesson continuation policy for Kindergarten. The local repair and report analysis are recorded in STATUS. Publication of the application and shared curriculum service is pending. After release, verify the served November 30 lists, Unit 2 mastery and actual iPad sound and reading progression. Grade 2's deferred curriculum finding is separate.
+Kindergarten now moves to the current teacher week on ordinary entry. Previously taught words from a revised assessment or project tab advance into the normal review cycle. The latest completed unit supplies Spirit Realm. The owner’s December 2 direction supersedes the older cross-week lesson continuation policy for Kindergarten. The release and report analysis are recorded in STATUS. The permanent site serves build `4cb37ee`. Its November 30 writing and reading lists, retained review words, Unit 2 pool and automatic saving were verified. The remaining device check covers actual iPad sound and reading progression. Grade 2's deferred curriculum finding is separate.
 
 ## Owner priority — ordinary activity entry resumes automatically, November 4
 

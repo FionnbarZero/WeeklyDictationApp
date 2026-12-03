@@ -2,13 +2,17 @@
 
 ## Kindergarten weekly rollover and seven iPad reports — December 2
 
-Verified locally in application build `c5dab65`. The live Academy still serves `5d22107` and its Kindergarten service still returns the November 17 snapshot with a refresh warning. The new application and curriculum service have not been published. Device smoke testing awaits a verified release.
+Published December 2 and verified at the [permanent Kindergarten app](https://ninjadojo.meghangames.com/family-beta-preview.html?grade=kindergarten). The live build is `4cb37ee`, integrated through [PR 78](https://github.com/FionnbarZero/WeeklyDictationApp/pull/78). The weekly service revision `weekly-dictation-curriculum-k-dec02-4cb37ee` serves all traffic. All three grades refreshed successfully at 5:29 p.m. Pacific. The Grade 2 and Grade 5 content checksums match their pre-release values.
 
 The December 2 replay used all 16 projected Mandarin tabs. November 30 opens Unit 3 with writing 火、飞 and reading 火车、飞机、看. The revised November 16 tab remains an assessment on the calendar. Its original writing 木、车 and reading 玩具、汽车、方 advance to Ninja Skills with their original identities. Later teaching weeks advance the practice rotation again. Kindergarten enters the selected week's practice directly and resumes confirmed progress within that week. Spirit Realm now displays the latest completed unit, currently the four vocabulary weeks of Unit 2 (eight writing and twelve reading targets).
 
 The seven owner reports include the blocked refresh, incorrect Spirit Realm, two unspecified reading/audio stalls, a second-word reading stall, fast reading and a silent Memory Lanterns round. On the older reported version, 汽车 lacked a recording. An isolated reproduction with system Mandarin speech unavailable left Continue disabled. The same exercise advanced with the new packaged recording. The older Kindergarten profile requested 1.5× playback, although a local WebKit replay ended at 1×. The current package uses recordings generated at the approved 0.65 rate. The device's actual speed and speaker output cannot be determined from the reports. In two December alerts, the outer curriculum warning took precedence over the inner activity details. The precise words and causes of those two stalls remain unknown. Memory Lanterns playback reached its end event on both reported application revisions in local WebKit tests. Physical iPad audibility remains open.
 
 All 1,323 unit tests and the 22 final desktop/iPad-size continuation and rollover checks passed. The original browser runner used a port blocked by its fixture rules. A later reading assertion incorrectly expected a new word during a familiar-word warmup. The corrected check verifies the actual current word list and first practice position. Tests used synthetic learners. No hosted test website was created.
+
+The release passed all ten GitHub checks, 12 upgrade and recovery tests, and independent review. A disposable test family verified all five retained words, the 20 Unit 2 targets, current writing beginning with 火, and writing progress after reconnection on the permanent site. The hosted test account and its 17 test documents were removed. Active hosting version `db1c16f5-19d8-41ce-a84f-53a3be40f064` and guarded recovery `a1a63ac9-bd9b-4192-8b18-7f0057988d4f` are recorded with the release.
+
+The production and development dependency audits passed with zero findings. The optional developer-only native RE2 source build needs local Node headers or a downloaded headers archive if prebuilt binaries are unavailable. The supported Node 24 binary and the local archive fallback were verified.
 
 ## Owner direction — simplify navigation and automatic continuation, November 4
 
