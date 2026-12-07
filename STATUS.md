@@ -1,5 +1,13 @@
 # Weekly Dictation status
 
+## Published December 7 — Reenter the Dojo in Ninja Skills
+
+Build `25d152b` is live on the permanent [Kindergarten](https://ninjadojo.meghangames.com/family-beta-preview?grade=kindergarten), [Grade 2](https://ninjadojo.meghangames.com/family-beta-preview?grade=grade2) and [Grade 5](https://ninjadojo.meghangames.com/family-beta-preview?grade=grade5) links. [PR 81](https://github.com/FionnbarZero/WeeklyDictationApp/pull/81) added Reenter the Dojo for the exact writing and reading sets displayed in Practice Your Ninja Skills. Confirmed teaching steps and reading responses save separately for each child and set. The Grade 5 recognition set offers guided reading for all 50 words. The full lesson retained 700 reviewed responses in the automated completion test.
+
+[PR 80](https://github.com/FionnbarZero/WeeklyDictationApp/pull/80) corrected the Grade 2 December 7 writing list. The permanent curriculum service now serves 年、月、日、开始、吃、走路、去. The release also includes stroke guides for 17 characters in historical review sets.
+
+Both pull requests passed all ten required checks. Final build checks included 1,330 unit tests, 34 desktop and iPad-browser continuation cases, 12 upgrade and rollback cases, independent review, and ten live service checks. A disposable family recovered Kindergarten and Grade 2 writing and Grade 5 reading in fresh browsers. Its records and account were removed. Physical iPad sound, touch and microphone feedback is still open. Hosting version `af52e2df-373d-4359-8caa-8c07524c473a` is active. The guarded recovery version is `0761d5ed-f66e-4d0d-9143-ab243e27660c`.
+
 ## Grade 2 Mandarin vocabulary and Spirit Realm assignments — December 2
 
 Published and verified on the [permanent Academy Grade 2 app](https://ninjadojo.meghangames.com/family-beta-preview.html?grade=grade2). [PR 79](https://github.com/FionnbarZero/WeeklyDictationApp/pull/79) integrated build `108c122`. The active hosting version is `1885aedb-72a2-4c12-bf74-4982e2386972`. The curriculum service sends all traffic to `weekly-dictation-curriculum-g2-62d547b`.
