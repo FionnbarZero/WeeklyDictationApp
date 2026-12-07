@@ -150,3 +150,22 @@ test('all four November vocabulary tables supply the teacher’s words even when
     )
   }
 })
+
+test('December 7 imports the parenthesized date words and the adjacent verb in teacher order', async () => {
+  const { decemberGrade2Snapshot } = await import('./fixtures/grade2December.ts')
+  const snapshot = decemberGrade2Snapshot()
+  const [week] = inspectSnapshot(snapshot).datasets
+  assert.equal(week.startDate, '2026-12-07')
+  assert.deepEqual(
+    week.words.map((w) => w.text),
+    ['年', '月', '日', '开始', '吃', '走路', '去'],
+  )
+  assert.deepEqual(
+    week.vocabulary?.tier2.map((w) => w.text),
+    ['美国', '出生', '散步', '公园', '可爱', '带…去…'],
+  )
+  assert.deepEqual(
+    week.vocabulary?.tier3.map((w) => w.text),
+    ['旧金山', '牙齿', '固体', '滑雪', '打雪仗', '幼儿园', '纽约', '高楼'],
+  )
+})
