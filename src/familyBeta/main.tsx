@@ -1628,7 +1628,7 @@ function FamilyPreview() {
         </section>
       )}
       {offlineShell && (
-        <p className="beta-status" data-offline-shell-status>
+        <p className="beta-status" data-offline-shell-status role="status">
           {offlineShell}
         </p>
       )}
