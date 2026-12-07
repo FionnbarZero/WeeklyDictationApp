@@ -6,7 +6,7 @@ import { grade5ReadingReviewSource } from '../src/grade5RecognitionReview/source
 import type { Tier2ReadingTarget } from '../src/tier2/contracts.ts'
 import { grade5Tier2ReadingProfile } from '../src/tier2/profiles/grade5.ts'
 
-test('all 50 reading targets finish in one visit, sync within budget and reopen with every reviewed response', () => {
+test('all 50 reading targets finish in one visit, sync within budget and reopen with every reviewed response', (t) => {
   const dataset = grade5ReadingReviewSource().dataset
   const targets = dataset.vocabulary!.tier2 as Tier2ReadingTarget[]
   const records = new Map<string, string>()
@@ -44,7 +44,7 @@ test('all 50 reading targets finish in one visit, sync within budget and reopen 
     largest = Math.max(largest, Buffer.byteLength(records.get(store.key)!))
     if (saved.envelope.revision === 540) {
       store = open()
-      assert.deepEqual(store.current, saved)
+      assert.deepEqual(store.current, JSON.parse(JSON.stringify(saved)))
     }
   }
   assert.deepEqual(
@@ -54,6 +54,9 @@ test('all 50 reading targets finish in one visit, sync within budget and reopen 
   assert.ok(store.current.reviewedTrials.length > 500)
   assert.ok(largest <= 700_000, `Checkpoint exceeds the family sync limit: ${largest}`)
   const reviewed = store.current.reviewedTrials
+  t.diagnostic(
+    `Reviewed ${reviewed.length} responses across 50 reading words. Largest saved checkpoint was ${largest} bytes.`,
+  )
   const confirmed = store.prepareResult()
   assert.deepEqual(
     confirmed.assessments,
@@ -61,7 +64,7 @@ test('all 50 reading targets finish in one visit, sync within budget and reopen 
   )
   store.finishSession()
   store = open()
-  assert.deepEqual(store.current.reviewedTrials, reviewed)
+  assert.deepEqual(store.current.reviewedTrials, JSON.parse(JSON.stringify(reviewed)))
   assert.deepEqual(store.current.assessments, [])
   assert.notEqual(store.current.sessionId, confirmed.sessionId)
   store.answer(true, 'recording-comparison')
