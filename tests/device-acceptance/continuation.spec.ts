@@ -304,3 +304,14 @@ test('Grade 2 opens the current Mandarin writing and reading targets from the No
   await expect(frame(page).getByRole('button', { name: 'Record my reading', exact: true })).toBeVisible()
   await expect(page.locator('iframe:visible')).toHaveAttribute('data-family-week', '2026-11-30')
 })
+
+test('December 7 Grade 2 opens all seven writing words with a working stroke teacher', async ({ page }) => {
+  const { decemberGrade2Snapshot } = await import('../fixtures/grade2December.ts')
+  await setup(page)
+  await page.clock.setFixedTime(new Date('2026-12-07T19:00:00Z'))
+  await page.route('**/curriculum/beta/grade2.json', (route) => route.fulfill({ json: decemberGrade2Snapshot() }))
+  await page.goto('/family-beta-preview.html?grade=grade2')
+  await enter(page, 'Learn to Write', ['年', '月', '日', '开始', '吃', '走路', '去'])
+  await expect((await teacher(page)).getByRole('heading', { name: '年', exact: true })).toBeVisible()
+  await expect(page.locator('iframe:visible')).toHaveAttribute('data-family-week', '2026-12-07')
+})

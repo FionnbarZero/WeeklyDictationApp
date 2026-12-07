@@ -85,7 +85,11 @@ export function grade2MandarinTable(elements: unknown[]) {
         .trim()
         .match(/^(?:tier\s*([123])|writing\s+vocab(?:ulary|ualry)?)(?:\s+stroke\s+order)?\s*(?:[:：]\s*(.*)|$)/i)
       if (label) tier = tiers[Number(label[1] || 1) - 1]
-      const words = (label ? label[2] || '' : line).split(/[、,，;；]/)
+      // A parenthesized list can sit between words without a separator, as in
+      // 年，（月，日）开始. Preserve each listed word and the adjacent word.
+      const words = (label ? label[2] || '' : line)
+        .replace(/[（(]\s*(\p{Script=Han}+(?:\s*[、,，;；]\s*\p{Script=Han}+)+)\s*[）)]/gu, '、$1、')
+        .split(/[、,，;；]/)
       for (const value of words) {
         const word = value
           .trim()

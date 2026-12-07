@@ -1,5 +1,15 @@
 # Weekly Dictation status
 
+## Grade 2 Mandarin vocabulary and Spirit Realm assignments — December 2
+
+Published and verified on the [permanent Academy Grade 2 app](https://ninjadojo.meghangames.com/family-beta-preview.html?grade=grade2). [PR 79](https://github.com/FionnbarZero/WeeklyDictationApp/pull/79) integrated build `108c122`. The active hosting version is `1885aedb-72a2-4c12-bf74-4982e2386972`. The curriculum service sends all traffic to `weekly-dictation-curriculum-g2-62d547b`.
+
+Four November weeks now use the teacher’s Mandarin vocabulary cells. For November 30 to December 4, writing contains 谁、现在、从…来、从…到、发生、会. Reading contains 事情、以前、加州、中文、英文、英国、中国、美国. All ten listening targets also match the teacher’s slide. Writing shows the ellipsis in sentence frames and asks children to trace the Chinese characters. Children with a saved English instruction list enter corrected practice while their prior records are preserved.
+
+Each Spirit Realm entrance assigns the child’s least recently offered eligible words across games. Leaving early still advances the next assignment. Word-choice histories from two offline devices combine when the devices sync. Where a game has fewer eligible words than its round size, the opening word changes. A writing lesson can also proceed past an empty optional warmup.
+
+All 1,328 unit checks, 24 desktop/iPad-browser continuation cases, 12 package upgrade/recovery cases and ten GitHub checks passed. Independent review replayed 13 real teacher slides and checked vocabulary coverage in 17 available grade/game combinations. On the permanent site a disposable test family opened current Grade 2 reading and writing, transferred writing progress, and received different words after exiting and re-entering Spirit Realm. Its test records and account were removed. Kindergarten and Grade 5 curriculum checksums matched their pre-release values. Physical iPad feedback remains open.
+
 ## Kindergarten weekly rollover and seven iPad reports — December 2
 
 Published December 2 and verified at the [permanent Kindergarten app](https://ninjadojo.meghangames.com/family-beta-preview.html?grade=kindergarten). The live build is `4cb37ee`, integrated through [PR 78](https://github.com/FionnbarZero/WeeklyDictationApp/pull/78). The weekly service revision `weekly-dictation-curriculum-k-dec02-4cb37ee` serves all traffic. All three grades refreshed successfully at 5:29 p.m. Pacific. The Grade 2 and Grade 5 content checksums match their pre-release values.
