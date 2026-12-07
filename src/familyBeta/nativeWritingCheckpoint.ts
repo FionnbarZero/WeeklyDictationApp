@@ -16,8 +16,9 @@ import {
   type WritingProgress,
 } from '../application/writingAcquisition/progress.ts'
 import type { Dataset, Word } from '../domain/contracts.ts'
-import { isNinjaReentryWriting } from './ninjaReentryIdentity.ts'
 import { validWriter } from './deviceWriter.ts'
+import { decodeAcquisitionRecord } from './ninjaReadingHistory.ts'
+import { isNinjaReentryWriting } from './ninjaReentryIdentity.ts'
 
 /** Supplied only by the native writing launchers; other games keep schema 1. */
 export type NativeWritingAdapter<T extends AcquisitionTarget> = {
@@ -107,7 +108,7 @@ export function validateNativeWritingProgress(progress: unknown, envelope: Acqui
 
 /** Validate before adopting or ordering a combined native checkpoint. */
 export function nativeWritingPayload(raw: string, childId: string): WritingProgress | null {
-  const saved = JSON.parse(raw)
+  const saved = decodeAcquisitionRecord(raw)
   if (saved?.schema !== 2) {
     if (saved?.writing !== undefined) throw new Error('Unsupported native writing record. Nothing was replaced.')
     return null

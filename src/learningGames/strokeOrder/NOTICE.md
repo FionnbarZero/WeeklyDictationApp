@@ -20,3 +20,5 @@ Redistribution and modification are governed by the Arphic Public License in
 `ARPHICPL.TXT`.
 
 The October 26 report preview also displays the twelve original outline paths for 最 from the same pinned hanzi-writer-data revision, aligned with the existing medians. The source stroke order and median coordinates are unchanged.
+
+The historical Ninja Skills writing sets use the same pinned median data for 木、车、尤、其、受、当、然、引、起、信、息、传、播、根、据、参、观 in `ninjaReviewMedians.json`.

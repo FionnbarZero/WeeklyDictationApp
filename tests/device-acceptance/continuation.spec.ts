@@ -275,6 +275,9 @@ test('Kindergarten opens November 30 writing and carries November 16 words into 
   for (const text of ['木', '车', '玩具', '汽车', '方']) {
     await expect(frame(page).getByText(text, { exact: true }).first()).toBeVisible()
   }
+  await frame(page).getByRole('button', { name: 'Reenter the Dojo', exact: true }).click()
+  await frame(page).getByRole('button', { name: 'Learn to Write', exact: true }).click()
+  await expect((await teacher(page)).locator('.lg-vocabulary-word')).toHaveText('木')
   await page.reload()
   await frame(page)
     .getByRole('button', { name: /Enter the Spirit Realm/ })

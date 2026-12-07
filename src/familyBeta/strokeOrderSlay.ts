@@ -5,6 +5,7 @@ import { grade5AcquisitionStrategy } from '../acquisition/strategies/grade5.ts'
 import { kindergartenAcquisitionStrategy } from '../acquisition/strategies/kindergarten.ts'
 import { schoolYearToken } from '../curriculum/identity.ts'
 import type { Dataset } from '../domain/contracts.ts'
+import ninjaReviewMedians from '../learningGames/strokeOrder/ninjaReviewMedians.json' with { type: 'json' }
 import grade2WeeklyMedians from '../learningGames/strokeOrder/grade2WeeklyMedians.json' with { type: 'json' }
 import { automaticCurriculumStrokeMedians } from '../learningGames/strokeOrder/automaticCurriculumStrokeAssets.ts'
 import { grade2StrokeMedians } from '../learningGames/strokeOrder/grade2StrokeAssets.ts'
@@ -16,7 +17,7 @@ import { grade2WetlandReviewPreview } from './grade2WetlandReview.ts'
 
 const teacherMedians = {
   ...grade2StrokeMedians,
-  ...(automaticCurriculumPreview ? { ...automaticCurriculumStrokeMedians, ...grade2WeeklyMedians } : {}),
+  ...(automaticCurriculumPreview ? { ...automaticCurriculumStrokeMedians, ...grade2WeeklyMedians, ...ninjaReviewMedians } : {}),
   ...(grade2WetlandReviewPreview ? wetlandStrokeMedians : {}),
 }
 

@@ -9,3 +9,7 @@ export function ninjaReentryModule(channel: 'writing' | 'reading', words: readon
 export function isNinjaReentryWriting(module: string) {
   return /^ninja-reentry-writing-[a-f0-9]{16}(?::restart-[a-f0-9]{16})?$/.test(module)
 }
+
+export function isNinjaReentryReading(module: string) {
+  return /^ninja-reentry-reading-[a-f0-9]{16}(?::restart-[a-f0-9]{16})?$/.test(module)
+}
