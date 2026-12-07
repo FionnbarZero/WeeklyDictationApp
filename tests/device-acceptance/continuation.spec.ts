@@ -315,3 +315,60 @@ test('December 7 Grade 2 opens all seven writing words with a working stroke tea
   await expect((await teacher(page)).getByRole('heading', { name: '年', exact: true })).toBeVisible()
   await expect(page.locator('iframe:visible')).toHaveAttribute('data-family-week', '2026-12-07')
 })
+
+for (const grade of grades) {
+  test(`${grade.slug}: Reenter the Dojo teaches the displayed set and resumes both channels`, async ({ page }) => {
+    await setup(page)
+    await page.goto(`/family-beta-preview.html?grade=${grade.slug}`)
+    const f = frame(page)
+    async function openSet(channel: 'writing' | 'reading') {
+      await f.getByRole('button', { name: /Practice Your Ninja Skills/i }).click()
+      await f.getByRole('button', { name: 'Reenter the Dojo', exact: true }).click()
+      const words = await f
+        .locator('.learning-hub-word-group')
+        .filter({ has: f.locator('.learning-hub-word-label', { hasText: channel }) })
+        .locator('.learning-hub-word-list span')
+        .allTextContents()
+      expect(words.length).toBeGreaterThan(0)
+      await f
+        .getByRole('button', { name: channel === 'writing' ? 'Learn to Write' : 'Read the Words', exact: true })
+        .click()
+      return words
+    }
+    async function checkpoint(channel: string) {
+      return page.evaluate(
+        ({ child, channel }) =>
+          Object.keys(localStorage)
+            .filter((key) => key.startsWith('family-beta-acquisition-v1:'))
+            .map((key) => JSON.parse(localStorage.getItem(key)!))
+            .find(
+              (saved) =>
+                saved.envelope.childId === child &&
+                saved.envelope.activityModule.startsWith(`ninja-reentry-${channel}-`),
+            ),
+        { child: grade.child, channel },
+      )
+    }
+
+    const writing = await openSet('writing')
+    const teaching = await teacher(page)
+    await expect(teaching.getByRole('heading', { name: [...writing[0]][0], exact: true })).toBeVisible()
+    expect((await checkpoint('writing')).writing.lesson.targets.map((w: { text: string }) => w.text)).toEqual(writing)
+    await advance(page, [...writing[0]][0])
+    await page.reload()
+    const reading = await openSet('reading')
+    await f.getByRole('button', { name: 'Record my reading', exact: true }).click()
+    await f.getByRole('button', { name: 'Continue without recording', exact: true }).click()
+    await f.getByRole('button', { name: 'Yes', exact: true }).click()
+    await expect.poll(async () => (await checkpoint('reading'))?.envelope.revision).toBeGreaterThan(0)
+    const saved = (await checkpoint('reading')).envelope
+    expect(saved.lessonSnapshot.targetSet.targets.map((w: { text: string }) => w.text)).toEqual(reading)
+    await page.reload()
+    await openSet('writing')
+    await expect(await teacher(page)).toHaveAttribute('data-step', '2')
+    await page.reload()
+    await openSet('reading')
+    await expect(f.locator('.reading-practice-page')).toHaveAttribute('data-report-target', saved.flow.prompt.word.id)
+    expect((await checkpoint('reading')).envelope).toEqual(saved)
+  })
+}

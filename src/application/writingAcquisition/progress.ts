@@ -1,3 +1,4 @@
+import { isNinjaReentryWriting } from '../../familyBeta/ninjaReentryIdentity.ts'
 import { startAcquisition } from '../../acquisition/engine.ts'
 import type {
   AcquisitionPersistenceContext,
@@ -65,7 +66,7 @@ export function writingContext(
     grade === 'Grade 2'
       ? /^mandarin-tier1-writing(?::restart-[a-f0-9]{16})?$/
       : /^(?:mandarin-tier1-writing|writing-dojo)(?::restart-[a-f0-9]{16})?$/
-  if (!allowedModule.test(module)) throw new Error(fail)
+  if (!allowedModule.test(module) && !isNinjaReentryWriting(module)) throw new Error(fail)
   return {
     identity: {
       childId: owner,
