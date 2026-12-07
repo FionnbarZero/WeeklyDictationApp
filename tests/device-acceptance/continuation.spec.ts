@@ -275,6 +275,8 @@ test('Kindergarten opens November 30 writing and carries November 16 words into 
   for (const text of ['木', '车', '玩具', '汽车', '方']) {
     await expect(frame(page).getByText(text, { exact: true }).first()).toBeVisible()
   }
+  await expect(frame(page).getByRole('heading', { name: 'Memory Lanterns', exact: true })).toBeVisible()
+  await expect(frame(page).getByText('Dictation Streak', { exact: true })).toHaveCount(0)
   await frame(page).getByRole('button', { name: 'Reenter the Dojo', exact: true }).click()
   await frame(page).getByRole('button', { name: 'Learn to Write', exact: true }).click()
   await expect((await teacher(page)).locator('.lg-vocabulary-word')).toHaveText('木')
@@ -283,6 +285,8 @@ test('Kindergarten opens November 30 writing and carries November 16 words into 
     .getByRole('button', { name: /Enter the Spirit Realm/ })
     .click()
   await expect(frame(page).getByText(/Unit 2 · 1 week/)).toBeVisible()
+  await expect(frame(page).getByRole('heading', { name: 'Memory Lanterns', exact: true })).toBeVisible()
+  await expect(frame(page).getByText('Dictation Streak', { exact: true })).toHaveCount(0)
   const mastery = await frame(page).locator('.learning-hub-word-list span').allTextContents()
   expect(mastery.sort()).toEqual(['大', '马', '绿色', '黄色', '吃'].sort())
   await page.reload()
@@ -292,6 +296,15 @@ test('Kindergarten opens November 30 writing and carries November 16 words into 
   await page.reload()
   await enter(page, 'High-frequency words', ['火车', '飞机', '看'])
   await expect(frame(page).getByRole('button', { name: 'Record my reading', exact: true })).toBeVisible()
+})
+
+test('Grade 2 still offers Dictation Streak in Ninja Skills and Spirit Realm', async ({ page }) => {
+  await setup(page)
+  for (const section of [/Practice Your Ninja Skills/i, /Enter the Spirit Realm/i]) {
+    await page.goto('/family-beta-preview.html?grade=grade2')
+    await frame(page).getByRole('button', { name: section }).click()
+    await expect(frame(page).getByRole('button', { name: 'Dictation Streak', exact: true })).toBeEnabled()
+  }
 })
 
 test('Grade 2 opens the current Mandarin writing and reading targets from the November table', async ({ page }) => {

@@ -397,6 +397,7 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
                 }
               : availableCapability
           const id = capability.status === 'ready' ? capability.pack.moduleId : capability.moduleId
+          if (connectedFamilyFixes && grade === 'Kindergarten' && id === 'dictation-streak') continue
           const entry = learningModuleCatalogEntry(id)
           activities.push({
             id: `preview-game-${id}`,
