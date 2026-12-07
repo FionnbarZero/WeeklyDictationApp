@@ -352,7 +352,7 @@ for (const grade of grades) {
 
     const writing = await openSet('writing')
     const teaching = await teacher(page)
-    await expect(teaching.getByRole('heading', { name: [...writing[0]][0], exact: true })).toBeVisible()
+    await expect(teaching.locator('.lg-vocabulary-word')).toHaveText(writing[0])
     expect((await checkpoint('writing')).writing.lesson.targets.map((w: { text: string }) => w.text)).toEqual(writing)
     await advance(page, [...writing[0]][0])
     await page.reload()
@@ -372,3 +372,27 @@ for (const grade of grades) {
     expect((await checkpoint('reading')).envelope).toEqual(saved)
   })
 }
+
+test('Grade 5 reading-only Ninja Skills reopens the assigned 50-word guided lesson', async ({ page }) => {
+  const nextWeek = await setup(page)
+  await page.goto('/family-beta-preview.html?grade=grade5')
+  await expect(frame(page).getByRole('button', { name: /Enter the Dojo/ })).toBeVisible()
+  await nextWeek()
+  const f = frame(page)
+  await f.getByRole('button', { name: /Practice Your Ninja Skills/i }).click()
+  await f.getByRole('button', { name: 'Reenter the Dojo', exact: true }).click()
+  const words = await f.locator('.learning-hub-word-list span').allTextContents()
+  expect(words).toHaveLength(50)
+  await expect(f.getByRole('button', { name: 'Learn to Write', exact: true })).toHaveCount(0)
+  await f.getByRole('button', { name: 'Read the Words', exact: true }).click()
+  await expect(f.getByRole('button', { name: 'Record my reading', exact: true })).toBeVisible()
+  const targets = await page.evaluate(
+    () =>
+      Object.keys(localStorage)
+        .filter((key) => key.startsWith('family-beta-acquisition-v1:'))
+        .map((key) => JSON.parse(localStorage.getItem(key)!))
+        .find((record) => record.envelope.activityModule.startsWith('ninja-reentry-reading-')).envelope.lessonSnapshot
+        .targetSet.targets,
+  )
+  expect(targets.map((word: { text: string }) => word.text)).toEqual(words)
+})
