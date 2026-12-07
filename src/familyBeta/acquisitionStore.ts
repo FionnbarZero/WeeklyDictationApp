@@ -14,6 +14,8 @@ import {
 import { validateAcquisitionProgressEnvelope } from '../acquisition/persistence/validation.ts'
 import { pinAcquisitionLesson, resolveAcquisitionLesson } from '../acquisition/persistence/lessonSnapshot.ts'
 import { currentAcquisitionContext, isAcquisitionRetired } from './acquisitionRetirement.ts'
+import { isNinjaReentryReading } from './ninjaReentryIdentity.ts'
+import { encodeAcquisitionRecord, decodeAcquisitionRecord } from './ninjaReadingHistory.ts'
 import { validWriter } from './deviceWriter.ts'
 import type { NativeWritingAdapter } from './nativeWritingCheckpoint.ts'
 import type { WritingCommand, WritingProgress } from '../application/writingAcquisition/progress.ts'
@@ -50,6 +52,8 @@ export function openAcquisitionStore<T extends AcquisitionTarget, R extends stri
 
   function validate(value: unknown, validationContext = context): SavedAcquisition<T, R> {
     const saved = value as SavedAcquisition<T, R> | null
+    const reviewedLimit = saved?.schema === 2 || isNinjaReentryReading(validationContext.identity.activityModule)
+      ? (saved?.envelope?.revision ?? -1) : MAX_REVIEWED_TRIALS
     if (
       !saved ||
       (saved.schema !== 1 && saved.schema !== 2) ||
@@ -60,8 +64,8 @@ export function openAcquisitionStore<T extends AcquisitionTarget, R extends stri
       ('writerId' in saved && !validWriter(saved.writerId)) ||
       !Array.isArray(saved.assessments) ||
       !Array.isArray(saved.reviewedTrials) ||
-      saved.assessments.length > (saved.schema === 2 ? saved.envelope?.revision : MAX_REVIEWED_TRIALS) ||
-      saved.reviewedTrials.length > (saved.schema === 2 ? saved.envelope?.revision : MAX_REVIEWED_TRIALS) ||
+      saved.assessments.length > reviewedLimit ||
+      saved.reviewedTrials.length > reviewedLimit ||
       !validateAcquisitionProgressEnvelope(saved.envelope, validationContext).valid ||
       saved.assessments.some(
         (a) =>
@@ -90,7 +94,7 @@ export function openAcquisitionStore<T extends AcquisitionTarget, R extends stri
   function commit(next: SavedAcquisition<T, R>, nextContext = context, operation = 'initialize') {
     assertActive()
     const resolvedContext = resolveAcquisitionLesson(next.envelope, nextContext)
-    const encoded = JSON.stringify(validate(next, resolvedContext))
+    const encoded = encodeAcquisitionRecord(validate(next, resolvedContext))
     // Retain the exact candidate until readback succeeds. A lost acknowledgement
     // must retry this checkpoint, never reroll distractors or duplicate a step.
     if (next.schema === 2) {
@@ -133,7 +137,7 @@ export function openAcquisitionStore<T extends AcquisitionTarget, R extends stri
 
   if (raw !== null) {
     try {
-      const parsed = JSON.parse(raw)
+      const parsed = decodeAcquisitionRecord(raw)
       if (parsed?.envelope && typeof parsed.envelope === 'object') context = resolveAcquisitionLesson(parsed.envelope, latestContext)
       current = validate(parsed)
       if (!current.envelope.lessonSnapshot) commit({ ...current, envelope: pinAcquisitionLesson(current.envelope, context) })

@@ -20,6 +20,7 @@ import { learningModuleCatalogEntry } from '../ninjaSkills/catalog.ts'
 import type { LearningModulePack } from '../ninjaSkills/contracts.ts'
 import { assertGamePack, reviewGameSummary } from '../ninjaSkills/review.ts'
 import { SkyWriting } from '../skywriting/SkyWriting.tsx'
+import { withNinjaReentry } from './ninjaReentryMenu.ts'
 import { AutomaticLessonEntry } from './AutomaticLessonEntry.tsx'
 import { connectedFamilyFixes } from './academyRelease.ts'
 import { automaticCurriculumPreview } from './automaticCurriculum.ts'
@@ -40,6 +41,7 @@ import { familyPreview, previewProfile, previewResults, savePreviewResult } from
 import { SpiritRealmPractice } from './SpiritRealmPractice.tsx'
 import { strokeOrderLesson } from './strokeOrderSlay.ts'
 
+const NinjaSetPractice = lazy(() => import('./NinjaSetPractice.tsx'))
 const FinalBossTest = lazy(() =>
   import('../reportRepairs/FinalBossTest.tsx').then((m) => ({ default: m.FinalBossTest })),
 )
@@ -72,7 +74,7 @@ export type ExtraLaunch =
       boss?: boolean
     }
   | {
-      previewAction: 'continue-lesson' | 'reenter' | 'stroke' | 'sky' | 'test' | 'recognition-reading'
+      previewAction: 'continue-lesson' | 'ninja-reentry' | 'reenter' | 'stroke' | 'sky' | 'test' | 'recognition-reading'
       channel: PracticeChannel
       datasets: Dataset[]
     }
@@ -562,6 +564,7 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
     }),
   }
   if (connectedFamilyFixes) {
+    model.sections = model.sections.map((section) => withNinjaReentry(section, source.practiceDatasets))
     model.sections = model.sections.map((section) => ({
       ...section,
       activities: section.activities.map((activity) => {
@@ -729,6 +732,11 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
               }
             }}
           />
+        </Suspense>
+      )}
+      {active?.previewAction === 'ninja-reentry' && (
+        <Suspense fallback={<p>Opening your lesson…</p>}>
+          <NinjaSetPractice dataset={active.datasets[0]} channel={active.channel} onExit={exit} />
         </Suspense>
       )}
       {active?.previewAction === 'reenter' && (

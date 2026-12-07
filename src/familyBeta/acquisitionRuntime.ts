@@ -12,12 +12,13 @@ import { activityClock } from '../activity/activityLifecycle.ts'
 
 export async function familyWritingStore<T extends AcquisitionTarget, R extends string>(
   targetSet: AcquisitionTargetSet<T>, strategy: AcquisitionStrategy<T>, writing: NativeWritingAdapter<T>, isCurrent: () => boolean,
+  activityModule = 'writing-dojo',
 ) {
   if (!familyPreview) return null
   const profile = previewProfile()
   if (!profile) throw new Error('Choose a child profile before starting writing.')
   const context = currentAcquisitionContext(localStorage, {
-    identity: { childId: profile.id, grade: profile.grade, datasetId: targetSet.id, schoolYear: '2026-27', activityModule: 'writing-dojo', tier: 'tier-1' },
+    identity: { childId: profile.id, grade: profile.grade, datasetId: targetSet.id, schoolYear: '2026-27', activityModule, tier: 'tier-1' },
     lifecycleStage: { kind: 'acquisition' }, applicationVersion: 'native-writing-launch', targetSet, strategy,
   })
   const id = acquisitionProgressionId(context.identity)
@@ -27,7 +28,7 @@ export async function familyWritingStore<T extends AcquisitionTarget, R extends 
       throw new Error('The writing launch changed. Reopen the lesson; no progress was replaced.')
     // Opening includes migration and confirmed-result recovery, so it must use
     // the very same lock as teacher, answer and completion transactions.
-    return familyAcquisitionStore<T, R>(targetSet, strategy, 'writing-dojo', 'tier-1', writing)
+    return familyAcquisitionStore<T, R>(targetSet, strategy, activityModule, 'tier-1', writing)
   })
 }
 
@@ -57,7 +58,9 @@ export function familyAcquisitionStore<T extends AcquisitionTarget, R extends st
   }, { writerId: deviceWriter(localStorage), writing })
   // Recover a close/reload between confirming a result and opening a new visit.
   if (previewResults().some((result) => result.id === store.current.sessionId)) store.finishSession()
-  rememberFamilyLesson(store.current.envelope)
+  // The week shown by the parent frame belongs to the current Dojo. Ninja Skills
+  // opens earlier sets from its own menu, independently of ordinary lesson continuation.
+  if (!activityModule.startsWith('ninja-reentry-')) rememberFamilyLesson(store.current.envelope)
   return {
     ...store,
     get current() {

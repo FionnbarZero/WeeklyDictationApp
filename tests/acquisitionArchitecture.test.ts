@@ -132,6 +132,7 @@ test('Acquisition persistence activation is limited to the approved application 
     'src/familyBeta/lessonLaunch.ts',
     'src/familyBeta/lessonLaunchRuntime.ts',
     'src/familyBeta/nativeWritingCheckpoint.ts',
+    'src/familyBeta/ninjaReentryIdentity.ts',
     'src/firestoreClient.ts',
     'src/infrastructure/browserPracticePersistence.ts',
     'src/persistence/acquisitionPendingJournal.ts',

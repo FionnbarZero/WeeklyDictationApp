@@ -2,6 +2,7 @@ import type { AcquisitionTarget } from '../acquisition/contracts.ts'
 import type { AcquisitionCheckpoint, AcquisitionProgressEnvelope } from '../acquisition/persistence/contracts.ts'
 import { acquisitionDigest } from '../acquisition/persistence/identity.ts'
 import {
+  COPY_MEMORY_WRITING_POLICY,
   createWritingLesson,
   GRADE5_WRITING_POLICY,
   KINDERGARTEN_WRITING_POLICY,
@@ -16,6 +17,8 @@ import {
 } from '../application/writingAcquisition/progress.ts'
 import type { Dataset, Word } from '../domain/contracts.ts'
 import { validWriter } from './deviceWriter.ts'
+import { decodeAcquisitionRecord } from './ninjaReadingHistory.ts'
+import { isNinjaReentryWriting } from './ninjaReentryIdentity.ts'
 
 /** Supplied only by the native writing launchers; other games keep schema 1. */
 export type NativeWritingAdapter<T extends AcquisitionTarget> = {
@@ -32,14 +35,19 @@ export type NativeWritingAdapter<T extends AcquisitionTarget> = {
 }
 
 export function nativeWritingAdapter<T extends AcquisitionTarget>(dataset: Dataset): NativeWritingAdapter<T> {
-  if (!['Kindergarten', 'Grade 5'].includes(dataset.grade)) throw new Error('Choose a supported native writing grade.')
+  if (!['Kindergarten', 'Grade 2', 'Grade 5'].includes(dataset.grade))
+    throw new Error('Choose a supported native writing grade.')
   return {
     prepare(envelope, legacy, timestamp) {
       if (!envelope.lessonSnapshot || envelope.grade !== dataset.grade || envelope.datasetId !== dataset.id)
         throw new Error('The pinned writing lesson is unavailable. Nothing was changed.')
       const lesson = createWritingLesson(
         { ...dataset, words: [...envelope.lessonSnapshot.targetSet.targets] as Word[] },
-        dataset.grade === 'Kindergarten' ? KINDERGARTEN_WRITING_POLICY : GRADE5_WRITING_POLICY,
+        dataset.grade === 'Kindergarten'
+          ? KINDERGARTEN_WRITING_POLICY
+          : dataset.grade === 'Grade 2'
+            ? COPY_MEMORY_WRITING_POLICY
+            : GRADE5_WRITING_POLICY,
       )
       const pinned = envelope as unknown as AcquisitionProgressEnvelope<Word>
       return createWritingProgress(
@@ -87,8 +95,11 @@ export function nativeWritingAdapter<T extends AcquisitionTarget>(dataset: Datas
 export function validateNativeWritingProgress(progress: unknown, envelope: AcquisitionProgressEnvelope) {
   validateWritingProgress(progress, envelope.childId)
   if (
-    !['Kindergarten', 'Grade 5'].includes(envelope.grade) ||
-    !/^writing-dojo(?::restart-[a-f0-9]{16})?$/.test(envelope.activityModule || '') ||
+    !(
+      isNinjaReentryWriting(envelope.activityModule) ||
+      (['Kindergarten', 'Grade 5'].includes(envelope.grade) &&
+        /^writing-dojo(?::restart-[a-f0-9]{16})?$/.test(envelope.activityModule))
+    ) ||
     progress.attemptId !== envelope.id ||
     acquisitionDigest(progress.acquisition) !== acquisitionDigest(envelope)
   )
@@ -97,7 +108,7 @@ export function validateNativeWritingProgress(progress: unknown, envelope: Acqui
 
 /** Validate before adopting or ordering a combined native checkpoint. */
 export function nativeWritingPayload(raw: string, childId: string): WritingProgress | null {
-  const saved = JSON.parse(raw)
+  const saved = decodeAcquisitionRecord(raw)
   if (saved?.schema !== 2) {
     if (saved?.writing !== undefined) throw new Error('Unsupported native writing record. Nothing was replaced.')
     return null

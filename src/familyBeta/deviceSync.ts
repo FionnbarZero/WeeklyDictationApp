@@ -6,6 +6,7 @@ import { isSpiritWordKey, mergeSpiritWordHistories } from '../reportRepairs/spir
 import { isRetirementKey } from './acquisitionRetirement.ts'
 import { chooseCheckpointWinner } from './checkpointConflict.ts'
 import { chooseNativeWritingPayload, nativeWritingPayload } from './nativeWritingCheckpoint.ts'
+import { decodeAcquisitionRecord } from './ninjaReadingHistory.ts'
 import {
   isPracticeWorkspaceSyncKey,
   legacyPracticeKey,
@@ -110,7 +111,7 @@ async function recordId(key: string) {
 function acquisitionConflictCandidate(payload: string) {
   if (!payload || !payload.startsWith('{')) return null
   try {
-    const value = JSON.parse(payload) as {
+    const value = decodeAcquisitionRecord(payload) as {
       sessionId?: unknown
       writerId?: unknown
       reviewedTrials?: unknown
