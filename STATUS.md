@@ -1,5 +1,11 @@
 # Weekly Dictation status
 
+## Published December 7 — iPad version notice, grade links and Grade 2 reading audio
+
+[PR 83](https://github.com/FionnbarZero/WeeklyDictationApp/pull/83) shipped build `8599eb8` to the permanent [Kindergarten](https://ninjadojo.meghangames.com/family-beta-preview?grade=kindergarten) and [Grade 2](https://ninjadojo.meghangames.com/family-beta-preview?grade=grade2) links. The app verifies the live version before labeling a saved copy current and shows when an update is waiting. An open lesson keeps its original version until the app is closed. Grade links choose an active child in the requested grade when one is available. Grade 2 reading uses bundled Mandarin clips for 带…去… and works without a system voice.
+
+All ten required checks, 1,332 unit tests, 36 continuation cases and 12 recovery cases passed. An older prototype’s screenshot check passed on retry without edits to the prototype or its reference. Independent review and live WebKit verified the changes. Live playback decoded both phrase recordings and completed the full Grade 2 reading lesson with the system voice disabled. The disposable test family and account were removed. Hosting version `a589cdbc-4965-42b4-8df2-514d972ca2fa` is active, with guarded recovery `b26a5a1b-ef20-4213-a541-43163ca50b96`. Physical iPad audio and fully offline reopening remain to be checked.
+
 ## Published December 7 — Kindergarten activity menus
 
 Dictation Streak has been removed from Practice Your Ninja Skills and Spirit Realm in the [Kindergarten Academy](https://ninjadojo.meghangames.com/family-beta-preview?grade=kindergarten). Reenter the Dojo remains available. Grade 2 can still launch Dictation Streak from Spirit Realm. Its current Ninja Skills set displays the existing Coming soon message because the selected words lack the required Pinyin and sentence material.

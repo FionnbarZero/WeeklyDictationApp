@@ -13,6 +13,7 @@ import { masteredDatasetsForGrade, masteredGamesForGrade } from '../grade5Presen
 import { grade5PresentationPreview } from '../grade5PresentationPreview/policy.ts'
 import { recognitionReviewSection } from '../grade5RecognitionReview/menus.ts'
 import { grade5ReadingReviewPreview, isGrade5ReadingReview } from '../grade5RecognitionReview/source.ts'
+import { kindergartenUnitThreeAssessment } from '../kindergartenLab/unitThreeAssessment.ts'
 import type { LearningHubActivity, LearningHubLaunchContext, LearningHubViewModel } from '../learningHub/contracts.ts'
 import { LearningHub, type LearningHubProps } from '../learningHub/LearningHub.tsx'
 import { standaloneGamesRetired } from '../learningHub/standaloneGameRetirement.ts'
@@ -23,7 +24,7 @@ import { SkyWriting } from '../skywriting/SkyWriting.tsx'
 import { withNinjaReentry } from './ninjaReentryMenu.ts'
 import { AutomaticLessonEntry } from './AutomaticLessonEntry.tsx'
 import { connectedFamilyFixes } from './academyRelease.ts'
-import { automaticCurriculumPreview } from './automaticCurriculum.ts'
+import { automaticCurriculumPreview, curriculumDateKey } from './automaticCurriculum.ts'
 import { fetchCurriculum } from './curriculum.ts'
 import {
   channelWords,
@@ -193,13 +194,35 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
   }
   const model: LearningHubViewModel<Launch | ExtraLaunch> = {
     ...props.model,
-    sections: props.model.sections.map((section) => {
-      if (!source) return section
+    sections: props.model.sections.map((originalSection) => {
+      if (!source) return originalSection
+      const unitThree =
+        connectedFamilyFixes && grade === 'Kindergarten' && originalSection.id === 'final-boss'
+          ? kindergartenUnitThreeAssessment(source.candidates, curriculumDateKey())
+          : null
+      const section = unitThree
+        ? {
+            ...originalSection,
+            available: true,
+            unavailableReason: undefined,
+            kicker: 'Unit 3 test',
+            subtitle: 'Take the Unit 3 writing or reading test.',
+            cohorts: [{
+              id: unitThree.id,
+              label: unitThree.dateRange,
+              countLabel: `${channelWords(unitThree, 'writing').length} writing · ${channelWords(unitThree, 'reading').length} reading`,
+              groups: (['writing', 'reading'] as const).map((channel) => ({
+                label: channel === 'writing' ? 'Tier 1 · Writing' : 'Tier 2 · Reading',
+                words: channelWords(unitThree, channel).map((word) => word.text),
+              })),
+            }],
+          }
+        : originalSection
       const review = grade5ReadingReviewPreview && grade === 'Grade 5' && source.datasets.find(isGrade5ReadingReview)
       if (review && date === review.startDate && ['homework', 'test-review-1', 'test-review-2'].includes(section.id))
         return recognitionReviewSection(section, review, completedGames, previewProfile()?.id || '')
       const unitReview = grade === 'Kindergarten' && (section.id === 'spirit-realm' || section.id === 'final-boss')
-      const scope = unitReview
+      const scope = unitThree ? [unitThree] : unitReview
         ? sectionDatasets(
             section,
             source.practiceDatasets,
@@ -237,7 +260,7 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
             !spirit,
         )
         .map((activity) => ({ ...activity }))
-      if (reportRepairsPreview && boss && !ninja) {
+      if ((reportRepairsPreview || unitThree) && boss && !ninja) {
         for (const activity of activities) {
           if (!/test/i.test(activity.title) || activity.action.kind !== 'launch') continue
           const channel = /reading/i.test(activity.title) ? 'reading' : 'writing'

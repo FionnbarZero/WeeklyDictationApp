@@ -4,8 +4,8 @@
   "languageCode": "cmn-CN",
   "speakingRate": 0.65,
   "generatedAt": "2026-10-26T21:15:33.308754+00:00",
-  "inputCharactersIncludingRetries": 4062,
-  "costUpperEstimateUsdBeforeFreeAllowance": 0.12186,
+  "inputCharactersIncludingRetries": 4068,
+  "costUpperEstimateUsdBeforeFreeAllowance": 0.12204,
   "assets": [
     {
       "text": "桌子上有一层薄薄的灰尘",
@@ -1169,6 +1169,15 @@
       "durationSeconds": 2.2193,
       "sampleRate": 24000,
       "rms": 3452.47
+    },
+    {
+      "text": "多",
+      "file": "1940119f0571646018c3cc89.wav",
+      "sha256": "d310560729496e711a7f92e2cab12a8befb3a276f3a6a211e0de3291c363510c",
+      "bytes": 65868,
+      "durationSeconds": 1.3713,
+      "sampleRate": 24000,
+      "rms": 4127.52
     },
     {
       "text": "水杯",
@@ -3841,6 +3850,15 @@
       "rms": 2256.6
     },
     {
+      "text": "衣",
+      "file": "59186bd4029c1c9fc729b3a0.wav",
+      "sha256": "59fa252866836c3cbf91143d62e4e9e2f0e7a902a3489448a91a7a47c47945d9",
+      "bytes": 77388,
+      "durationSeconds": 1.6113,
+      "sampleRate": 24000,
+      "rms": 3036.45
+    },
+    {
       "text": "芦苇",
       "file": "5924acc3b3cb5ec9c8ae2996.wav",
       "sha256": "3dede2867f4d44db5f0aea701b1efd5db9856f8c58ed5aa9ed681a134c8ae60b",
@@ -4308,6 +4326,15 @@
       "durationSeconds": 2.1073,
       "sampleRate": 24000,
       "rms": 2963.91
+    },
+    {
+      "text": "少",
+      "file": "62f99c9a0c50d790a7ab9b36.wav",
+      "sha256": "88c77d1ada6e52e7122846794289a349077dfe8e0db94754837cf741abdaa4b8",
+      "bytes": 98124,
+      "durationSeconds": 2.0433,
+      "sampleRate": 24000,
+      "rms": 3430.23
     },
     {
       "text": "妈妈去银行存钱",
@@ -7167,6 +7194,15 @@
       "rms": 4846.83
     },
     {
+      "text": "子",
+      "file": "a6b71dae843e3e0aadbc071a.wav",
+      "sha256": "60926249b876d9ba384ce589f0d7f6dd485320db2601d8ba07fcbdc8a287d20b",
+      "bytes": 74316,
+      "durationSeconds": 1.5473,
+      "sampleRate": 24000,
+      "rms": 3058.43
+    },
+    {
       "text": "快速地",
       "file": "a6e6249d8cbbcd46b1278d3d.wav",
       "sha256": "876b42098e1f3a429c78303f0ef5aff60f63576a0eb09a5cb4d9f79b26024d75",
@@ -8481,6 +8517,15 @@
       "durationSeconds": 3.0833,
       "sampleRate": 24000,
       "rms": 4144.43
+    },
+    {
+      "text": "什么",
+      "file": "c1b52e0e64a33deadd3ae5c0.wav",
+      "sha256": "59c4239b024051a7a5b0d9ed8ffb6f00356b058c55c9d5e71ba28b6a05aeb64c",
+      "bytes": 101196,
+      "durationSeconds": 2.1073,
+      "sampleRate": 24000,
+      "rms": 3136.4
     },
     {
       "text": "找",
