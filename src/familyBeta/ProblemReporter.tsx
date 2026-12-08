@@ -19,14 +19,26 @@ export function ProblemReporter({ grade }: { grade?: string }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const launcher = useRef<HTMLButtonElement>(null)
   const resume = useRef<(() => void) | null>(null)
+  const [fallback, setFallback] = useState(false)
   const open = () => {
+    const element = dialog.current
+    if (!element) return
+    const openFirst = !element.hasAttribute('open')
+    if (openFirst) {
+      try {
+        element.showModal()
+      } catch {
+        // Keep the same form and pause behavior on browsers where native
+        // dialogs are unavailable or the browser refuses to open one.
+        setFallback(true)
+      }
+    }
     resume.current ||= pauseForReport()
-    if (!dialog.current?.open) dialog.current?.showModal()
-    // Native dialog focus must run after React has replaced a saved/finish view.
-    // Use wall-clock UI scheduling, never the paused activity clock.
-    window.requestAnimationFrame(() =>
-      dialog.current?.querySelector<HTMLTextAreaElement>('textarea:not([readonly])')?.focus(),
-    )
+    // Focus a control above the form so opening it does not summon the iPad keyboard.
+    window.requestAnimationFrame(() => {
+      if (dialog.current?.hasAttribute('open'))
+        dialog.current.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true })
+    })
   }
   const release = () => {
     resume.current?.()
@@ -44,14 +56,24 @@ export function ProblemReporter({ grade }: { grade?: string }) {
     document.getElementById('problem-reporter-root') ||
     document.body
   const [launcherHost, setLauncherHost] = useState<HTMLElement>(compact ? document.body : defaultLauncherHost)
-  const finishHost = compact ? document.getElementById('compact-parent-report-controls') : null
+  const [finishHost, setFinishHost] = useState<HTMLElement | null>(null)
+  const [unreadableCount, setUnreadableCount] = useState(0)
+
+  function loadReports() {
+    let count = 0
+    const all = readProblemReports(localStorage, () => count++)
+    setUnreadableCount(count)
+    setReports(all)
+    return all
+  }
 
   useEffect(() => {
     const update = () => {
+      if (compact) setFinishHost(document.getElementById('compact-parent-report-controls'))
       // A fixed button outside a native modal is inert, regardless of z-index.
       // Move the same launcher inside the active modal without closing the activity.
       const modals = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')]
-      if (dialog.current?.open) return
+      if (dialog.current?.hasAttribute('open')) return
       setLauncherHost(modals[modals.length - 1] || defaultLauncherHost)
     }
     const observer = new MutationObserver(update)
@@ -89,26 +111,42 @@ export function ProblemReporter({ grade }: { grade?: string }) {
     setNotice('')
     setError('')
     try {
-      setReports(readProblemReports(localStorage))
+      loadReports()
     } catch {
       setReports([])
+      setUnreadableCount(0)
       setError('Saved reports could not be read. Nothing was deleted. You can still describe and copy this problem.')
     }
     open()
   }
 
   function close() {
-    dialog.current?.close()
+    if (fallback) setFallback(false)
+    else dialog.current?.close()
     release()
-    launcher.current?.focus()
+    if (fallback) window.requestAnimationFrame(() => launcher.current?.focus())
+    else launcher.current?.focus()
   }
+
+  useEffect(() => {
+    if (!fallback) return
+    function retainFocus(event: FocusEvent) {
+      const element = dialog.current
+      if (element && !element.contains(event.target as Node)) {
+        element.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true })
+      }
+    }
+    document.addEventListener('focusin', retainFocus)
+    return () => document.removeEventListener('focusin', retainFocus)
+  }, [fallback])
 
   function save() {
     if (!draft) return
-    const report = { ...draft, savedAt: new Date().toISOString() }
+    // Use one timestamp for a retried write whose read-back may have failed.
+    const report = { ...draft, savedAt: draft.savedAt || new Date().toISOString() }
+    setDraft(report)
     try {
       saveProblemReport(localStorage, report)
-      setDraft(report)
       setSaved(true)
       setReports((current) => [report, ...current.filter((item) => item.id !== report.id)])
       setError('')
@@ -147,7 +185,7 @@ export function ProblemReporter({ grade }: { grade?: string }) {
     } else {
       setFinishing(true)
       try {
-        setReports(readProblemReports(localStorage))
+        loadReports()
       } catch {
         setError('Saved reports could not be read. Nothing was deleted.')
         setReports([])
@@ -160,7 +198,7 @@ export function ProblemReporter({ grade }: { grade?: string }) {
     // Re-read at send time so another tab's saved reports are included too.
     let all: ProblemReport[]
     try {
-      all = readProblemReports(localStorage)
+      all = loadReports()
     } catch {
       setError('Saved reports could not be read. Nothing was deleted.')
       return
@@ -170,17 +208,18 @@ export function ProblemReporter({ grade }: { grade?: string }) {
       return
     }
     const file = new File([exportProblemReports(all)], 'weekly-dictation-problems.json', { type: 'application/json' })
-    if (navigator.canShare?.({ files: [file] })) {
-      try {
+    try {
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], title: 'Weekly Dictation problem reports' })
         setNotice(
           'Reports handed to your sharing app. Complete sending there. All reports are still saved on this device.',
         )
-      } catch {
-        setNotice(
-          'Sharing was cancelled or unavailable. Reports are still saved. You can export the file and attach it to an email.',
-        )
+        return
       }
+    } catch {
+      setNotice(
+        'Sharing was cancelled or unavailable. Reports are still saved. Use Export saved reports to get the file.',
+      )
       return
     }
     const url = problemReportsEmailUrl(all)
@@ -199,7 +238,7 @@ export function ProblemReporter({ grade }: { grade?: string }) {
 
   function download() {
     try {
-      const all = readProblemReports(localStorage)
+      const all = loadReports()
       if (!all.length) throw new Error('No saved reports')
       const url = URL.createObjectURL(new Blob([exportProblemReports(all)], { type: 'application/json' }))
       const link = document.createElement('a')
@@ -216,6 +255,7 @@ export function ProblemReporter({ grade }: { grade?: string }) {
     }
   }
 
+  const reportHost = (fallback && launcherHost.closest('dialog[open]')) || document.body
   return (
     <>
       {createPortal(
@@ -247,19 +287,39 @@ export function ProblemReporter({ grade }: { grade?: string }) {
           </button>,
           finishHost,
         )}
+      {fallback && createPortal(<div className="beta-report-fallback-backdrop" aria-hidden="true" />, reportHost)}
       {createPortal(
         <dialog
           className="beta-report-dialog"
           data-problem-reporter="true"
+          data-report-fallback={fallback || undefined}
+          open={fallback || undefined}
           ref={dialog}
+          role="dialog"
+          aria-modal="true"
           aria-labelledby="beta-report-title"
-          onClose={release}
+          onClose={() => {
+            if (!dialog.current?.hasAttribute('open')) release()
+          }}
+          onKeyDown={(event) => {
+            if (fallback && event.key === 'Escape') {
+              event.preventDefault()
+              close()
+            }
+          }}
           onCancel={(event) => {
             event.preventDefault()
             close()
           }}
         >
-          <h1 id="beta-report-title">{finishing ? 'Finish session & email reports' : 'Report a problem'}</h1>
+          <header className="beta-report-heading">
+            <h1 id="beta-report-title" tabIndex={-1}>
+              {finishing ? 'Finish session & email reports' : 'Report a problem'}
+            </h1>
+            <button type="button" onClick={close}>
+              Close and return
+            </button>
+          </header>
           {!finishing && (
             <>
               <p>
@@ -285,7 +345,9 @@ export function ProblemReporter({ grade }: { grade?: string }) {
                     disabled={saved}
                     value={draft?.category}
                     onChange={(event) =>
-                      setDraft((value) => value && { ...value, category: event.target.value as ReportCategory })
+                      setDraft(
+                        (value) => value && { ...value, savedAt: '', category: event.target.value as ReportCategory },
+                      )
                     }
                   >
                     {REPORT_CATEGORIES.map((category) => (
@@ -302,7 +364,9 @@ export function ProblemReporter({ grade }: { grade?: string }) {
                     readOnly={saved}
                     value={draft?.description || ''}
                     placeholder="What happened? What did you expect?"
-                    onChange={(event) => setDraft((value) => value && { ...value, description: event.target.value })}
+                    onChange={(event) =>
+                      setDraft((value) => value && { ...value, savedAt: '', description: event.target.value })
+                    }
                   />
                 </label>
                 <details>
@@ -326,9 +390,6 @@ export function ProblemReporter({ grade }: { grade?: string }) {
                   <button type="button" onClick={finish}>
                     Finish session &amp; email reports
                   </button>
-                  <button type="button" onClick={close}>
-                    Close and return
-                  </button>
                 </div>
               </form>
             </>
@@ -349,12 +410,15 @@ export function ProblemReporter({ grade }: { grade?: string }) {
               <button type="button" disabled={!reports.length} onClick={() => void emailSaved()}>
                 Email all saved reports together
               </button>
-              <button type="button" onClick={close}>
-                Close and return
-              </button>
             </>
           )}
           <hr />
+          {unreadableCount > 0 && (
+            <p role="status">
+              {unreadableCount} older report(s) could not be read. They are still on this device. You can save and
+              export the other reports.
+            </p>
+          )}
           <p>
             {reports.length} saved report(s) on this device. Export includes all grades and your descriptions. Clearing
             browser data removes local reports.
@@ -374,7 +438,7 @@ export function ProblemReporter({ grade }: { grade?: string }) {
             </details>
           )}
         </dialog>,
-        document.body,
+        reportHost,
       )}
     </>
   )

@@ -161,6 +161,7 @@ dialog > .beta-report-launcher-group {
 .beta-report-dialog {
   box-sizing: border-box;
   width: min(620px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
   max-height: calc(100dvh - 24px);
   overflow: auto;
   padding: 24px;
@@ -175,7 +176,33 @@ dialog > .beta-report-launcher-group {
 .beta-report-dialog::backdrop {
   background: #10282fc9;
 }
+.beta-report-dialog[open][data-report-fallback] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: max-content;
+  z-index: 2147483647;
+}
+.beta-report-fallback-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  background: #10282fc9;
+}
+.beta-report-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: white;
+  padding-bottom: 8px;
+}
 .beta-report-dialog h1 {
+  margin: 0;
   font-size: 24px;
 }
 .beta-report-dialog label {

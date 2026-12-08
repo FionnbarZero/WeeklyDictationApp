@@ -86,12 +86,18 @@ export function problemReportsEmailUrl(reports: ProblemReport[]) {
   return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(exportProblemReports(reports))}`
 }
 
-export function readProblemReports(storage: Storage): ProblemReport[] {
+export function readProblemReports(storage: Storage, unreadable?: () => void): ProblemReport[] {
   const reports: ProblemReport[] = []
   for (let i = 0; i < storage.length; i++) {
     const key = storage.key(i)
     if (!key?.startsWith(REPORT_PREFIX)) continue
-    const report = JSON.parse(storage.getItem(key) || 'null') as ProblemReport | null
+    const raw = storage.getItem(key)
+    let report: ProblemReport | null = null
+    try {
+      report = JSON.parse(raw || 'null') as ProblemReport | null
+    } catch {
+      // Invalid saved entries are handled below alongside unreadable schemas.
+    }
     if (
       !report ||
       report.schema !== 1 ||
@@ -106,7 +112,9 @@ export function readProblemReports(storage: Storage): ProblemReport[] {
       Array.isArray(report.context) ||
       !Object.values(report.context).every((value) => typeof value === 'string')
     ) {
-      throw new Error('A saved report could not be read. Existing reports have not been changed.')
+      if (!unreadable) throw new Error('A saved report could not be read. Existing reports have not been changed.')
+      unreadable()
+      continue
     }
     reports.push(report)
   }
