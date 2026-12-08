@@ -311,7 +311,8 @@ function FamilyPreview() {
           if (cancelled) return
           setFamilyId(family.id)
           setProfiles(children)
-          setSelectedId((children.find((c) => c.grade === initialGrade) || children[0])?.id || '')
+          const activeChildren = children.filter((child) => child.active)
+          setSelectedId((activeChildren.find((child) => child.grade === initialGrade) || activeChildren[0])?.id || '')
           setStatus('Family account connected.')
           setAdultUnlocked(false)
           try {

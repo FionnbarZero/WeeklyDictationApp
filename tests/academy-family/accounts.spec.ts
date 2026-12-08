@@ -54,3 +54,35 @@ test('family release profile setup waits for the authenticated family connection
   release()
   await expect(page.getByRole('button', { name: 'Manage profiles', exact: true })).toBeEnabled()
 })
+
+test('a Kindergarten grade link selects the active Kindergarten child ahead of an inactive profile', async ({
+  page,
+}) => {
+  await installFamilyFixtures(page, new Map(), 'parent@example.com')
+  const children = 'projects/weeklydictationapp/databases/(default)/documents/families/family-synthetic-parent/children'
+  const profiles = [
+    { id: 'inactive-k', grade: 'Kindergarten', active: false },
+    { id: 'synthetic-g2', grade: 'Grade 2', active: true },
+    { id: 'synthetic-k', grade: 'Kindergarten', active: true },
+  ]
+  await page.route('**/firestore.googleapis.com/**/families/family-synthetic-parent/children', (route) =>
+    route.fulfill({
+      json: {
+        documents: profiles.map(({ id, grade, active }) => ({
+          name: `${children}/${id}`,
+          fields: {
+            id: { stringValue: id },
+            grade: { stringValue: grade },
+            nickname: { stringValue: id },
+            schoolYear: { stringValue: '2026–2027' },
+            active: { booleanValue: active },
+          },
+        })),
+      },
+    }),
+  )
+  await page.goto('/family-beta-preview.html?grade=kindergarten')
+  await expect(page.locator('iframe:visible')).toHaveAttribute('title', 'Kindergarten activities')
+  await page.locator('summary').filter({ hasText: 'Parent controls' }).click()
+  await expect(page.getByLabel('Child profile', { exact: true })).toHaveValue('synthetic-k')
+})

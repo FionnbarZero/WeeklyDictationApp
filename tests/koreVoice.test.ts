@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { koreAudioSegments, KORE_VOICE } from '../src/audio/koreVoice.ts'
-import { GAME_LANGUAGE } from '../src/ninjaSkills/gameLanguagePreviewCatalog.ts'
+import { KORE_VOICE, koreAudioSegments } from '../src/audio/koreVoice.ts'
+import type { AudioPlanSegment } from '../src/audio/promptAudio.ts'
 import { TARGETS } from '../src/grade5PresentationPreview/assessmentData.ts'
 import { dictationAudioText } from '../src/ninjaSkills/dictationContent.ts'
-import type { AudioPlanSegment } from '../src/audio/promptAudio.ts'
+import { GAME_LANGUAGE } from '../src/ninjaSkills/gameLanguagePreviewCatalog.ts'
 
 const segment = (text: string, rate = 0.65): AudioPlanSegment => ({ text, rate, language: 'zh-CN' })
 test('Kore replaces older Mandarin clips while English and fallback remain honest', () => {
@@ -24,6 +24,22 @@ test('slow replay is slower once; cached/native rate distinction is preserved', 
   const [writing] = koreAudioSegments({ ...segment('英雄', 1), speechRate: 0.7 })
   assert.equal(writing.rate, 0.7 / 0.65)
   assert.equal(writing.speechRate, 0.7)
+})
+test('the Grade 2 sentence frame uses two bundled words with a pause and preserves the requested speed', () => {
+  const parts = koreAudioSegments({ ...segment('带…去…', 0.5), pauseAfterMs: 750 })
+  assert.deepEqual(
+    parts.map((part) => part.text),
+    ['带', '去'],
+  )
+  assert.deepEqual(
+    parts.map((part) => part.storagePath),
+    [koreAudioSegments(segment('带'))[0].storagePath, koreAudioSegments(segment('去'))[0].storagePath],
+  )
+  assert.ok(parts.every((part) => part.storagePath?.startsWith('audio/kore/') && part.rate === 0.5 / 0.65))
+  assert.deepEqual(
+    parts.map((part) => part.pauseAfterMs),
+    [350, 750],
+  )
 })
 for (const [grade, rows] of Object.entries(GAME_LANGUAGE)) {
   test(`${grade}: every approved game word, character, sentence and dictation sequence has Kore`, () => {
