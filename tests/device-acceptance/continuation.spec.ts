@@ -324,8 +324,10 @@ test('Kindergarten Final Boss uses the full Unit 3 assessment in writing and rea
   }
   await expect(hub.locator('.skywriting-reveal-word')).toHaveText(writing)
   await page.reload()
-  await page.getByText('Parent controls', { exact: true }).click()
+  const parentControls = page.locator('summary').filter({ hasText: 'Parent controls' })
+  await parentControls.click()
   await page.getByLabel('Practice week').selectOption('2026-11-30')
+  await parentControls.click()
   await openBoss()
   await hub.getByRole('button', { name: 'Reading Test', exact: true }).click()
   for (const word of reading) {
