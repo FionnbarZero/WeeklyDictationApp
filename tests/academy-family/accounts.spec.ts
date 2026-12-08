@@ -65,24 +65,30 @@ test('a Kindergarten grade link selects the active Kindergarten child ahead of a
     { id: 'synthetic-g2', grade: 'Grade 2', active: true },
     { id: 'synthetic-k', grade: 'Kindergarten', active: true },
   ]
-  await page.route('**/firestore.googleapis.com/**/families/family-synthetic-parent/children', (route) =>
-    route.fulfill({
-      json: {
-        documents: profiles.map(({ id, grade, active }) => ({
-          name: `${children}/${id}`,
-          fields: {
-            id: { stringValue: id },
-            grade: { stringValue: grade },
-            nickname: { stringValue: id },
-            schoolYear: { stringValue: '2026–2027' },
-            active: { booleanValue: active },
-          },
-        })),
-      },
-    }),
+  let servedProfiles = false
+  await page.route(
+    (url) => url.hostname === 'firestore.googleapis.com' && url.pathname.endsWith(`/${children}`),
+    (route) => {
+      servedProfiles = true
+      return route.fulfill({
+        json: {
+          documents: profiles.map(({ id, grade, active }) => ({
+            name: `${children}/${id}`,
+            fields: {
+              id: { stringValue: id },
+              grade: { stringValue: grade },
+              nickname: { stringValue: id },
+              schoolYear: { stringValue: '2026–2027' },
+              active: { booleanValue: active },
+            },
+          })),
+        },
+      })
+    },
   )
   await page.goto('/family-beta-preview.html?grade=kindergarten')
   await expect(page.locator('iframe:visible')).toHaveAttribute('title', 'Kindergarten activities')
+  expect(servedProfiles).toBe(true)
   await page.locator('summary').filter({ hasText: 'Parent controls' }).click()
   await expect(page.getByLabel('Child profile', { exact: true })).toHaveValue('synthetic-k')
 })
