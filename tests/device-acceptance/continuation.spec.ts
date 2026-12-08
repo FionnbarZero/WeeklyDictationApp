@@ -322,7 +322,7 @@ test('Kindergarten Final Boss uses the full Unit 3 assessment in writing and rea
     await expect(hub.locator('.practice-count')).toHaveText(`Writing responses · ${step} of 8`)
     await hub.getByRole('button', { name: 'Skip Timer' }).click()
   }
-  await expect(hub.locator('.deferred-review-word')).toHaveText(writing)
+  await expect(hub.locator('.skywriting-reveal-word')).toHaveText(writing)
   await page.reload()
   await page.getByText('Parent controls', { exact: true }).click()
   await page.getByLabel('Practice week').selectOption('2026-11-30')
