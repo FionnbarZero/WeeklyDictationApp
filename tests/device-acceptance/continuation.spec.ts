@@ -301,7 +301,7 @@ test('Kindergarten opens November 30 writing and carries November 16 words into 
 
 test('Kindergarten Final Boss uses the full Unit 3 assessment in writing and reading', async ({ page }) => {
   await setup(page)
-  await page.clock.setFixedTime(new Date('2026-12-08T19:00:00Z'))
+  await page.clock.setFixedTime(new Date('2026-12-08T08:05:00Z'))
   const december = tab(
     17,
     'Week 17 12/07',
