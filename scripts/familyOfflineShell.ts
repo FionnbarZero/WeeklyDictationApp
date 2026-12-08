@@ -16,27 +16,98 @@ export function packageOfflineShell(directory: string, revision: string) {
     join(directory, 'offline-registration.js'),
     `
 if ('serviceWorker' in navigator && window.parent === window) {
+  const openBuild = ${JSON.stringify(revision)};
+  const openVersion = openBuild.replace(/^rollback-/, '').slice(0, 7);
   const status = message => {
+    if (document.documentElement.dataset.offlineShell === message) return;
     document.documentElement.dataset.offlineShell = message;
     window.dispatchEvent(new Event('family-offline-shell'));
   };
-  status('Preparing this browser for offline reopening…');
+  status('Checking for an app update…');
   navigator.serviceWorker.register('./family-offline-sw.js', { updateViaCache: 'none' }).then(registration => {
-    const check = () => {
-      if (registration.waiting) status('An app update is ready. Close all Mandarin Ninja Academy tabs, then reopen to use it. Saved lessons are preserved.');
-      else if (registration.active) status('Offline app ready. Previously synced children can reopen saved lessons here; some voices still require internet.');
-    };
+    let publishedBuild = null;
+    let checking = false;
+    let installFailed = false;
+    const savedVersion = 'Using saved version ' + openVersion + '.';
+    const updateInstructions = 'Finish the activity, then close all Academy tabs and any open Home Screen copy. Reopen your usual link to update. Saved lessons are preserved.';
+    function render() {
+      if (!registration.installing && registration.waiting) {
+        status('An app update is ready. ' + updateInstructions);
+      } else if (navigator.onLine === false) {
+        status(registration.active ? savedVersion + ' You’re offline. Connect to check for updates.' : 'Connect to the internet to save a copy for offline use.');
+      } else if (registration.installing) {
+        status(registration.active ? savedVersion + ' Downloading an app update…' : 'Saving a copy for offline use…');
+      } else if (checking) {
+        status('Checking for an app update…');
+      } else if (installFailed) {
+        status(registration.active ? savedVersion + ' The update couldn’t download. Reopen while online to retry.' : 'Offline preparation failed. Reopen while online to retry.');
+      } else if (publishedBuild && publishedBuild !== openBuild) {
+        status(savedVersion + ' An app update is available. Keep the app open online to download it.');
+      } else if (registration.active && publishedBuild === openBuild) {
+        status('Current version ' + openVersion + '. Offline app ready. Previously synced lessons can reopen offline; some voices need internet.');
+      } else if (registration.active) {
+        status(savedVersion + ' Couldn’t check for updates. Reconnect to retry.');
+      } else {
+        status('Saving a copy for offline use…');
+      }
+    }
+    async function checkPublished() {
+      if (checking || navigator.onLine === false) return;
+      checking = true;
+      render();
+      const timeout = new AbortController();
+      const timer = window.setTimeout(() => timeout.abort(), 10000);
+      try {
+        const response = await fetch(new URL('family-beta-manifest.json', registration.scope), {
+          cache: 'no-store', credentials: 'omit', redirect: 'error', signal: timeout.signal,
+        });
+        if (!response.ok) throw new Error('App version unavailable');
+        const version = await response.json();
+        const validRevision = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
+        if (!validRevision(version.sourceRevision) ||
+            (version.rollbackCompatibilityRevision !== undefined && !validRevision(version.rollbackCompatibilityRevision)))
+          throw new Error('Invalid app version');
+        publishedBuild = version.rollbackCompatibilityRevision
+          ? 'rollback-' + version.sourceRevision + '-' + version.rollbackCompatibilityRevision
+          : version.sourceRevision;
+      } catch {
+        publishedBuild = null;
+      } finally {
+        window.clearTimeout(timer);
+        checking = false;
+        render();
+      }
+      if (publishedBuild && (publishedBuild !== openBuild || installFailed) && !registration.installing && !registration.waiting) {
+        try {
+          await registration.update();
+        } catch {
+          installFailed = true;
+          render();
+        }
+      }
+    }
     const watch = () => {
+      installFailed = false;
       const worker = registration.installing;
       worker?.addEventListener('statechange', () => {
-        check();
-        if (worker.state === 'redundant' && !registration.active)
-          status('Offline preparation failed. Keep internet access and reopen to retry.');
+        if (worker.state === 'redundant' && !registration.waiting) installFailed = true;
+        render();
       });
+      render();
+    };
+    const checkWhenVisible = () => {
+      if (!document.hidden) void checkPublished();
     };
     registration.addEventListener('updatefound', watch);
-    watch(); check();
-    navigator.serviceWorker.ready.then(check);
+    navigator.serviceWorker.addEventListener('controllerchange', render);
+    window.addEventListener('online', checkWhenVisible);
+    window.addEventListener('offline', render);
+    window.addEventListener('pageshow', checkWhenVisible);
+    document.addEventListener('visibilitychange', checkWhenVisible);
+    window.setInterval(checkWhenVisible, 5 * 60_000);
+    watch();
+    navigator.serviceWorker.ready.then(render);
+    void checkPublished();
   }).catch(() => status('Offline reopening is unavailable in this browser. Keep internet access while practicing.'));
 }
 `,

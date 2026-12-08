@@ -1,5 +1,11 @@
 # Weekly Dictation status
 
+## Published December 7 — Kindergarten activity menus
+
+Dictation Streak has been removed from Practice Your Ninja Skills and Spirit Realm in the [Kindergarten Academy](https://ninjadojo.meghangames.com/family-beta-preview?grade=kindergarten). Reenter the Dojo remains available. Grade 2 can still launch Dictation Streak from Spirit Realm. Its current Ninja Skills set displays the existing Coming soon message because the selected words lack the required Pinyin and sentence material.
+
+[PR 82](https://github.com/FionnbarZero/WeeklyDictationApp/pull/82) shipped build `7ae26c7`. All ten required checks passed. Independent review verified preservation of older Kindergarten checkpoints and results. Both live menus were checked in iPad WebKit and with a disposable signed-in family, whose records and account were removed. The first asset checks briefly received missing-file responses during rollout. Subsequent verification matched all 1,406 public files and confirmed the active hosting version `b3229ee0-4f83-4a48-9f55-f695fc02ed75`. Guarded recovery is `c02da110-4565-4958-a723-ef8c47319fa9`. Physical iPad feedback is open.
+
 ## Published December 7 — Reenter the Dojo in Ninja Skills
 
 Build `25d152b` is live on the permanent [Kindergarten](https://ninjadojo.meghangames.com/family-beta-preview?grade=kindergarten), [Grade 2](https://ninjadojo.meghangames.com/family-beta-preview?grade=grade2) and [Grade 5](https://ninjadojo.meghangames.com/family-beta-preview?grade=grade5) links. [PR 81](https://github.com/FionnbarZero/WeeklyDictationApp/pull/81) added Reenter the Dojo for the exact writing and reading sets displayed in Practice Your Ninja Skills. Confirmed teaching steps and reading responses save separately for each child and set. The Grade 5 recognition set offers guided reading for all 50 words. The full lesson retained 700 reviewed responses in the automated completion test.

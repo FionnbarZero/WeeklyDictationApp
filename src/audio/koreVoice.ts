@@ -30,6 +30,10 @@ export function koreAudioSegments(segment: AudioPlanSegment): AudioPlanSegment[]
     pauseAfterMs: last ? segment.pauseAfterMs : 350,
   })
   if (koreRecordingForText(segment.text)) return [recording(segment.text)]
+  // The December Grade 2 sentence frame leaves a spoken pause between these
+  // two separately recorded words.
+  if (koreTextKey(segment.text) === '带…去…' && koreRecordingForText('带') && koreRecordingForText('去'))
+    return [recording('带', false), recording('去')]
   // Dictation games combine word, context, word, word into one owned prompt.
   // Split only complete sentences, never synthesize words by splicing characters.
   const parts =

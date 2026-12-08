@@ -6,7 +6,7 @@ import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { packageOfflineShell } from '../scripts/familyOfflineShell.ts'
 
-function fixture(t: { after: (fn: () => void) => void }) {
+function fixture(t: { after: (fn: () => void) => void }, revision = 'revision-a') {
   const directory = mkdtempSync(join(tmpdir(), 'dojo-shell-test-'))
   t.after(() => rmSync(directory, { recursive: true, force: true }))
   for (const entry of [
@@ -20,7 +20,7 @@ function fixture(t: { after: (fn: () => void) => void }) {
   mkdirSync(join(directory, 'assets'))
   writeFileSync(join(directory, 'assets', 'lesson-v1.js'), 'original engine')
   writeFileSync(join(directory, 'private.json'), 'never cache')
-  packageOfflineShell(directory, 'revision-a')
+  packageOfflineShell(directory, revision)
   const listeners = new Map<string, (event: unknown) => void>()
   const entries = new Map<string, Response>()
   const deleted: string[] = []
@@ -143,6 +143,98 @@ test('updates do not take over active lessons; activation cleans only owned old 
   await shell.lifecycle('activate')
   assert.deepEqual(shell.deleted, ['ninja-dojo-shell-v1:%2F:revision-old'])
   assert.match(await (await shell.request('https://dojo.example/'))!.text(), /original version/)
+})
+
+test('a saved app checks the published version and distinguishes pending, failed, ready and offline updates', async (t) => {
+  const current = 'a'.repeat(40)
+  const next = 'b'.repeat(40)
+  const shell = fixture(t, current)
+  const source = readFileSync(join(shell.directory, 'offline-registration.js'), 'utf8')
+  let published = { sourceRevision: current }
+  let reachable = true
+  let pauseResponse: Promise<void> | undefined
+  let updates = 0
+  const worker = Object.assign(new EventTarget(), { state: 'installing' })
+  const registration = Object.assign(new EventTarget(), {
+    scope: 'https://dojo.example/',
+    active: true,
+    installing: null as typeof worker | null,
+    waiting: null as typeof worker | null,
+    update: async () => {
+      updates++
+    },
+  })
+  const container = Object.assign(new EventTarget(), {
+    register: async () => registration,
+    ready: Promise.resolve(),
+  })
+  const navigator = { serviceWorker: container, onLine: true }
+  const dataset = { offlineShell: '' }
+  const document = Object.assign(new EventTarget(), { hidden: false, documentElement: { dataset } })
+  const window = Object.assign(new EventTarget(), {
+    parent: null as EventTarget | null,
+    setInterval: () => {},
+    setTimeout,
+    clearTimeout,
+  })
+  window.parent = window
+  const fetchVersion = async (url: URL, options: RequestInit) => {
+    assert.equal(url.href, 'https://dojo.example/family-beta-manifest.json')
+    assert.equal(options.cache, 'no-store')
+    assert.equal(options.credentials, 'omit')
+    await pauseResponse
+    return Response.json(published, { status: reachable ? 200 : 503 })
+  }
+  runInNewContext(source, { URL, Event, AbortController, document, window, navigator, fetch: fetchVersion })
+  const settle = () => new Promise((resolve) => setImmediate(resolve))
+  const refresh = async () => {
+    document.dispatchEvent(new Event('visibilitychange'))
+    await settle()
+  }
+  await settle()
+  assert.match(dataset.offlineShell, /Current version aaaaaaa\. Offline app ready/)
+  assert.equal(updates, 0)
+
+  published = { sourceRevision: next }
+  await refresh()
+  assert.match(dataset.offlineShell, /Using saved version aaaaaaa\. An app update is available/)
+  assert.equal(updates, 1)
+  registration.installing = worker
+  registration.dispatchEvent(new Event('updatefound'))
+  assert.match(dataset.offlineShell, /Downloading an app update/)
+
+  registration.installing = null
+  worker.state = 'redundant'
+  worker.dispatchEvent(new Event('statechange'))
+  assert.match(dataset.offlineShell, /couldn’t download/)
+  await refresh()
+  assert.equal(updates, 2)
+
+  registration.installing = worker
+  worker.state = 'installing'
+  registration.dispatchEvent(new Event('updatefound'))
+  registration.installing = null
+  registration.waiting = worker
+  worker.state = 'installed'
+  worker.dispatchEvent(new Event('statechange'))
+  assert.match(dataset.offlineShell, /An app update is ready.*Home Screen copy/)
+
+  registration.waiting = null
+  navigator.onLine = false
+  window.dispatchEvent(new Event('offline'))
+  assert.match(dataset.offlineShell, /Using saved version aaaaaaa\. You’re offline/)
+  reachable = false
+  let releaseResponse!: () => void
+  pauseResponse = new Promise<void>((resolve) => {
+    releaseResponse = resolve
+  })
+  navigator.onLine = true
+  window.dispatchEvent(new Event('online'))
+  assert.equal(dataset.offlineShell, 'Checking for an app update…')
+  releaseResponse()
+  await settle()
+  assert.match(dataset.offlineShell, /Couldn’t check for updates/)
+  assert.doesNotMatch(dataset.offlineShell, /Current version|Offline app ready/)
 })
 
 test('repackaging an alias updates integrity metadata without duplicating the registration', (t) => {
