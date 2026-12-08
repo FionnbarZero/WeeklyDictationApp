@@ -152,6 +152,7 @@ test('a saved app checks the published version and distinguishes pending, failed
   const source = readFileSync(join(shell.directory, 'offline-registration.js'), 'utf8')
   let published = { sourceRevision: current }
   let reachable = true
+  let pauseResponse: Promise<void> | undefined
   let updates = 0
   const worker = Object.assign(new EventTarget(), { state: 'installing' })
   const registration = Object.assign(new EventTarget(), {
@@ -181,6 +182,7 @@ test('a saved app checks the published version and distinguishes pending, failed
     assert.equal(url.href, 'https://dojo.example/family-beta-manifest.json')
     assert.equal(options.cache, 'no-store')
     assert.equal(options.credentials, 'omit')
+    await pauseResponse
     return Response.json(published, { status: reachable ? 200 : 503 })
   }
   runInNewContext(source, { URL, Event, AbortController, document, window, navigator, fetch: fetchVersion })
@@ -222,8 +224,14 @@ test('a saved app checks the published version and distinguishes pending, failed
   window.dispatchEvent(new Event('offline'))
   assert.match(dataset.offlineShell, /Using saved version aaaaaaa\. You’re offline/)
   reachable = false
+  let releaseResponse!: () => void
+  pauseResponse = new Promise<void>((resolve) => {
+    releaseResponse = resolve
+  })
   navigator.onLine = true
   window.dispatchEvent(new Event('online'))
+  assert.equal(dataset.offlineShell, 'Checking for an app update…')
+  releaseResponse()
   await settle()
   assert.match(dataset.offlineShell, /Couldn’t check for updates/)
   assert.doesNotMatch(dataset.offlineShell, /Current version|Offline app ready/)

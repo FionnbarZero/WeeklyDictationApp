@@ -37,7 +37,7 @@ if ('serviceWorker' in navigator && window.parent === window) {
         status(registration.active ? savedVersion + ' You’re offline. Connect to check for updates.' : 'Connect to the internet to save a copy for offline use.');
       } else if (registration.installing) {
         status(registration.active ? savedVersion + ' Downloading an app update…' : 'Saving a copy for offline use…');
-      } else if (checking && !publishedBuild) {
+      } else if (checking) {
         status('Checking for an app update…');
       } else if (installFailed) {
         status(registration.active ? savedVersion + ' The update couldn’t download. Reopen while online to retry.' : 'Offline preparation failed. Reopen while online to retry.');
