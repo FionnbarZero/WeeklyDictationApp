@@ -10,6 +10,7 @@ import {
   october,
   oldWords,
   project,
+  tab,
   weeklyPlan,
 } from '../fixtures/kindergartenCalendar.ts'
 import { installFamilyFixtures, type SyntheticFamilyDocuments } from '../family-sync/fixtures.ts'
@@ -296,6 +297,43 @@ test('Kindergarten opens November 30 writing and carries November 16 words into 
   await page.reload()
   await enter(page, 'High-frequency words', ['火车', '飞机', '看'])
   await expect(frame(page).getByRole('button', { name: 'Record my reading', exact: true })).toBeVisible()
+})
+
+test('Kindergarten Final Boss uses the full Unit 3 assessment in writing and reading', async ({ page }) => {
+  await setup(page)
+  await page.clock.setFixedTime(new Date('2026-12-08T19:00:00Z'))
+  const december = tab(
+    17,
+    'Week 17 12/07',
+    'Unit 3 Long Ago and Now\nWriting character 木、车\nHigh frequency word 玩具、汽车、方',
+  )
+  const plan = weeklyPlan([december, newWords, crafts, assessment, project, october], '2026-12-08')
+  await page.route('**/curriculum/beta/kindergarten.json', (route) => route.fulfill({ json: plan }))
+  const writing = ['火', '飞', '车', '多', '少', '子', '衣', '木']
+  const reading = ['火车', '飞机', '看', '玩具', '汽车', '方', '和', '子', '工', '衣', '这是', '什么']
+  await page.goto('/family-beta-preview.html?grade=kindergarten')
+  const hub = frame(page)
+  const openBoss = () => hub.getByRole('button', { name: /Face the Final Boss/ }).click()
+  await openBoss()
+  await expect(hub.getByText('Unit 3 · Long Ago and Now', { exact: true })).toBeVisible()
+  await expect(hub.locator('.learning-hub-word-list span')).toHaveText([...writing, ...reading])
+  await hub.getByRole('button', { name: 'Writing Test', exact: true }).click()
+  for (let step = 1; step <= writing.length; step++) {
+    await expect(hub.locator('.practice-count')).toHaveText(`Writing responses · ${step} of 8`)
+    await hub.getByRole('button', { name: 'Skip Timer' }).click()
+  }
+  await expect(hub.locator('.deferred-review-word')).toHaveText(writing)
+  await page.reload()
+  await page.getByText('Parent controls', { exact: true }).click()
+  await page.getByLabel('Practice week').selectOption('2026-11-30')
+  await openBoss()
+  await hub.getByRole('button', { name: 'Reading Test', exact: true }).click()
+  for (const word of reading) {
+    await expect(hub.locator('.deferred-reading-word')).toHaveText(word)
+    await hub.getByRole('button', { name: 'Record my reading', exact: true }).click()
+    await hub.getByRole('button', { name: 'Continue without a recording', exact: true }).click()
+  }
+  await expect(hub.locator('.deferred-review-word')).toHaveText(reading)
 })
 
 test('Grade 2 still offers Dictation Streak in Ninja Skills and Spirit Realm', async ({ page }) => {
