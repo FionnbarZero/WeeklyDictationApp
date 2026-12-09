@@ -48,7 +48,7 @@ export function resumableGameCheckpoints(
  * from the current week or the other channel of an older week's dataset. */
 export function reinforcementGames(
   datasets: readonly Dataset[], anchor: string, grade: BetaGrade,
-  completed: readonly BetaResult[] = [], childId = '',
+  completed: readonly BetaResult[] = [], childId = '', includeEarlierChoices = false,
 ) {
   const sources = datasets.filter(dataset => dataset.grade === grade)
   const writing = latestEarlierTargets(sources, anchor, 'writing')
@@ -59,8 +59,29 @@ export function reinforcementGames(
     const cohorts = channels.map(channel => channelCohort(channel === 'writing' ? writing : reading, channel, 'Earlier targets'))
       .filter(cohort => cohort !== null)
     const selected = [...new Map(channels.flatMap(channel => channel === 'writing' ? writing : reading).map(dataset => [dataset.id, dataset])).values()]
+    const terms = cohorts.flatMap(item => item.terms)
+    if (includeEarlierChoices && grade === 'Kindergarten' && entry.id === 'context-gap-dash' && writing[0]) {
+      const available = new Set(terms.map(term => term.text))
+      if (available.size > 0 && available.size < 3) {
+        const prior = sources.filter(dataset => dataset.startDate < writing[0].startDate)
+          .sort((a, b) => b.startDate.localeCompare(a.startDate))
+        for (const dataset of prior) {
+          const earlier = channelCohort([dataset], 'writing', 'Earlier choices')
+          const added = earlier?.terms.filter(term => {
+            if (available.size >= 3 || available.has(term.text)) return false
+            available.add(term.text)
+            return true
+          }) || []
+          if (added.length) {
+            selected.push(dataset)
+            terms.push(...added.map(term => ({ ...term, role: 'choice-only' as const })))
+          }
+          if (available.size >= 3) break
+        }
+      }
+    }
     const base = learningModuleCohortFromDatasets(`game:${selected.map(dataset => dataset.id).join(':')}`, 'Earlier relevant writing/reading targets', selected)
-    const cohort = base ? { ...base, terms: cohorts.flatMap(item => item.terms) } : null
+    const cohort = base ? { ...base, terms } : null
     // Distinct immutable completions, not wrong answers or upload retries. This
     // cursor reflects the confirmed history available on this device.
     const visit = new Set(completed.filter(result => result.childId === childId && result.grade === grade && result.channel === 'game' &&

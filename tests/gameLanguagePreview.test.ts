@@ -12,10 +12,16 @@ import { withPreviewGameLanguage } from '../src/ninjaSkills/gameLanguagePreview.
 import { GAME_CONTENT_VERSION, GAME_LANGUAGE } from '../src/ninjaSkills/gameLanguagePreviewCatalog.ts'
 import { NINJA_SKILLS_PROFILES } from '../src/ninjaSkills/profiles.ts'
 import { assertGamePack } from '../src/ninjaSkills/review.ts'
-import { startGameCheckpoint, validateGameCheckpoint } from '../src/ninjaSkills/progress.ts'
+import {
+  checkpointGameAnswer,
+  completeGameCheckpoint,
+  startGameCheckpoint,
+  validateGameCheckpoint,
+} from '../src/ninjaSkills/progress.ts'
 import { dictationAudioText } from '../src/ninjaSkills/dictationContent.ts'
 import { currentSnapshot, newlySupported, nextLessonSnapshot } from './imported-game-content/fixtures.ts'
 import { oldWords, newWords, weeklyPlan } from './fixtures/kindergartenCalendar.ts'
+import { novemberGrade2Snapshot } from './fixtures/grade2November.ts'
 import { withGameLanguage } from './w2-recovery/contentFixtures.ts'
 
 const modules = [
@@ -42,6 +48,12 @@ for (const [slug, grade] of grades) {
   test(`${grade}: every current and retained Tier 1/2 occurrence has usable language without altering curriculum`, () => {
     const rows = GAME_LANGUAGE[grade]
     const terms = datasets(slug).flatMap((d) => learningModuleCohortFromDatasets(d.id, 'test', [d])!.terms)
+    if (grade === 'Grade 2') {
+      const review = inspectSnapshot(novemberGrade2Snapshot()).datasets.find((d) => d.startDate === '2026-11-30')!
+      terms.push(
+        ...learningModuleCohortFromDatasets(review.id, 'review', [review])!.terms.filter((t) => !t.text.includes('…')),
+      )
+    }
     assert.deepEqual(
       new Set(rows.map((row) => row[0])),
       new Set(terms.filter((t) => t.tier !== 'tier-3').map((t) => t.text)),
@@ -147,6 +159,54 @@ for (const [slug, grade] of grades) {
     }
   })
 }
+
+test('Kindergarten Context Gap Dash adds earlier choices without scoring them', () => {
+  const source = inspectSnapshot(weeklyPlan([oldWords, newWords])).datasets
+  const games = reinforcementGames(withGameLanguage(source), '2026-12-07', 'Kindergarten', [], '', true)
+  const context = games.find(
+    ({ capability }) => capability.status === 'ready' && capability.pack.moduleId === 'context-gap-dash',
+  )?.capability
+  assert.equal(context?.status, 'ready')
+  if (context?.status !== 'ready' || context.pack.moduleId !== 'context-gap-dash')
+    throw new Error('Missing context rounds')
+  assertGamePack(context.pack)
+  assert.deepEqual(context.pack.rounds.map(({ targetText }) => targetText).sort(), ['火', '飞'].sort())
+  for (const round of context.pack.rounds) {
+    assert.equal(round.choices.length, 3)
+    assert.ok(round.choices.some((choice) => choice.label === '木'))
+  }
+  assert.equal(context.pack.selection!.available, 2)
+  let checkpoint = startGameCheckpoint(
+    { childId: 'synthetic-content-check', grade: 'Kindergarten', week: '2026-12-07', gameId: 'context-gap-dash' },
+    context.pack,
+    'earlier-context-choices',
+    'audit',
+    '2026-12-08T12:00:00.000Z',
+  )
+  assert.deepEqual(validateGameCheckpoint(JSON.parse(JSON.stringify(checkpoint))), checkpoint)
+  for (const [index, round] of context.pack.rounds.entries()) {
+    checkpoint = checkpointGameAnswer(
+      checkpoint,
+      {
+        gameId: 'context-gap-dash',
+        promptId: round.id,
+        targetId: round.targetId,
+        correct: index > 0,
+        assessmentMode: 'automatic',
+        response: index === 0 ? round.choices.find((choice) => choice.label === '木')!.id : round.correctChoiceId,
+      },
+      '2026-12-08T12:03:00.000Z',
+    )
+  }
+  const completion = completeGameCheckpoint(checkpoint, '2026-12-08T12:04:00.000Z')
+  assert.equal(completion.result.correct, 1)
+  assert.equal(completion.result.attempted, 2)
+  assert.ok(
+    completion.targets.every(
+      (target) => target.datasetId === source.find((dataset) => dataset.startDate === '2026-11-30')!.id,
+    ),
+  )
+})
 
 test('source-provided content and unknown sources/targets are preserved; production catalog is unchanged', () => {
   const d = datasets('kindergarten')[0]

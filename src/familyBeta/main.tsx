@@ -68,6 +68,7 @@ import { gameRecoveryPreview, savedGameRecoveryExample } from './gameRecoveryPre
 import { grade2WetlandReviewPreview, wetlandReviewLabel } from './grade2WetlandReview.ts'
 import { PreviewParentTools } from './PreviewParentTools.tsx'
 import { ReadyActivityFrame } from './ReadyActivityFrame.tsx'
+import { useAcademyBack } from '../activity/academyBack.ts'
 
 const ParentTools = compactParentPreview ? PreviewParentTools : Fragment
 const ActivityFrame = automaticCurriculumPreview ? ReadyActivityFrame : 'iframe'
@@ -128,9 +129,16 @@ function FamilyPreview() {
     repairProfile?.id || initialProfiles.find((p) => p.grade === initialGrade)!.id,
   )
   const [familyId, setFamilyId] = useState<string | null>(null)
-  const [tab, setTab] = useState<'activities' | 'games' | 'progress' | 'parent'>(
+  const [tab, showTab] = useState<'activities' | 'games' | 'progress' | 'parent'>(
     savedGameRecoveryExample ? 'games' : 'activities',
   )
+  const previousTabs = useRef<(typeof tab)[]>([])
+  function setTab(next: typeof tab) {
+    if (next === tab) return
+    if (next === 'activities') previousTabs.current = []
+    else previousTabs.current.push(tab)
+    showTab(next)
+  }
   const [curricula, setCurricula] = useState<Partial<Record<BetaGrade, Awaited<ReturnType<typeof fetchCurriculum>>>>>(
     {},
   )
@@ -209,6 +217,8 @@ function FamilyPreview() {
   const practiceWeek = (calendar.find((item) => item.startDate === week) || calendar[0])?.startDate
   const resumeSlot =
     tab === 'activities' ? slots.find((slot) => slot.id === resumingId && slot.profile.id === child?.id) : undefined
+  useAcademyBack(Boolean(resumeSlot), 40, () => setResumingId(null))
+  useAcademyBack(tab !== 'activities', 50, () => showTab(previousTabs.current.pop() || 'activities'))
   const workspace = resumeSlot?.workspace || (child ? activityWorkspace(child, practiceWeek || week) : '')
   const selectedSlot = selectedSlots[`${workspace}:${tab}`]
   const pack = slots.find((slot) => slot.id === selectedSlot)?.game?.pack

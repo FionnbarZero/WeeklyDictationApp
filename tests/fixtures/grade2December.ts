@@ -1,5 +1,6 @@
 import { buildCurriculumSnapshot } from '../../backend/betaCurriculum.ts'
 import { GRADE2_DECK_ID } from '../../src/config.ts'
+import { novemberGrade2 } from './grade2November.ts'
 
 const text = (...content: string[]) => ({
   text: { textElements: content.map((value) => ({ textRun: { content: value } })) },
@@ -7,13 +8,14 @@ const text = (...content: string[]) => ({
 
 /** Only the teacher's December 7 Mandarin vocabulary cells. The stroke-order
  * link on that slide independently lists 年、月、日、开始、吃、走路、去. */
-export function decemberGrade2Snapshot() {
+export function decemberGrade2Snapshot(includeNovember = false) {
   return buildCurriculumSnapshot(
     'Grade 2',
     {
       sourceType: 'google-slides',
       presentationId: GRADE2_DECK_ID,
       slides: [
+        ...(includeNovember ? novemberGrade2.slides : []),
         {
           objectId: 'h4f9df1c230d0ebf8_0_0',
           pageElements: [

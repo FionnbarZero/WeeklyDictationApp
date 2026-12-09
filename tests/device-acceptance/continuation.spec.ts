@@ -278,6 +278,9 @@ test('Kindergarten opens November 30 writing and carries November 16 words into 
   }
   await expect(frame(page).getByRole('heading', { name: 'Memory Lanterns', exact: true })).toBeVisible()
   await expect(frame(page).getByText('Dictation Streak', { exact: true })).toHaveCount(0)
+  await frame(page).getByRole('button', { name: 'Context Gap Dash', exact: true }).click()
+  await expect(frame(page).getByRole('heading', { name: 'Context Gap Dash', exact: true })).toBeVisible()
+  await frame(page).getByRole('button', { name: 'Exit learning module', exact: true }).click()
   await frame(page).getByRole('button', { name: 'Reenter the Dojo', exact: true }).click()
   await frame(page).getByRole('button', { name: 'Learn to Write', exact: true }).click()
   await expect((await teacher(page)).locator('.lg-vocabulary-word')).toHaveText('木')
@@ -370,6 +373,22 @@ test('December 7 Grade 2 opens all seven writing words with a working stroke tea
   await enter(page, 'Learn to Write', ['年', '月', '日', '开始', '吃', '走路', '去'])
   await expect((await teacher(page)).getByRole('heading', { name: '年', exact: true })).toBeVisible()
   await expect(page.locator('iframe:visible')).toHaveAttribute('data-family-week', '2026-12-07')
+})
+
+test('Grade 2 December practice enables all four games for the previous review set', async ({ page }) => {
+  const { decemberGrade2Snapshot } = await import('../fixtures/grade2December.ts')
+  await setup(page)
+  await page.clock.setFixedTime(new Date('2026-12-08T19:00:00Z'))
+  await page.route('**/curriculum/beta/grade2.json', (route) => route.fulfill({ json: decemberGrade2Snapshot(true) }))
+  await page.goto('/family-beta-preview.html?grade=grade2')
+  const hub = frame(page)
+  await hub.getByRole('button', { name: /Practice Your Ninja Skills/i }).click()
+  await expect(hub.locator('.learning-hub-word-list').getByText('谁', { exact: true })).toBeVisible()
+  for (const title of ['Dictation Streak', 'Shuriken Match', 'Context Gap Dash', 'Sushi Scramble']) {
+    await hub.getByRole('button', { name: title, exact: true }).click()
+    await expect(hub.getByRole('heading', { name: title, exact: true, level: 1 })).toBeVisible()
+    await hub.getByRole('button', { name: 'Exit learning module', exact: true }).click()
+  }
 })
 
 for (const grade of grades) {

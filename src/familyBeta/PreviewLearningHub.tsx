@@ -23,7 +23,8 @@ import { assertGamePack, reviewGameSummary } from '../ninjaSkills/review.ts'
 import { SkyWriting } from '../skywriting/SkyWriting.tsx'
 import { withNinjaReentry } from './ninjaReentryMenu.ts'
 import { AutomaticLessonEntry } from './AutomaticLessonEntry.tsx'
-import { connectedFamilyFixes } from './academyRelease.ts'
+import { academyRelease, connectedFamilyFixes } from './academyRelease.ts'
+import { useAcademyBack } from '../activity/academyBack.ts'
 import { automaticCurriculumPreview, curriculumDateKey } from './automaticCurriculum.ts'
 import { fetchCurriculum } from './curriculum.ts'
 import {
@@ -129,6 +130,7 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
     stopActiveAudio()
     setActive(null)
   }
+  useAcademyBack(Boolean(active), 30, exit)
   function complete(correct: number, attempted: number) {
     if (!active) return
     try {
@@ -207,29 +209,33 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
             unavailableReason: undefined,
             kicker: 'Unit 3 test',
             subtitle: 'Take the Unit 3 writing or reading test.',
-            cohorts: [{
-              id: unitThree.id,
-              label: unitThree.dateRange,
-              countLabel: `${channelWords(unitThree, 'writing').length} writing · ${channelWords(unitThree, 'reading').length} reading`,
-              groups: (['writing', 'reading'] as const).map((channel) => ({
-                label: channel === 'writing' ? 'Tier 1 · Writing' : 'Tier 2 · Reading',
-                words: channelWords(unitThree, channel).map((word) => word.text),
-              })),
-            }],
+            cohorts: [
+              {
+                id: unitThree.id,
+                label: unitThree.dateRange,
+                countLabel: `${channelWords(unitThree, 'writing').length} writing · ${channelWords(unitThree, 'reading').length} reading`,
+                groups: (['writing', 'reading'] as const).map((channel) => ({
+                  label: channel === 'writing' ? 'Tier 1 · Writing' : 'Tier 2 · Reading',
+                  words: channelWords(unitThree, channel).map((word) => word.text),
+                })),
+              },
+            ],
           }
         : originalSection
       const review = grade5ReadingReviewPreview && grade === 'Grade 5' && source.datasets.find(isGrade5ReadingReview)
       if (review && date === review.startDate && ['homework', 'test-review-1', 'test-review-2'].includes(section.id))
         return recognitionReviewSection(section, review, completedGames, previewProfile()?.id || '')
       const unitReview = grade === 'Kindergarten' && (section.id === 'spirit-realm' || section.id === 'final-boss')
-      const scope = unitThree ? [unitThree] : unitReview
-        ? sectionDatasets(
-            section,
-            source.practiceDatasets,
-            [...source.candidates.filter((candidate) => candidate.status === 'valid'), ...source.reviewCandidates],
-            date,
-          )
-        : sectionDatasets(section, source.datasets, source.candidates, date)
+      const scope = unitThree
+        ? [unitThree]
+        : unitReview
+          ? sectionDatasets(
+              section,
+              source.practiceDatasets,
+              [...source.candidates.filter((candidate) => candidate.status === 'valid'), ...source.reviewCandidates],
+              date,
+            )
+          : sectionDatasets(section, source.datasets, source.candidates, date)
       const assessment =
         grade5PresentationPreview &&
         grade === 'Grade 5' &&
@@ -408,7 +414,14 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
           ? masteredGamesForGrade(masteredScope, completedGames || [], previewProfile()?.id || '', grade)
           : grade5PresentationPreview && assessment
             ? grade5AssessmentGames(scope, completedGames || [], previewProfile()?.id || '')
-            : reinforcementGames(source.practiceDatasets, anchor, grade, completedGames || [], previewProfile()?.id)
+            : reinforcementGames(
+                source.practiceDatasets,
+                anchor,
+                grade,
+                completedGames || [],
+                previewProfile()?.id,
+                academyRelease,
+              )
         for (const { capability: availableCapability, channel, datasets } of games) {
           if (assessment && availableCapability.status !== 'ready') continue
           const capability =
@@ -430,7 +443,17 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
               : `${entry.eyebrow} · ${datasets.map((dataset) => dataset.dateRange).join(' / ') || 'No earlier targets'}`,
             description: entry.description,
             icon: entry.icon,
-            note: capability.status === 'unavailable' ? capability.reason : capability.pack.scopeNote,
+            note:
+              capability.status === 'unavailable'
+                ? capability.reason
+                : [
+                    capability.pack.scopeNote,
+                    capability.pack.cohort.terms.some((term) => term.role === 'choice-only')
+                      ? 'Some choices come from earlier lessons.'
+                      : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' '),
             action:
               capability.status === 'ready'
                 ? {
@@ -713,6 +736,7 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
           {...props}
           model={model}
           protectPendingLaunch={automaticCurriculumPreview}
+          rememberMenu={academyRelease}
           hideUnavailable={false}
           onLaunch={launchActivity}
         />

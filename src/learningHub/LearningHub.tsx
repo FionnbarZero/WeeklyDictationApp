@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useAcademyBack } from '../activity/academyBack.ts'
 import { regressionPreview } from '../regressionPreview/policy.ts'
 import type {
   LearningHubActivity,
@@ -12,6 +13,7 @@ import { retiredStandaloneCard, standaloneGamesRetired } from './standaloneGameR
 // Document-local navigation only. Each family frame owns one grade/lesson;
 // remembering its menu does not save answers or restart an activity.
 const returnSections = new Map<string, string | null>()
+const returnGroups = new Map<string, string | null>()
 
 export type LearningHubProps<Launch> = {
   model: LearningHubViewModel<Launch>
@@ -19,6 +21,7 @@ export type LearningHubProps<Launch> = {
   showTopbar?: boolean
   hideUnavailable?: boolean
   protectPendingLaunch?: boolean
+  rememberMenu?: boolean
 }
 
 function WordGroup({ group }: { group: LearningHubWordGroup }) {
@@ -101,15 +104,20 @@ function SectionDetail<Launch>({
   onBack,
   onLaunch,
   protectPendingLaunch,
+  navigationKey,
+  rememberMenu,
 }: {
   section: LearningHubSection<Launch>
   onBack: () => void
   protectPendingLaunch: boolean
   onLaunch: (launch: Launch, context: LearningHubLaunchContext) => void | Promise<void>
+  navigationKey: string
+  rememberMenu: boolean
 }) {
   const [launchPending, setLaunchPending] = useState(false)
   const [launchError, setLaunchError] = useState('')
   const launching = useRef(false)
+  useAcademyBack(launchPending, 25, () => undefined)
   const launchActivity = (launch: Launch, context: LearningHubLaunchContext) => {
     if (!protectPendingLaunch) return onLaunch(launch, context)
     if (launching.current) return
@@ -134,8 +142,15 @@ function SectionDetail<Launch>({
     ? section.defaultCohortId!
     : section.cohorts[0]?.id || ''
   const [selectedCohortId, setSelectedCohortId] = useState(defaultCohortId)
-  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null)
+  const [selectedGroupId, setGroup] = useState<string | null>(() =>
+    rememberMenu ? returnGroups.get(navigationKey) || null : null,
+  )
+  const setSelectedGroupId = (id: string | null) => {
+    if (rememberMenu) returnGroups.set(navigationKey, id)
+    setGroup(id)
+  }
   const selectedGroup = section.activityGroups?.find((group) => group.id === selectedGroupId)
+  useAcademyBack(Boolean(selectedGroup), 20, () => setSelectedGroupId(null))
   const groupedIds = new Set(section.activityGroups?.flatMap((group) => group.activityIds))
   const ungroupedActivities = section.showUngroupedActivities
     ? section.activities.filter((activity) => !groupedIds.has(activity.id))
@@ -305,6 +320,7 @@ export function LearningHub<Launch>({
   onLaunch,
   hideUnavailable = false,
   protectPendingLaunch = false,
+  rememberMenu = false,
 }: LearningHubProps<Launch>) {
   const availableModel = hideUnavailable
     ? {
@@ -327,13 +343,15 @@ export function LearningHub<Launch>({
       }
     : availableModel
   const [selectedSectionId, setSection] = useState<string | null>(() =>
-    regressionPreview ? returnSections.get(model.profileLabel) || null : null,
+    regressionPreview || rememberMenu ? returnSections.get(model.profileLabel) || null : null,
   )
   const setSelectedSectionId = (id: string | null) => {
-    if (regressionPreview) returnSections.set(model.profileLabel, id)
+    if (rememberMenu && selectedSectionId) returnGroups.delete(`${model.profileLabel}:${selectedSectionId}`)
+    if (regressionPreview || rememberMenu) returnSections.set(model.profileLabel, id)
     setSection(id)
   }
   const selected = model.sections.find((section) => section.id === selectedSectionId)
+  useAcademyBack(Boolean(selected), 10, () => setSelectedSectionId(null))
 
   useEffect(() => {
     const root = document.documentElement
@@ -351,10 +369,12 @@ export function LearningHub<Launch>({
   if (selected) {
     return (
       <SectionDetail
+        navigationKey={`${model.profileLabel}:${selected.id}`}
         section={selected}
         onBack={() => setSelectedSectionId(null)}
         onLaunch={onLaunch}
         protectPendingLaunch={protectPendingLaunch}
+        rememberMenu={rememberMenu}
       />
     )
   }

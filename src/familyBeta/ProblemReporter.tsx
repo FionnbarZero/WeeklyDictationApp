@@ -14,12 +14,14 @@ import {
 import './preview.css'
 import { pauseForReport } from '../activity/activityLifecycle.ts'
 import { compactParentPreview as compact } from '../regressionPreview/compactParentPolicy.ts'
+import { useAcademyBack } from '../activity/academyBack.ts'
 
 export function ProblemReporter({ grade }: { grade?: string }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const launcher = useRef<HTMLButtonElement>(null)
   const resume = useRef<(() => void) | null>(null)
   const [fallback, setFallback] = useState(false)
+  const [visible, setVisible] = useState(false)
   const open = () => {
     const element = dialog.current
     if (!element) return
@@ -34,6 +36,7 @@ export function ProblemReporter({ grade }: { grade?: string }) {
       }
     }
     resume.current ||= pauseForReport()
+    setVisible(true)
     // Focus a control above the form so opening it does not summon the iPad keyboard.
     window.requestAnimationFrame(() => {
       if (dialog.current?.hasAttribute('open'))
@@ -121,12 +124,14 @@ export function ProblemReporter({ grade }: { grade?: string }) {
   }
 
   function close() {
+    setVisible(false)
     if (fallback) setFallback(false)
     else dialog.current?.close()
     release()
     if (fallback) window.requestAnimationFrame(() => launcher.current?.focus())
     else launcher.current?.focus()
   }
+  useAcademyBack(visible, 80, close)
 
   useEffect(() => {
     if (!fallback) return
@@ -299,7 +304,10 @@ export function ProblemReporter({ grade }: { grade?: string }) {
           aria-modal="true"
           aria-labelledby="beta-report-title"
           onClose={() => {
-            if (!dialog.current?.hasAttribute('open')) release()
+            if (!dialog.current?.hasAttribute('open')) {
+              setVisible(false)
+              release()
+            }
           }}
           onKeyDown={(event) => {
             if (fallback && event.key === 'Escape') {

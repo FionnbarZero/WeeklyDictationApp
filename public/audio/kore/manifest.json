@@ -11159,6 +11159,285 @@
       "durationSeconds": 2.4113,
       "sampleRate": 24000,
       "rms": 3506.68
+    },
+    {
+      "text": "谁",
+      "file": "056b9c626275cd545ba70d32.wav",
+      "sha256": "058c3563c6008f5680d6326e487c51587aa45663b5951860b81b4b6e2773dbd8",
+      "bytes": 101196,
+      "durationSeconds": 2.1073,
+      "sampleRate": 24000,
+      "rms": 3219.12
+    },
+    {
+      "text": "谁把窗户打开了",
+      "file": "95b94f7cf635372ac445817a.wav",
+      "sha256": "484a8a0d3354b7a67df92522988d8d97c6a46be6883ca252dd246696b78ee980",
+      "bytes": 142668,
+      "durationSeconds": 2.9713,
+      "sampleRate": 24000,
+      "rms": 3871.43
+    },
+    {
+      "text": "现在",
+      "file": "43584f37c1f4932ff09f95da.wav",
+      "sha256": "7f572e7208f45d1b084c392c60563a3e14a05046f2031c816d43603a28a01ded",
+      "bytes": 106572,
+      "durationSeconds": 2.2193,
+      "sampleRate": 24000,
+      "rms": 3654.01
+    },
+    {
+      "text": "我们现在要上课了",
+      "file": "f38147e0bb791a47eb0c7e4d.wav",
+      "sha256": "f81a81269257e5e894dae5a54beb0b6cc04a079a309138864bf0403dcdb901e8",
+      "bytes": 181068,
+      "durationSeconds": 3.7713,
+      "sampleRate": 24000,
+      "rms": 4065.74
+    },
+    {
+      "text": "发生",
+      "file": "9dea2d989fd7604144745652.wav",
+      "sha256": "9c82b5f8bbd45f558ccf15158651384b9a40685736e609bff36152ff4e54b7fd",
+      "bytes": 101196,
+      "durationSeconds": 2.1073,
+      "sampleRate": 24000,
+      "rms": 3637.18
+    },
+    {
+      "text": "这里发生了什么事",
+      "file": "0a36578ae6322e7215754194.wav",
+      "sha256": "0d629dd11f56959aeb21626742eeba3d8509abea69a3f486cd4e68e2d57c5d45",
+      "bytes": 144972,
+      "durationSeconds": 3.0193,
+      "sampleRate": 24000,
+      "rms": 4045.84
+    },
+    {
+      "text": "我会游泳",
+      "file": "edd6bafefac0aaf7f7290943.wav",
+      "sha256": "260657cb2f3d0cc9ad96a0a8ac84295f0b186e7e8bc4d36c8e86880ce0b2290b",
+      "bytes": 130380,
+      "durationSeconds": 2.7153,
+      "sampleRate": 24000,
+      "rms": 3549.71
+    },
+    {
+      "text": "我以前住在这里",
+      "file": "97f3a051293ad3a622acca13.wav",
+      "sha256": "8773773f1897db7485d732b62f410765f973e851244c5804534682342f123919",
+      "bytes": 160332,
+      "durationSeconds": 3.3393,
+      "sampleRate": 24000,
+      "rms": 3864.63
+    },
+    {
+      "text": "加州",
+      "file": "34198224004015a178a0f020.wav",
+      "sha256": "09d728cf3cd4f70684dcaefcbc9c29f249cc7a8b40f9953a1914c2104f4ee35d",
+      "bytes": 106572,
+      "durationSeconds": 2.2193,
+      "sampleRate": 24000,
+      "rms": 4488.24
+    },
+    {
+      "text": "我的朋友住在加州",
+      "file": "72ab2fda8e13366eed93856a.wav",
+      "sha256": "17b7402e66a79751135967f3ccca11e0fcd7b54203a22a9ca76d6b691720d59c",
+      "bytes": 174924,
+      "durationSeconds": 3.6433,
+      "sampleRate": 24000,
+      "rms": 3796.04
+    },
+    {
+      "text": "中文",
+      "file": "72726d8818f693066ceb69af.wav",
+      "sha256": "8404f8791deb36ff18bd3edac6652b4067756b438b18278826b7d0914bb81a13",
+      "bytes": 104268,
+      "durationSeconds": 2.1713,
+      "sampleRate": 24000,
+      "rms": 2775.6
+    },
+    {
+      "text": "我们在学校学中文",
+      "file": "3d7542d4f8686389b9f5f80d.wav",
+      "sha256": "e138bbaf459c42d5e39b5dc95c7d7d512338cd00e4da51c8feb496d99f54c5c2",
+      "bytes": 183372,
+      "durationSeconds": 3.8193,
+      "sampleRate": 24000,
+      "rms": 4244.23
+    },
+    {
+      "text": "英文",
+      "file": "348ea84c60466c775ef76b53.wav",
+      "sha256": "f18a82112fc08fb7475b7e0ed1db0abf7dcf40695f296f57b15f3ae305c09a6a",
+      "bytes": 115788,
+      "durationSeconds": 2.4113,
+      "sampleRate": 24000,
+      "rms": 3023.6
+    },
+    {
+      "text": "我在读一本英文书",
+      "file": "b80444032943818c8e564346.wav",
+      "sha256": "54feba0f76356f5721f58f30584069382ef6279ac66321eef455d7005299337d",
+      "bytes": 133452,
+      "durationSeconds": 2.7793,
+      "sampleRate": 24000,
+      "rms": 3641.41
+    },
+    {
+      "text": "英国",
+      "file": "d055c3998f13e70ea26810e9.wav",
+      "sha256": "08e612f2032f178bf8dfb9eb82629714e63c5d365b380711c7ff066bebc21fe0",
+      "bytes": 109644,
+      "durationSeconds": 2.2833,
+      "sampleRate": 24000,
+      "rms": 3056.28
+    },
+    {
+      "text": "伦敦在英国",
+      "file": "1dd81dff6204ae24a48754e5.wav",
+      "sha256": "e437933cde96c237f27db8fedfdfab481b93111e8f94418852ce49e778b91141",
+      "bytes": 142668,
+      "durationSeconds": 2.9713,
+      "sampleRate": 24000,
+      "rms": 4439.56
+    },
+    {
+      "text": "熊猫生活在中国",
+      "file": "0dd7679f0452c56b40f55863.wav",
+      "sha256": "e990e53624fe5f623a625fd56e4aa9d5be3a84fb557abba7f7a8b67c426441cf",
+      "bytes": 186444,
+      "durationSeconds": 3.8833,
+      "sampleRate": 24000,
+      "rms": 3865.98
+    },
+    {
+      "text": "从…来",
+      "file": "8558cf3d5a44cd2fa1a14cba.wav",
+      "sha256": "75daac90c04a0958a0cc354ae97d15ab9474cb60a559123db69d5d21494e07ca",
+      "bytes": 106572,
+      "durationSeconds": 2.2193,
+      "sampleRate": 24000,
+      "rms": 3515.79
+    },
+    {
+      "text": "从…到",
+      "file": "fdd26d58b800f12c4f96c532.wav",
+      "sha256": "315e3ec0e310bf5c4dfc27f77f973106e648281588c208751cd6e4dbffef5baa",
+      "bytes": 106572,
+      "durationSeconds": 2.2193,
+      "sampleRate": 24000,
+      "rms": 4457.63
+    },
+    {
+      "text": "月",
+      "file": "1625179badc027f0d0a26df9.wav",
+      "sha256": "5d3908865d177e20fb03892b18a44ffe08464f7093356d2a3a29dd29aae17c40",
+      "bytes": 91980,
+      "durationSeconds": 1.9153,
+      "sampleRate": 24000,
+      "rms": 3065.78
+    },
+    {
+      "text": "日",
+      "file": "85217f7aff77841438439fb3.wav",
+      "sha256": "9cdff544a6c09972cac4fa9d8ab47b91b00125c6fbd6a3bce75bd6bf247b5801",
+      "bytes": 68172,
+      "durationSeconds": 1.4193,
+      "sampleRate": 24000,
+      "rms": 3166.77
+    },
+    {
+      "text": "足够",
+      "file": "edaef4e659855f00bbb0f914.wav",
+      "sha256": "0453cc22259f980e506466171f6b39534ce03bb55e6a44069f1bc4fbfa94c0e5",
+      "bytes": 104268,
+      "durationSeconds": 2.1713,
+      "sampleRate": 24000,
+      "rms": 3883.39
+    },
+    {
+      "text": "高兴",
+      "file": "5fcaf1452472773f6a5f9bdf.wav",
+      "sha256": "acb3f3c28962de85c655109d98474781f2d1e888c45eed992bf9bb44c5012e65",
+      "bytes": 98124,
+      "durationSeconds": 2.0433,
+      "sampleRate": 24000,
+      "rms": 3744.2
+    },
+    {
+      "text": "晚上",
+      "file": "a9b1124b34615118f85ed09b.wav",
+      "sha256": "ecbe1ebcf4630e6414658485e1c3fb23bf5b2b5b75d3f4bd3ed575c0c5f867d4",
+      "bytes": 101196,
+      "durationSeconds": 2.1073,
+      "sampleRate": 24000,
+      "rms": 3514.78
+    },
+    {
+      "text": "时候",
+      "file": "5484678be4ef7c24e82b3243.wav",
+      "sha256": "263531afbbcfd7813af702318a4e031fd219df4d6db0c7f7b9163a3169288982",
+      "bytes": 106572,
+      "durationSeconds": 2.2193,
+      "sampleRate": 24000,
+      "rms": 4360.72
+    },
+    {
+      "text": "从…到…",
+      "file": "2c23c54f8aad42dc1963b846.wav",
+      "sha256": "af004422f6371b4577a178954bb3638d7886189c7fe8e3af28dc0def95f6aa47",
+      "bytes": 74316,
+      "durationSeconds": 1.5473,
+      "sampleRate": 24000,
+      "rms": 4204.81
+    },
+    {
+      "text": "上课",
+      "file": "b6a5b00f8db545dcf22b4bfb.wav",
+      "sha256": "1fc7f243f72e24a81b428c1d2863d66747943f240797edea9377798bd0b98884",
+      "bytes": 88908,
+      "durationSeconds": 1.8513,
+      "sampleRate": 24000,
+      "rms": 3483.73
+    },
+    {
+      "text": "游泳",
+      "file": "f864303afb4e4a858bc6996a.wav",
+      "sha256": "1897def6edc2b5ea7cb35ff081c15f7e2d178146653e1fa78a943b8dcdca6fe6",
+      "bytes": 121932,
+      "durationSeconds": 2.5393,
+      "sampleRate": 24000,
+      "rms": 3773.01
+    },
+    {
+      "text": "以",
+      "file": "09680c3fbe7a1f4ee57d31e4.wav",
+      "sha256": "13cc9bbf372cab686d320f404760cba23e7b3b316554d0f31052672e51a242f5",
+      "bytes": 95052,
+      "durationSeconds": 1.9793,
+      "sampleRate": 24000,
+      "rms": 1973.15
+    },
+    {
+      "text": "读",
+      "file": "7c7a3cda2cb67d69a58e47e5.wav",
+      "sha256": "61a9715adff121c757107b4e02269736ce22cb70b33e52390cb3a5a2f054f8f8",
+      "bytes": 68172,
+      "durationSeconds": 1.4193,
+      "sampleRate": 24000,
+      "rms": 4645.03
+    },
+    {
+      "text": "伦敦",
+      "file": "a6c0db788b589b1013920885.wav",
+      "sha256": "ae4ee861d5170a3070e139df14fa539d24dc96ebd86a587b1348726a75e2774f",
+      "bytes": 88908,
+      "durationSeconds": 1.8513,
+      "sampleRate": 24000,
+      "rms": 3371.24
     }
   ]
 }
