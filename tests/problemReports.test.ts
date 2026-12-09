@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  clearProblemReports,
   exportProblemReports,
   problemReportsEmailUrl,
   readProblemReports,
@@ -81,4 +82,36 @@ test('storage failure is not reported as success', () => {
     throw new Error('Quota exceeded')
   }
   assert.throws(() => saveProblemReport(storage, report), /Quota exceeded/)
+})
+
+test('clearing deletes only the saved report keys, including unreadable entries', () => {
+  const storage = memoryStorage()
+  saveProblemReport(storage, report)
+  saveProblemReport(storage, { ...report, id: 'other-grade', context: { grade: 'Kindergarten' } })
+  storage.setItem(REPORT_PREFIX + 'broken', '{broken')
+  storage.setItem('child-progress', 'private scores')
+  storage.setItem('weekly-dictation-auth-v1', 'private sign-in')
+  clearProblemReports(storage)
+  assert.deepEqual(readProblemReports(storage), [])
+  assert.equal(storage.length, 2)
+  assert.equal(storage.getItem('child-progress'), 'private scores')
+  assert.equal(storage.getItem('weekly-dictation-auth-v1'), 'private sign-in')
+})
+
+test('a partial clear can be retried and reports left behind are detected', () => {
+  const storage = memoryStorage()
+  saveProblemReport(storage, report)
+  saveProblemReport(storage, { ...report, id: 'second' })
+  const remove = storage.removeItem
+  storage.removeItem = (key) => {
+    if (key !== REPORT_PREFIX + 'second') remove(key)
+  }
+  assert.throws(() => clearProblemReports(storage), /could not be confirmed/)
+  assert.deepEqual(
+    readProblemReports(storage).map((entry) => entry.id),
+    ['second'],
+  )
+  storage.removeItem = remove
+  clearProblemReports(storage)
+  assert.deepEqual(readProblemReports(storage), [])
 })
