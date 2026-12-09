@@ -1,5 +1,11 @@
 # Weekly Dictation status
 
+## Published December 8 — Kindergarten Unit 3 Final Boss
+
+[PR 84](https://github.com/FionnbarZero/WeeklyDictationApp/pull/84) shipped Kindergarten build `5ade788`. [Final Boss](https://ninjadojo.meghangames.com/family-beta-preview?grade=kindergarten) uses the owner-supplied Mandarin tracker in order. Writing is 火、飞、车、多、少、子、衣、木. Reading is 火车、飞机、看、玩具、汽车、方、和、子、工、衣、这是、什么. The next scheduled unit assessment returns to the workbook's selection rules. Existing weekly and Spirit Realm pools stay in effect. The release adds five bundled Kore recordings and four stroke guides.
+
+All 1,332 unit tests, 38 continuation cases, 12 recovery cases and the full macOS browser suite passed, along with nine GitHub checks and independent exact-package review. GitHub cancelled its first two Mac jobs before they started. The identical browser suite ran locally on the final source while the third GitHub attempt was in progress. Live tests verified both complete assessments and recovered their submitted scores in a fresh signed-in browser. The disposable test family was removed. Hosting version `1270a68f-d6ee-4063-98ef-804659d68105` is active, with guarded recovery `74ef175e-559f-48e4-852a-b93b861da0de`. Physical iPad speaker and microphone checks are open.
+
 ## Published December 7 — iPad version notice, grade links and Grade 2 reading audio
 
 [PR 83](https://github.com/FionnbarZero/WeeklyDictationApp/pull/83) shipped build `8599eb8` to the permanent [Kindergarten](https://ninjadojo.meghangames.com/family-beta-preview?grade=kindergarten) and [Grade 2](https://ninjadojo.meghangames.com/family-beta-preview?grade=grade2) links. The app verifies the live version before labeling a saved copy current and shows when an update is waiting. An open lesson keeps its original version until the app is closed. Grade links choose an active child in the requested grade when one is available. Grade 2 reading uses bundled Mandarin clips for 带…去… and works without a system voice.

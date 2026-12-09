@@ -68,6 +68,11 @@ test('corrupt reports are preserved instead of silently discarded', () => {
   const storage = memoryStorage()
   storage.setItem(REPORT_PREFIX + 'broken', '{broken')
   assert.throws(() => readProblemReports(storage))
+  saveProblemReport(storage, report)
+  let unreadable = 0
+  const readable = readProblemReports(storage, () => unreadable++)
+  assert.deepEqual(readable, [report])
+  assert.equal(unreadable, 1)
   assert.equal(storage.getItem(REPORT_PREFIX + 'broken'), '{broken')
 })
 test('storage failure is not reported as success', () => {
