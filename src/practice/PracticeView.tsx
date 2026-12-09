@@ -1,5 +1,5 @@
 import { activityClock } from '../activity/activityLifecycle.ts'
-import { useAcademyBack } from '../familyBeta/academyBack.ts'
+import { useAcademyBack } from '../activity/academyBack.ts'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Check, Clock3, Headphones, RotateCcw, Sparkles, Volume2, X } from 'lucide-react'
 import {

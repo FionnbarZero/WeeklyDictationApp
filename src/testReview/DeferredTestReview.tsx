@@ -5,7 +5,7 @@ import { Headphones, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useDialogFocus } from '../accessibility/useDialogFocus.ts'
 import { hasFamilyActivityOwner, pauseForReport, pauseToFamilyHub } from '../activity/activityLifecycle.ts'
-import { useAcademyBack } from '../familyBeta/academyBack.ts'
+import { useAcademyBack } from '../activity/academyBack.ts'
 import { emptyWritingPadState, type WritingPadState } from '../skywriting/model.ts'
 import type { WritingPadStateUpdater } from '../skywriting/WritingPad.tsx'
 import type {

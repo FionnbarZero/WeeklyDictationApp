@@ -31,7 +31,13 @@ function typeScriptFiles(directory = hubDirectory): string[] {
 
 test('the shared Learning Hub remains a grade-neutral presentation boundary', () => {
   const approvedImports: Record<string, string[]> = {
-    'LearningHub.tsx': ['react', '../regressionPreview/policy.ts', './contracts.ts', './standaloneGameRetirement.ts'],
+    'LearningHub.tsx': [
+      'react',
+      '../activity/academyBack.ts',
+      '../regressionPreview/policy.ts',
+      './contracts.ts',
+      './standaloneGameRetirement.ts',
+    ],
     'activityNames.ts': [],
     'contracts.ts': [],
     'standaloneGameRetirement.ts': [],

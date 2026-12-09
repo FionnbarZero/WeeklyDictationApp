@@ -5,7 +5,7 @@ import { standaloneGamesRetired } from '../learningHub/standaloneGameRetirement.
 import { writingCorrectionPreview } from '../writingAcquisition/correctionStrategy.ts'
 import { automaticCurriculumPreview } from './automaticCurriculum.ts'
 import { academyRelease } from './academyRelease.ts'
-import { useAcademyBack } from './academyBack.ts'
+import { useAcademyBack } from '../activity/academyBack.ts'
 
 /** The isolated preview keeps adult setup available without surrounding the
  * child's activity with testing controls. Closing this never unmounts a lesson. */

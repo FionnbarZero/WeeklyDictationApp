@@ -23,8 +23,8 @@ import { assertGamePack, reviewGameSummary } from '../ninjaSkills/review.ts'
 import { SkyWriting } from '../skywriting/SkyWriting.tsx'
 import { withNinjaReentry } from './ninjaReentryMenu.ts'
 import { AutomaticLessonEntry } from './AutomaticLessonEntry.tsx'
-import { connectedFamilyFixes } from './academyRelease.ts'
-import { useAcademyBack } from './academyBack.ts'
+import { academyRelease, connectedFamilyFixes } from './academyRelease.ts'
+import { useAcademyBack } from '../activity/academyBack.ts'
 import { automaticCurriculumPreview, curriculumDateKey } from './automaticCurriculum.ts'
 import { fetchCurriculum } from './curriculum.ts'
 import {
@@ -414,7 +414,14 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
           ? masteredGamesForGrade(masteredScope, completedGames || [], previewProfile()?.id || '', grade)
           : grade5PresentationPreview && assessment
             ? grade5AssessmentGames(scope, completedGames || [], previewProfile()?.id || '')
-            : reinforcementGames(source.practiceDatasets, anchor, grade, completedGames || [], previewProfile()?.id)
+            : reinforcementGames(
+                source.practiceDatasets,
+                anchor,
+                grade,
+                completedGames || [],
+                previewProfile()?.id,
+                academyRelease,
+              )
         for (const { capability: availableCapability, channel, datasets } of games) {
           if (assessment && availableCapability.status !== 'ready') continue
           const capability =
@@ -436,7 +443,17 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
               : `${entry.eyebrow} · ${datasets.map((dataset) => dataset.dateRange).join(' / ') || 'No earlier targets'}`,
             description: entry.description,
             icon: entry.icon,
-            note: capability.status === 'unavailable' ? capability.reason : capability.pack.scopeNote,
+            note:
+              capability.status === 'unavailable'
+                ? capability.reason
+                : [
+                    capability.pack.scopeNote,
+                    capability.pack.cohort.terms.some((term) => term.role === 'choice-only')
+                      ? 'Some choices come from earlier lessons.'
+                      : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' '),
             action:
               capability.status === 'ready'
                 ? {
@@ -719,6 +736,7 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
           {...props}
           model={model}
           protectPendingLaunch={automaticCurriculumPreview}
+          rememberMenu={academyRelease}
           hideUnavailable={false}
           onLaunch={launchActivity}
         />

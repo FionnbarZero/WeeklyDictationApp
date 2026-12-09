@@ -1,5 +1,5 @@
 import { pauseToFamilyHub } from '../activity/activityLifecycle.ts'
-import { useAcademyBack } from '../familyBeta/academyBack.ts'
+import { useAcademyBack } from '../activity/academyBack.ts'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Check, Clock3, Headphones, X } from 'lucide-react'
 import type { AcquisitionAssessment, AcquisitionTargetSet, EngineAcquisitionFlow } from '../acquisition/contracts.ts'

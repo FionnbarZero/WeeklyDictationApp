@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { academyRelease } from '../familyBeta/academyRelease.ts'
-import { useAcademyBack } from '../familyBeta/academyBack.ts'
+import { useAcademyBack } from '../activity/academyBack.ts'
 import { regressionPreview } from '../regressionPreview/policy.ts'
 import type {
   LearningHubActivity,
@@ -22,6 +21,7 @@ export type LearningHubProps<Launch> = {
   showTopbar?: boolean
   hideUnavailable?: boolean
   protectPendingLaunch?: boolean
+  rememberMenu?: boolean
 }
 
 function WordGroup({ group }: { group: LearningHubWordGroup }) {
@@ -105,12 +105,14 @@ function SectionDetail<Launch>({
   onLaunch,
   protectPendingLaunch,
   navigationKey,
+  rememberMenu,
 }: {
   section: LearningHubSection<Launch>
   onBack: () => void
   protectPendingLaunch: boolean
   onLaunch: (launch: Launch, context: LearningHubLaunchContext) => void | Promise<void>
   navigationKey: string
+  rememberMenu: boolean
 }) {
   const [launchPending, setLaunchPending] = useState(false)
   const [launchError, setLaunchError] = useState('')
@@ -141,10 +143,10 @@ function SectionDetail<Launch>({
     : section.cohorts[0]?.id || ''
   const [selectedCohortId, setSelectedCohortId] = useState(defaultCohortId)
   const [selectedGroupId, setGroup] = useState<string | null>(() =>
-    academyRelease ? returnGroups.get(navigationKey) || null : null,
+    rememberMenu ? returnGroups.get(navigationKey) || null : null,
   )
   const setSelectedGroupId = (id: string | null) => {
-    if (academyRelease) returnGroups.set(navigationKey, id)
+    if (rememberMenu) returnGroups.set(navigationKey, id)
     setGroup(id)
   }
   const selectedGroup = section.activityGroups?.find((group) => group.id === selectedGroupId)
@@ -318,6 +320,7 @@ export function LearningHub<Launch>({
   onLaunch,
   hideUnavailable = false,
   protectPendingLaunch = false,
+  rememberMenu = false,
 }: LearningHubProps<Launch>) {
   const availableModel = hideUnavailable
     ? {
@@ -340,11 +343,11 @@ export function LearningHub<Launch>({
       }
     : availableModel
   const [selectedSectionId, setSection] = useState<string | null>(() =>
-    regressionPreview || academyRelease ? returnSections.get(model.profileLabel) || null : null,
+    regressionPreview || rememberMenu ? returnSections.get(model.profileLabel) || null : null,
   )
   const setSelectedSectionId = (id: string | null) => {
-    if (academyRelease && selectedSectionId) returnGroups.delete(`${model.profileLabel}:${selectedSectionId}`)
-    if (regressionPreview || academyRelease) returnSections.set(model.profileLabel, id)
+    if (rememberMenu && selectedSectionId) returnGroups.delete(`${model.profileLabel}:${selectedSectionId}`)
+    if (regressionPreview || rememberMenu) returnSections.set(model.profileLabel, id)
     setSection(id)
   }
   const selected = model.sections.find((section) => section.id === selectedSectionId)
@@ -371,6 +374,7 @@ export function LearningHub<Launch>({
         onBack={() => setSelectedSectionId(null)}
         onLaunch={onLaunch}
         protectPendingLaunch={protectPendingLaunch}
+        rememberMenu={rememberMenu}
       />
     )
   }

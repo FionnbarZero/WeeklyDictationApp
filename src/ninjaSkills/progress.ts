@@ -101,6 +101,7 @@ function validatePack(pack: LearningModulePack) {
       'datasetId',
       'text',
       'tier',
+      'role',
       'meaning',
       'supplementalVersion',
       'pinyinText',
@@ -127,6 +128,9 @@ function validatePack(pack: LearningModulePack) {
       typeof term.text !== 'string' ||
       !term.text ||
       !['tier-1', 'tier-2'].includes(term.tier) ||
+      (term.role !== undefined &&
+        (term.role !== 'choice-only' || cohort.grade !== 'Kindergarten' ||
+          pack.moduleId !== 'context-gap-dash' || term.tier !== 'tier-1')) ||
       !cohort.provenance.some((source) => source.datasetId === term.datasetId)
     )
       throw new Error('Invalid pinned game target.')

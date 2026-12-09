@@ -278,7 +278,9 @@ test('Kindergarten opens November 30 writing and carries November 16 words into 
   }
   await expect(frame(page).getByRole('heading', { name: 'Memory Lanterns', exact: true })).toBeVisible()
   await expect(frame(page).getByText('Dictation Streak', { exact: true })).toHaveCount(0)
-  await expect(frame(page).getByRole('button', { name: 'Context Gap Dash', exact: true })).toBeEnabled()
+  await frame(page).getByRole('button', { name: 'Context Gap Dash', exact: true }).click()
+  await expect(frame(page).getByRole('heading', { name: 'Context Gap Dash', exact: true })).toBeVisible()
+  await frame(page).getByRole('button', { name: 'Exit learning module', exact: true }).click()
   await frame(page).getByRole('button', { name: 'Reenter the Dojo', exact: true }).click()
   await frame(page).getByRole('button', { name: 'Learn to Write', exact: true }).click()
   await expect((await teacher(page)).locator('.lg-vocabulary-word')).toHaveText('木')
@@ -383,7 +385,9 @@ test('Grade 2 December practice enables all four games for the previous review s
   await hub.getByRole('button', { name: /Practice Your Ninja Skills/i }).click()
   await expect(hub.locator('.learning-hub-word-list').getByText('谁', { exact: true })).toBeVisible()
   for (const title of ['Dictation Streak', 'Shuriken Match', 'Context Gap Dash', 'Sushi Scramble']) {
-    await expect(hub.getByRole('button', { name: title, exact: true })).toBeEnabled()
+    await hub.getByRole('button', { name: title, exact: true }).click()
+    await expect(hub.getByRole('heading', { name: title, exact: true, level: 1 })).toBeVisible()
+    await hub.getByRole('button', { name: 'Exit learning module', exact: true }).click()
   }
 })
 

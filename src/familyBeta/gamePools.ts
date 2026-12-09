@@ -48,7 +48,7 @@ export function resumableGameCheckpoints(
  * from the current week or the other channel of an older week's dataset. */
 export function reinforcementGames(
   datasets: readonly Dataset[], anchor: string, grade: BetaGrade,
-  completed: readonly BetaResult[] = [], childId = '',
+  completed: readonly BetaResult[] = [], childId = '', includeEarlierChoices = false,
 ) {
   const sources = datasets.filter(dataset => dataset.grade === grade)
   const writing = latestEarlierTargets(sources, anchor, 'writing')
@@ -60,7 +60,7 @@ export function reinforcementGames(
       .filter(cohort => cohort !== null)
     const selected = [...new Map(channels.flatMap(channel => channel === 'writing' ? writing : reading).map(dataset => [dataset.id, dataset])).values()]
     const terms = cohorts.flatMap(item => item.terms)
-    if (grade === 'Kindergarten' && entry.id === 'context-gap-dash' && writing[0]) {
+    if (includeEarlierChoices && grade === 'Kindergarten' && entry.id === 'context-gap-dash' && writing[0]) {
       const available = new Set(terms.map(term => term.text))
       if (available.size > 0 && available.size < 3) {
         const prior = sources.filter(dataset => dataset.startDate < writing[0].startDate)
@@ -74,7 +74,7 @@ export function reinforcementGames(
           }) || []
           if (added.length) {
             selected.push(dataset)
-            terms.push(...added.map(term => ({ ...term, choiceOnly: true as const })))
+            terms.push(...added.map(term => ({ ...term, role: 'choice-only' as const })))
           }
           if (available.size >= 3) break
         }

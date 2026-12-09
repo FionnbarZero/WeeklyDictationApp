@@ -2,7 +2,7 @@ import type { WritingProgress } from '../application/writingAcquisition/contract
 import { writingCharacterGuides, writingTeacherStepCount, writtenCharacters } from '../application/writingAcquisition/lesson.ts'
 import { teachingPosition } from '../application/writingAcquisition/progress.ts'
 import { PracticeView, type PracticeViewProps } from '../practice/PracticeView.tsx'
-import { useAcademyBack } from '../familyBeta/academyBack.ts'
+import { useAcademyBack } from '../activity/academyBack.ts'
 import { FIVE_STEP_SEQUENCE, SIX_STEP_SEQUENCE } from '../strokeTeacherPrototype/model.ts'
 import { StrokeTeacher } from '../strokeTeacherPrototype/StrokeTeacher.tsx'
 import { StrokeTeacherRecovery } from '../strokeTeacherPrototype/StrokeTeacherRecovery.tsx'

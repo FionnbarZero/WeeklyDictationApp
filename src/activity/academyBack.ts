@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import { academyRelease } from './academyRelease.ts'
+import { academyRelease } from '../familyBeta/academyRelease.ts'
 
 type BackHandler = { priority: number; available: () => boolean; run: () => void }
 type AcademyWindow = Window & { academyBack?: { add: (handler: BackHandler) => () => void } }
@@ -49,11 +49,13 @@ export function useAcademyBack(enabled: boolean, priority: number, onBack: () =>
   const back = useRef(onBack)
   back.current = onBack
   useLayoutEffect(() => {
-    if (!academyRelease || !enabled) return
-    const owner = window.top as AcademyWindow | null
-    if (!owner || owner.location.origin !== location.origin) return
+    if (!academyRelease) return
+    const owner = window.parent as AcademyWindow
     const frame = window.frameElement as HTMLIFrameElement | null
-    return controller(owner).add({
+    if (owner !== window && !frame?.hasAttribute('data-family-slot')) return
+    const navigation = controller(owner)
+    if (!enabled) return
+    return navigation.add({
       priority,
       available: () => !frame || (frame.isConnected && frame.dataset.familyActive === 'true' && !frame.hidden),
       run: () => back.current(),

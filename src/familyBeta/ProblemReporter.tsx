@@ -14,7 +14,7 @@ import {
 import './preview.css'
 import { pauseForReport } from '../activity/activityLifecycle.ts'
 import { compactParentPreview as compact } from '../regressionPreview/compactParentPolicy.ts'
-import { useAcademyBack } from './academyBack.ts'
+import { useAcademyBack } from '../activity/academyBack.ts'
 
 export function ProblemReporter({ grade }: { grade?: string }) {
   const dialog = useRef<HTMLDialogElement>(null)

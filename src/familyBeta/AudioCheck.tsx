@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { playAudioPlan, promptAudioCompleted, stopActiveAudio } from '../audio/promptAudio.ts'
 import { kindergartenAudioForText } from '../audio/kindergartenAudio.ts'
 import { ReadingResponsePanel } from '../readingPractice/ReadingResponsePanel.tsx'
-import { useAcademyBack } from './academyBack.ts'
+import { useAcademyBack } from '../activity/academyBack.ts'
 
 export function AudioCheck() {
   const dialog = useRef<HTMLDialogElement>(null)
