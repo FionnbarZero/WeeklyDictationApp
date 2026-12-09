@@ -86,12 +86,26 @@ export function problemReportsEmailUrl(reports: ProblemReport[]) {
   return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(exportProblemReports(reports))}`
 }
 
-export function readProblemReports(storage: Storage, unreadable?: () => void): ProblemReport[] {
-  const reports: ProblemReport[] = []
+function problemReportKeys(storage: Storage) {
+  const keys: string[] = []
   for (let i = 0; i < storage.length; i++) {
     const key = storage.key(i)
-    if (!key?.startsWith(REPORT_PREFIX)) continue
+    if (key?.startsWith(REPORT_PREFIX)) keys.push(key)
+  }
+  return keys
+}
+
+export function clearProblemReports(storage: Storage) {
+  // Take the list before removing entries so the changing indices don't skip reports.
+  for (const key of problemReportKeys(storage)) storage.removeItem(key)
+  if (problemReportKeys(storage).length) throw new Error('Clearing the saved reports could not be confirmed.')
+}
+
+export function readProblemReports(storage: Storage, unreadable?: () => void): ProblemReport[] {
+  const reports: ProblemReport[] = []
+  for (const key of problemReportKeys(storage)) {
     const raw = storage.getItem(key)
+    if (raw === null) continue
     let report: ProblemReport | null = null
     try {
       report = JSON.parse(raw || 'null') as ProblemReport | null

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { APP_VERSION } from '../releaseMetadata.ts'
 import {
   captureScreenContext,
+  clearProblemReports,
   exportProblemReports,
   type ProblemReport,
   problemReportsEmailUrl,
@@ -54,6 +55,9 @@ export function ProblemReporter({ grade }: { grade?: string }) {
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const [finishing, setFinishing] = useState(false)
+  const [confirmingClear, setConfirmingClear] = useState(false)
+  const cancelClearButton = useRef<HTMLButtonElement>(null)
+  const clearButton = useRef<HTMLButtonElement>(null)
   const defaultLauncherHost =
     document.getElementById('problem-reporter-controls') ||
     document.getElementById('problem-reporter-root') ||
@@ -61,6 +65,10 @@ export function ProblemReporter({ grade }: { grade?: string }) {
   const [launcherHost, setLauncherHost] = useState<HTMLElement>(compact ? document.body : defaultLauncherHost)
   const [finishHost, setFinishHost] = useState<HTMLElement | null>(null)
   const [unreadableCount, setUnreadableCount] = useState(0)
+
+  useEffect(() => {
+    if (confirmingClear) cancelClearButton.current?.focus()
+  }, [confirmingClear])
 
   function loadReports() {
     let count = 0
@@ -124,6 +132,7 @@ export function ProblemReporter({ grade }: { grade?: string }) {
   }
 
   function close() {
+    setConfirmingClear(false)
     setVisible(false)
     if (fallback) setFallback(false)
     else dialog.current?.close()
@@ -131,7 +140,17 @@ export function ProblemReporter({ grade }: { grade?: string }) {
     if (fallback) window.requestAnimationFrame(() => launcher.current?.focus())
     else launcher.current?.focus()
   }
-  useAcademyBack(visible, 80, close)
+  function cancelClear() {
+    setConfirmingClear(false)
+    window.requestAnimationFrame(() => clearButton.current?.focus())
+  }
+
+  function back() {
+    if (confirmingClear) cancelClear()
+    else close()
+  }
+
+  useAcademyBack(visible, 80, back)
 
   useEffect(() => {
     if (!fallback) return
@@ -194,6 +213,7 @@ export function ProblemReporter({ grade }: { grade?: string }) {
       } catch {
         setError('Saved reports could not be read. Nothing was deleted.')
         setReports([])
+        setUnreadableCount(0)
       }
     }
     open()
@@ -260,6 +280,28 @@ export function ProblemReporter({ grade }: { grade?: string }) {
     }
   }
 
+  function clearSavedReports() {
+    setConfirmingClear(false)
+    setNotice('')
+    setError('')
+    try {
+      clearProblemReports(localStorage)
+      setReports([])
+      setUnreadableCount(0)
+      setDraft(null)
+      setSaved(false)
+      setNotice('Saved reports cleared from this browser.')
+    } catch {
+      try {
+        loadReports()
+      } catch {
+        // Keep the previous count available so the user can retry.
+      }
+      setError('Some saved reports may still be here. Try clearing them again.')
+    }
+    dialog.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true })
+  }
+
   const reportHost = (fallback && launcherHost.closest('dialog[open]')) || document.body
   return (
     <>
@@ -306,18 +348,19 @@ export function ProblemReporter({ grade }: { grade?: string }) {
           onClose={() => {
             if (!dialog.current?.hasAttribute('open')) {
               setVisible(false)
+              setConfirmingClear(false)
               release()
             }
           }}
           onKeyDown={(event) => {
             if (fallback && event.key === 'Escape') {
               event.preventDefault()
-              close()
+              back()
             }
           }}
           onCancel={(event) => {
             event.preventDefault()
-            close()
+            back()
           }}
         >
           <header className="beta-report-heading">
@@ -415,7 +458,7 @@ export function ProblemReporter({ grade }: { grade?: string }) {
               </p>
               {error && <p role="alert">{error}</p>}
               <p role="status">{notice}</p>
-              <button type="button" disabled={!reports.length} onClick={() => void emailSaved()}>
+              <button type="button" disabled={!reports.length || confirmingClear} onClick={() => void emailSaved()}>
                 Email all saved reports together
               </button>
             </>
@@ -427,13 +470,36 @@ export function ProblemReporter({ grade }: { grade?: string }) {
               export the other reports.
             </p>
           )}
-          <p>
-            {reports.length} saved report(s) on this device. Export includes all grades and your descriptions. Clearing
-            browser data removes local reports.
-          </p>
-          <button type="button" disabled={!reports.length} onClick={download}>
-            Export saved reports
-          </button>
+          <p>{reports.length} saved report(s) in this browser. Export includes all grades and your descriptions.</p>
+          <div className="beta-report-actions">
+            <button type="button" disabled={!reports.length || confirmingClear} onClick={download}>
+              Export saved reports
+            </button>
+            {finishing && !confirmingClear && (
+              <button
+                type="button"
+                ref={clearButton}
+                disabled={!reports.length && !unreadableCount}
+                onClick={() => setConfirmingClear(true)}
+              >
+                Clear saved reports
+              </button>
+            )}
+          </div>
+          {confirmingClear && (
+            <section aria-labelledby="beta-clear-reports-title">
+              <h2 id="beta-clear-reports-title">Clear saved reports?</h2>
+              <p>This permanently deletes saved reports for every grade in this browser.</p>
+              <div className="beta-report-actions">
+                <button type="button" ref={cancelClearButton} onClick={cancelClear}>
+                  Cancel
+                </button>
+                <button type="button" onClick={clearSavedReports}>
+                  Delete all saved reports
+                </button>
+              </div>
+            </section>
+          )}
           {!finishing && draft?.description.trim() && (
             <details>
               <summary>Report text for manual copying</summary>
