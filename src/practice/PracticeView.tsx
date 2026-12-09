@@ -1,4 +1,5 @@
 import { activityClock } from '../activity/activityLifecycle.ts'
+import { useAcademyBack } from '../familyBeta/academyBack.ts'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Check, Clock3, Headphones, RotateCcw, Sparkles, Volume2, X } from 'lucide-react'
 import {
@@ -107,6 +108,7 @@ function SequentialPracticeView({
   reviewInstruction,
   warmupRequired = false,
 }: PracticeViewProps) {
+  useAcademyBack(true, 30, onExit)
   const [writingByResponse, setWritingByResponse] = useState<Record<string, WritingPadState>>({})
   const [audioStatus, setAudioStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [audioMessage, setAudioMessage] = useState('')

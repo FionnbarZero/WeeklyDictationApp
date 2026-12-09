@@ -68,6 +68,7 @@ import { gameRecoveryPreview, savedGameRecoveryExample } from './gameRecoveryPre
 import { grade2WetlandReviewPreview, wetlandReviewLabel } from './grade2WetlandReview.ts'
 import { PreviewParentTools } from './PreviewParentTools.tsx'
 import { ReadyActivityFrame } from './ReadyActivityFrame.tsx'
+import { useAcademyBack } from './academyBack.ts'
 
 const ParentTools = compactParentPreview ? PreviewParentTools : Fragment
 const ActivityFrame = automaticCurriculumPreview ? ReadyActivityFrame : 'iframe'
@@ -209,6 +210,8 @@ function FamilyPreview() {
   const practiceWeek = (calendar.find((item) => item.startDate === week) || calendar[0])?.startDate
   const resumeSlot =
     tab === 'activities' ? slots.find((slot) => slot.id === resumingId && slot.profile.id === child?.id) : undefined
+  useAcademyBack(Boolean(resumeSlot), 40, () => setResumingId(null))
+  useAcademyBack(tab !== 'activities', 50, () => setTab('activities'))
   const workspace = resumeSlot?.workspace || (child ? activityWorkspace(child, practiceWeek || week) : '')
   const selectedSlot = selectedSlots[`${workspace}:${tab}`]
   const pack = slots.find((slot) => slot.id === selectedSlot)?.game?.pack

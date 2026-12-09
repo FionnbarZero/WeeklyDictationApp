@@ -1,4 +1,5 @@
 import { pauseToFamilyHub } from '../activity/activityLifecycle.ts'
+import { useAcademyBack } from '../familyBeta/academyBack.ts'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Check, Clock3, Headphones, X } from 'lucide-react'
 import type { AcquisitionAssessment, AcquisitionTargetSet, EngineAcquisitionFlow } from '../acquisition/contracts.ts'
@@ -189,6 +190,10 @@ function ImmediateTier2ReadingPractice({
   )
 
   useEffect(() => () => stopActiveAudio(), [])
+  function returnFromReading() {
+    if (!pauseToFamilyHub()) exit()
+  }
+  useAcademyBack(true, 30, returnFromReading)
 
   function answerAcquisition(correct: boolean) {
     if (savedStore && run.kind === 'acquisition') {
@@ -292,13 +297,7 @@ function ImmediateTier2ReadingPractice({
       data-report-position={position}
     >
       <div className="practice-top">
-        <button
-          className="back-button"
-          type="button"
-          onClick={() => {
-            if (!pauseToFamilyHub()) exit()
-          }}
-        >
+        <button className="back-button" type="button" onClick={returnFromReading}>
           <X size={18} /> Exit reading
         </button>
         {savedStore && !complete && (

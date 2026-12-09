@@ -1,7 +1,7 @@
 /** Generated practice support, not teacher-authored curriculum. Original sentences;
  * dictionary pronunciation cross-check and scope are documented in docs/game-content-2026-10-25.md.
  * Only exact retained Tier 1/2 words from the allowlisted grade source can use these rows. */
-export const GAME_CONTENT_VERSION = 'practice-language-2026-10-26-wetland-v1'
+export const GAME_CONTENT_VERSION = 'practice-language-2026-12-09-v1'
 export type GameLanguageRow = readonly [
   text: string,
   meaning: string,
@@ -65,6 +65,16 @@ export const GAME_LANGUAGE: Readonly<Record<string, readonly GameLanguageRow[]>>
     ['妈妈', 'mom', 'mā ma', ['妈妈', '在', '喝', '水', '。'], ['妈马吗', '妈马吗']],
   ],
   'Grade 2': [
+    ['谁', 'who', 'shéi', ['谁', '把', '窗户', '打开', '了', '？'], ['水谁睡']],
+    ['现在', 'now', 'xiàn zài', ['我们', '现在', '要', '上课', '了', '。'], ['线现限', '在再载']],
+    ['发生', 'happen', 'fā shēng', ['这里', '发生', '了', '什么', '事', '？'], ['花发法', '声生升']],
+    ['会', 'can', 'huì', ['我', '会', '游泳', '。'], ['回会灰']],
+    ['以前', 'before', 'yǐ qián', ['我', '以前', '住', '在', '这里', '。'], ['以已椅', '钱前浅']],
+    ['加州', 'California', 'jiā zhōu', ['我的', '朋友', '住', '在', '加州', '。'], ['家加嘉', '舟州周']],
+    ['中文', 'Chinese', 'zhōng wén', ['我们', '在', '学校', '学', '中文', '。'], ['钟中忠', '文闻纹']],
+    ['英文', 'English', 'yīng wén', ['我', '在', '读', '一', '本', '英文', '书', '。'], ['英应鹰', '文闻纹']],
+    ['英国', 'United Kingdom', 'yīng guó', ['伦敦', '在', '英国', '。'], ['英应鹰', '国果过']],
+    ['中国', 'China', 'zhōng guó', ['熊猫', '生活', '在', '中国', '。'], ['钟中忠', '国果过']],
     ['湿地', 'wetland', 'shī dì', ['湿地', '是', '许多', '鸟', '的', '家', '。'], ['诗湿师', '地弟第']],
     ['还有', 'also have', 'hái yǒu', ['池塘', '里', '有', '鱼', '，', '还有', '青蛙', '。'], ['还孩海', '友有游']],
     ['蛋', 'egg', 'dàn', ['鸟', '在', '窝', '里', '下', '蛋', '。'], ['单蛋但']],

@@ -81,6 +81,7 @@ export type LearningModuleTerm = {
   readonly datasetId?: string
   readonly text: string
   readonly tier: 'tier-1' | 'tier-2' | 'tier-3'
+  readonly choiceOnly?: true
   readonly meaning?: string
   readonly supplementalVersion?: string
   readonly pinyinText?: string

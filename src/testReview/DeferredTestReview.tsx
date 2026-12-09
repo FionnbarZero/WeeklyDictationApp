@@ -5,6 +5,7 @@ import { Headphones, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useDialogFocus } from '../accessibility/useDialogFocus.ts'
 import { hasFamilyActivityOwner, pauseForReport, pauseToFamilyHub } from '../activity/activityLifecycle.ts'
+import { useAcademyBack } from '../familyBeta/academyBack.ts'
 import { emptyWritingPadState, type WritingPadState } from '../skywriting/model.ts'
 import type { WritingPadStateUpdater } from '../skywriting/WritingPad.tsx'
 import type {
@@ -66,6 +67,7 @@ export function DeferredTestReview<TTarget extends TestReviewTarget>({
     error: null,
   })
   const [confirmingDiscard, setConfirmingDiscard] = useState(false)
+  useAcademyBack(true, 35, () => setConfirmingDiscard((value) => !value))
   const [submitError, setSubmitError] = useState('')
   useEffect(() => {
     if (confirmingDiscard) return pauseForReport()

@@ -49,7 +49,7 @@ function selectedScope(
   eligible: number,
   visit: number,
 ) {
-  const available = distinctTermsByText(cohort.terms.filter((term) => eligibleGameTier(id, term.tier))).length
+  const available = distinctTermsByText(cohort.terms.filter((term) => !term.choiceOnly && eligibleGameTier(id, term.tier))).length
   const generated = cohort.terms.some((term) => eligibleGameTier(id, term.tier) && term.supplementalVersion)
   return {
     selection: { policyVersion: GAME_POLICY_VERSION, visit, available, eligible, included },
@@ -342,7 +342,7 @@ function memoryPack(cohort: LearningModuleCohort, profile: NinjaSkillsProfile, v
 
 function contextPack(cohort: LearningModuleCohort, profile: NinjaSkillsProfile, visit = 0): LearningModuleCapability {
   const pool = distinctTermsByText(cohort.terms.filter((term) => eligibleGameTier('context-gap-dash', term.tier)))
-  const eligible = pool.filter((term) => exactContextParts(term))
+  const eligible = pool.filter((term) => !term.choiceOnly && exactContextParts(term))
   const terms = rotatingGameTerms('context-gap-dash', eligible, profile.maximumItems['context-gap-dash'], visit)
   if (pool.length < 3 || !terms.length)
     return unavailable(
