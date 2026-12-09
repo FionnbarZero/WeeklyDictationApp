@@ -148,9 +148,12 @@ export default function NinjaSetPractice({
       }}
       openSavedAcquisition={() => store}
       onExit={onExit}
-      onPlayReference={(word) => playCachedWordAudioOnce(audioWord(word), { playbackRate: audio.readingRate })}
+      onPlayReference={(word) =>
+        playCachedWordAudioOnce(audioWord(word), { grade: dataset.grade, playbackRate: audio.readingRate })
+      }
       onPlayTeachingIntroduction={(word) =>
         playReadingTeachingSequence(audioWord(word), {
+          grade: dataset.grade,
           playbackRate: audio.readingRate,
           sentenceRate: audio.readingRate,
           instructionRate: audio.instructionRate,

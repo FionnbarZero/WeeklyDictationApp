@@ -67,9 +67,10 @@ export function SpiritRealmPractice({
   const [saveError, setSaveError] = useState('')
   const audio = (text: string, language = 'zh-CN', rate = 0.65) =>
     promptAudioCompleted(
-      playAudioPlan([
-        { text, language: language as 'zh-CN', rate, storagePath: kindergartenAudioForText(text)?.storagePath },
-      ]),
+      playAudioPlan(
+        [{ text, language: language as 'zh-CN', rate, storagePath: kindergartenAudioForText(text)?.storagePath }],
+        { grade: child.grade },
+      ),
     )
   async function flush() {
     if (!pending.current || !prepared.current) return

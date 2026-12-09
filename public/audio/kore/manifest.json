@@ -11438,6 +11438,886 @@
       "durationSeconds": 1.8513,
       "sampleRate": 24000,
       "rms": 3371.24
+    },
+    {
+      "text": "下雨的",
+      "file": "5f76154aab395e5b9a214a85.wav",
+      "sha256": "c4f0b445df1089566bb2e5ed852bc6061d5c4716bcc5d704296e620469ce58e0",
+      "bytes": 88908,
+      "durationSeconds": 1.8513,
+      "sampleRate": 24000,
+      "rms": 3736.47,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "下雨的时候，我带伞",
+      "file": "32e0ddb931a946c0c98ca680.wav",
+      "sha256": "ed2e55822bdd4bbb389d80ace3ee91cda381eda5c31303a9a4cc070fdef3c435",
+      "bytes": 224844,
+      "durationSeconds": 4.6833,
+      "sampleRate": 24000,
+      "rms": 4128.95,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "了什么事",
+      "file": "d6641335312c9fb97b4862b9.wav",
+      "sha256": "9c0732d1bd819571ba39e1c5a66d448841c28a5126b50159f7291f02b68f60fd",
+      "bytes": 80460,
+      "durationSeconds": 1.6753,
+      "sampleRate": 24000,
+      "rms": 3188.62,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "了嘴巴",
+      "file": "1985df5a711e73cfe5a4bc57.wav",
+      "sha256": "df6bbbcd033e8b0a427468ebc5b0fceb303d8e4a0a27e4ead50adffbfadd4194",
+      "bytes": 83532,
+      "durationSeconds": 1.7393,
+      "sampleRate": 24000,
+      "rms": 4827.04,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "他是我的好",
+      "file": "ec96217b2e90df50cb1c4551.wav",
+      "sha256": "86e0c6288aa2a16a67e47c7bb8de789d3a65c84b5e045dee5e3a803e3515f9aa",
+      "bytes": 142668,
+      "durationSeconds": 2.9713,
+      "sampleRate": 24000,
+      "rms": 4104.06,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "他是我的好帮手",
+      "file": "53c9318ca2a5ac968753b120.wav",
+      "sha256": "6f5c0bba99b5cc6a13669fb1d1188b1ea7b807fd35f9b8c1876c835b91477a09",
+      "bytes": 130380,
+      "durationSeconds": 2.7153,
+      "sampleRate": 24000,
+      "rms": 3887.15,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "件",
+      "file": "7c00255577088ec97073b119.wav",
+      "sha256": "78043b0eed8a90c802ba516a90c2fe8a22a94b4afcd554dc34cd300c60943cba",
+      "bytes": 59724,
+      "durationSeconds": 1.2433,
+      "sampleRate": 24000,
+      "rms": 2997.7,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "伦敦在",
+      "file": "137db3e8aa1794c9606d7484.wav",
+      "sha256": "ba824353d14e4b66bbff108183b223da518546c6749ff9b390f46cf32fa479f6",
+      "bytes": 88908,
+      "durationSeconds": 1.8513,
+      "sampleRate": 24000,
+      "rms": 4351.01,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "住在这里",
+      "file": "b2661b49570d9d0bffce1ed8.wav",
+      "sha256": "75396fd19b5709ee67c8701d85fa9bb4fa16026f2750bf9627975e05f2c43ab7",
+      "bytes": 124236,
+      "durationSeconds": 2.5873,
+      "sampleRate": 24000,
+      "rms": 3748.05,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "你喜欢什么",
+      "file": "4bfca1540d0cb6c075af866a.wav",
+      "sha256": "c77d1ca3f5c56c644ae80c0916e97a517ab8f0118bae9cadade8bb7e7dfe9930",
+      "bytes": 115788,
+      "durationSeconds": 2.4113,
+      "sampleRate": 24000,
+      "rms": 3488.34,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "你喜欢什么颜色",
+      "file": "9b5b7908fe9e5bde116610e9.wav",
+      "sha256": "1e4d79bf5a66276c9c5979737e5acf664aa71bf58e70721304ba869e774cc0a5",
+      "bytes": 124236,
+      "durationSeconds": 2.5873,
+      "sampleRate": 24000,
+      "rms": 3821.54,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "可以看见星星",
+      "file": "255f8a67c03076a8eb6aea6a.wav",
+      "sha256": "710c1a832930c4f6c8d9e75c7a6eb8242728a7745b1f5264ac13b8d69548c1ed",
+      "bytes": 160332,
+      "durationSeconds": 3.3393,
+      "sampleRate": 24000,
+      "rms": 3694.32,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "大象比老鼠大",
+      "file": "ce94a621e8bdb8598752d7d6.wav",
+      "sha256": "9d2973f7bf0e119144e503e9c52041d519b3c8c65d2384706c37bb5c80cf8990",
+      "bytes": 142668,
+      "durationSeconds": 2.9713,
+      "sampleRate": 24000,
+      "rms": 4020.69,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "她排在",
+      "file": "7b182f6e7c399e974564fc27.wav",
+      "sha256": "481dca5a81061de77ecafbf245ca5a1e064b120316eb456e596f813a93204f6c",
+      "bytes": 106572,
+      "durationSeconds": 2.2193,
+      "sampleRate": 24000,
+      "rms": 4074.01,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "她排在第一位",
+      "file": "4fc8401d94c16742e23b0286.wav",
+      "sha256": "bd5dd8b15f226077b0e8b00f9bebb9b32e993e4031b62f512e6292f2968e01d7",
+      "bytes": 148044,
+      "durationSeconds": 3.0833,
+      "sampleRate": 24000,
+      "rms": 3192.45,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "小鸟张开了嘴巴",
+      "file": "437e311ae07192478b4d0767.wav",
+      "sha256": "74f513d783f81973b430327e3c259f723bb0ef96149fc7a3b027cd5a38202221",
+      "bytes": 160332,
+      "durationSeconds": 3.3393,
+      "sampleRate": 24000,
+      "rms": 3839.08,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "帮手",
+      "file": "48cab72ef94b374751968ffa.wav",
+      "sha256": "d95bfdaa212f62a0035f09531f71ae55e51a007f76e5614ca0054d98f1990561",
+      "bytes": 88908,
+      "durationSeconds": 1.8513,
+      "sampleRate": 24000,
+      "rms": 3825.07,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "我买了一",
+      "file": "1e0cbebd10bc79386dcd5df7.wav",
+      "sha256": "534acd66a935ab1d93a4b268f38254e8d3f6b87dd8d07cca9490c1d2542af60a",
+      "bytes": 121932,
+      "durationSeconds": 2.5393,
+      "sampleRate": 24000,
+      "rms": 3874.08,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "我买了一袋米",
+      "file": "f35996d95018cdec3d419dcc.wav",
+      "sha256": "06892fb0f41109c992c377321ec7b6e8395239ada32f1680a1a5ac20d88b8730",
+      "bytes": 106572,
+      "durationSeconds": 2.2193,
+      "sampleRate": 24000,
+      "rms": 4388.29,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "我们在学校学",
+      "file": "fce88153282e20cb6d973174.wav",
+      "sha256": "ba9a20bca1632c4a1931586ba8733816cde7bf32750ed768cce468cff471c1d6",
+      "bytes": 168780,
+      "durationSeconds": 3.5153,
+      "sampleRate": 24000,
+      "rms": 4027.24,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "我们在春天",
+      "file": "59b28346ec42e53a1cd3e79b.wav",
+      "sha256": "4403dc15a54ff88981321fd52b880243df3e7e8f231d31dccde99998056b8449",
+      "bytes": 133452,
+      "durationSeconds": 2.7793,
+      "sampleRate": 24000,
+      "rms": 3708.44,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "我们在春天种花",
+      "file": "ff06171ec44231ebb54f34b4.wav",
+      "sha256": "180137e5298d037d5a60a948f73502d42d312eff122249f775eb17bddec64a59",
+      "bytes": 151116,
+      "durationSeconds": 3.1473,
+      "sampleRate": 24000,
+      "rms": 5050.77,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "我在读一本",
+      "file": "7b94dd27a5a1cf09e5ba72ab.wav",
+      "sha256": "e1b13c2c248f556e91ee221d1d2ae7028c8cd575514fd37a511a9847ca21bf88",
+      "bytes": 95052,
+      "durationSeconds": 1.9793,
+      "sampleRate": 24000,
+      "rms": 4057.68,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "我希望明天不下雨",
+      "file": "136926136d67977752bc6d98.wav",
+      "sha256": "d4fce81c00725eb736cd3b2ff9b44b3e6008bccb4cdb7bcb9cf4ac9efc56471d",
+      "bytes": 151116,
+      "durationSeconds": 3.1473,
+      "sampleRate": 24000,
+      "rms": 4266.23,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "我把",
+      "file": "5ebf3d1bfdf5dea3d181f9f2.wav",
+      "sha256": "3d1464d122c02168218a08b5bca701f6d32aa855ff3394dc984d7b58c3226992",
+      "bytes": 106572,
+      "durationSeconds": 2.2193,
+      "sampleRate": 24000,
+      "rms": 3683.47,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "我把种子放进土里",
+      "file": "17399f61c790182ac7d914b8.wav",
+      "sha256": "0ad5bbc342aea8a8583eda87b0fbaeb11f62b535288d684b092444b2bf25b3d4",
+      "bytes": 142668,
+      "durationSeconds": 2.9713,
+      "sampleRate": 24000,
+      "rms": 4015.96,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "我每天读书",
+      "file": "26d587d16ad6e0d1130f1648.wav",
+      "sha256": "e67d262804b7c45049860de9b3c2a23e1d6aa825c6d7e94aca096a7ae062d30a",
+      "bytes": 98124,
+      "durationSeconds": 2.0433,
+      "sampleRate": 24000,
+      "rms": 4033.24,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "我穿了一",
+      "file": "731451a45180d021472cff2e.wav",
+      "sha256": "6a098140493354727d3eb0d8913d777541406ad78a1bb15a340bad531e3cce87",
+      "bytes": 130380,
+      "durationSeconds": 2.7153,
+      "sampleRate": 24000,
+      "rms": 3305.97,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "我穿了一件外套",
+      "file": "34f9ab804de86c51f11422c7.wav",
+      "sha256": "c7f6dcd59c77ab2ed5239daffd7e529401c2156f8e5edcfe6f6a103a082a4785",
+      "bytes": 133452,
+      "durationSeconds": 2.7793,
+      "sampleRate": 24000,
+      "rms": 4200.3,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "把窗户打开了",
+      "file": "fd50f26b7a97963df57d3387.wav",
+      "sha256": "3ff455ab527be90994ceae3513d3ebedaa9ba7969e28cab041f7cd5da76b8412",
+      "bytes": 127308,
+      "durationSeconds": 2.6513,
+      "sampleRate": 24000,
+      "rms": 4321.82,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "放进土里",
+      "file": "363581232132566137bf0e32.wav",
+      "sha256": "57f9a15e96633ffbcf7f81c30a56f68086cbf9fa880cff161bc447bf012f500b",
+      "bytes": 127308,
+      "durationSeconds": 2.6513,
+      "sampleRate": 24000,
+      "rms": 3415.62,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "明天不下雨",
+      "file": "8ab02747e11887da21ff3821.wav",
+      "sha256": "89804894ad91c3c7f36d050c2a58298ea9c3a4d6ad722f280cd6156269d71e43",
+      "bytes": 121932,
+      "durationSeconds": 2.5393,
+      "sampleRate": 24000,
+      "rms": 3535.72,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "春天来了，小草绿了",
+      "file": "b3baf345bc7b492931f4594a.wav",
+      "sha256": "5a8ca3e05281c57363d60db95547116454a7a5132c2386d886d98160329e7070",
+      "bytes": 189516,
+      "durationSeconds": 3.9473,
+      "sampleRate": 24000,
+      "rms": 4179.23,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "晚上可以看见星星",
+      "file": "891aa2373a58521168c81cdc.wav",
+      "sha256": "b21a2391a8da8fb2e2b558b2a2364611b2d3f97b5e72b64da227b68c4ea42d97",
+      "bytes": 160332,
+      "durationSeconds": 3.3393,
+      "sampleRate": 24000,
+      "rms": 3481.81,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "来了，小草绿了",
+      "file": "eaed846610b11573d2964b56.wav",
+      "sha256": "5abea3c2c8393c4fc852c48b5900e22a164f5f47fc69eedf78a23e6fbd4b9cbd",
+      "bytes": 162636,
+      "durationSeconds": 3.3873,
+      "sampleRate": 24000,
+      "rms": 4822.08,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "树上有三",
+      "file": "684049e58b7e4bdf12eeb762.wav",
+      "sha256": "fe0f6d1ffa5835e8d067be385bffea5c089828b1a028935cab6b6a6ca7d45d37",
+      "bytes": 109644,
+      "durationSeconds": 2.2833,
+      "sampleRate": 24000,
+      "rms": 4149.46,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "树上有三颗苹果",
+      "file": "a12eaed8ed25b1d7c688d682.wav",
+      "sha256": "f1e31457848ee00ec3bb52257c219859d495391f5135e2aa846075f13192dea4",
+      "bytes": 151116,
+      "durationSeconds": 3.1473,
+      "sampleRate": 24000,
+      "rms": 3955.09,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "桌上有一",
+      "file": "e542c7399d9d82715405bf65.wav",
+      "sha256": "fafd2acde2bee1e55f6023ead74c68980b3e4524ecbabcb8b074c32a40ca7e8f",
+      "bytes": 133452,
+      "durationSeconds": 2.7793,
+      "sampleRate": 24000,
+      "rms": 3014.21,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "桌上有一朵花",
+      "file": "0622ee0d146639084533778a.wav",
+      "sha256": "2092656da01c959ba19d3f13cb459d102b3a4cfc7b47f2d1c76f86f3d5b85047",
+      "bytes": 133452,
+      "durationSeconds": 2.7793,
+      "sampleRate": 24000,
+      "rms": 4547.48,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "桌上有足够的纸",
+      "file": "88de83daed60b8544c3f0e5c.wav",
+      "sha256": "9b22234d2018a21ada32b18ec941741ee0101c6c4d7a02f36453cdf4bf0dd46a",
+      "bytes": 151116,
+      "durationSeconds": 3.1473,
+      "sampleRate": 24000,
+      "rms": 3563.9,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "照进了教室",
+      "file": "b36693fa74c4efb04b2f1825.wav",
+      "sha256": "32ec02d99f2a74d6f244013b9bb7be95c2df3f1c36bd78e4c29df8cec4bf3b98",
+      "bytes": 148044,
+      "durationSeconds": 3.0833,
+      "sampleRate": 24000,
+      "rms": 3578.94,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "熊猫生活在",
+      "file": "58141c3f7441bc8525a3b958.wav",
+      "sha256": "d6fb4b3dc9bd759746cab62d9138d64e13f6f5156083fa2c2fd17ed6b218c6a6",
+      "bytes": 106572,
+      "durationSeconds": 2.2193,
+      "sampleRate": 24000,
+      "rms": 5053.61,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "白天",
+      "file": "6fa7e15a01ab0bcf9102ba12.wav",
+      "sha256": "6e2a3345ca8584bab771069fd4ca43fa7a253e597aa6541c95cc659a72654564",
+      "bytes": 101196,
+      "durationSeconds": 2.1073,
+      "sampleRate": 24000,
+      "rms": 3016.38,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "白天，太阳在天上",
+      "file": "8a598b5009cd830875cddebe.wav",
+      "sha256": "b0a07af7522e64b18a9282875a5fd1fb2fb0859252ac3d17becf8786bb638d5c",
+      "bytes": 192588,
+      "durationSeconds": 4.0113,
+      "sampleRate": 24000,
+      "rms": 3968.51,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "的纸",
+      "file": "c3d6617fa752ab712e7e0784.wav",
+      "sha256": "725d77c2719c4b86d2fd0bbdba7b5f100257bcfa7c66c57cdec9df890b347b1b",
+      "bytes": 106572,
+      "durationSeconds": 2.2193,
+      "sampleRate": 24000,
+      "rms": 2806.05,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "种子",
+      "file": "5e20fc223736c86a5b3a81f4.wav",
+      "sha256": "17c2d82f29c5b7fea69bea403d2d1115ef6c97e5557b221ccd82b1fe4b4b19fc",
+      "bytes": 106572,
+      "durationSeconds": 2.2193,
+      "sampleRate": 24000,
+      "rms": 3091.96,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "米",
+      "file": "1aac8b956f808df562f05234.wav",
+      "sha256": "c1a977bd4b96863c2cf95525f76a528746337f8d111ba7dcdab0402cc0635ed9",
+      "bytes": 53580,
+      "durationSeconds": 1.1153,
+      "sampleRate": 24000,
+      "rms": 3245.01,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "给我们讲故事",
+      "file": "7fbaa00dab0a55282da8228c.wav",
+      "sha256": "487c424562796ee2f4cda33f1cd089461c9bd417aa0cb5091db47c3fcbe1f14b",
+      "bytes": 127308,
+      "durationSeconds": 2.6513,
+      "sampleRate": 24000,
+      "rms": 4891.91,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "老师给我们讲故事",
+      "file": "ec0447005e5460a18817bce0.wav",
+      "sha256": "ec3f709626cf0c793e15ce16a11cd1ddbef07d46aeffba7c59b3f990f9c16f4c",
+      "bytes": 165708,
+      "durationSeconds": 3.4513,
+      "sampleRate": 24000,
+      "rms": 3845.48,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "老鼠大",
+      "file": "bf5815abe45d2fd4d6bab0d2.wav",
+      "sha256": "b9a1bade4121a15555bdcc21f69ccb0ef0d7c07f4a5c59728f5bb0c6f524d933",
+      "bytes": 115788,
+      "durationSeconds": 2.4113,
+      "sampleRate": 24000,
+      "rms": 3873.03,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "花园里开了很多花",
+      "file": "9c0120827ff7997ccac7d259.wav",
+      "sha256": "59181d3729f835f1328aead14b8d8b9fd96116d149959d1ae46c77b35072dbcc",
+      "bytes": 183372,
+      "durationSeconds": 3.8193,
+      "sampleRate": 24000,
+      "rms": 4938.14,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "蜜蜂",
+      "file": "395dcc6ad3fd8d222b3af288.wav",
+      "sha256": "586991ed09b6947dfaa3aeede9479cb3ff7ce2e2b3c26ad2b233054376ba4ea9",
+      "bytes": 74316,
+      "durationSeconds": 1.5473,
+      "sampleRate": 24000,
+      "rms": 3706.18,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "蜜蜂飞到花朵上",
+      "file": "707faa4be084057f467efd79.wav",
+      "sha256": "4a29aa05a7e4e3dff362c4616823ab109ee88c954b5a30a7b1884b24c8f71471",
+      "bytes": 136524,
+      "durationSeconds": 2.8433,
+      "sampleRate": 24000,
+      "rms": 4888.51,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "袋",
+      "file": "58561cce9d4da17ccdc941dd.wav",
+      "sha256": "ab4e6770511bb8179046c57340ce56516450aecf7c7e722d10cdfbaf6c635a76",
+      "bytes": 59724,
+      "durationSeconds": 1.2433,
+      "sampleRate": 24000,
+      "rms": 3263.43,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "要上课了",
+      "file": "d106050a8aa6d8026463b975.wav",
+      "sha256": "b30df59764d44d87e87691e6c5856db392965dc97fa61cfcf8fbcb5b7f99d196",
+      "bytes": 118860,
+      "durationSeconds": 2.4753,
+      "sampleRate": 24000,
+      "rms": 3424.08,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "见到朋友，我很",
+      "file": "947b91e87675901b85076143.wav",
+      "sha256": "35d63aeb83005c701dc4155bc02ee3eaa0590bf9b934185fd9ff776a7f56ac91",
+      "bytes": 186444,
+      "durationSeconds": 3.8833,
+      "sampleRate": 24000,
+      "rms": 3527.19,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "见到朋友，我很高兴",
+      "file": "b46c4197bdc66c2d783fa25d.wav",
+      "sha256": "e1b8ee5d30ab72d1535156273a8ac03f7fab01cef0c791e14f3a6fd3d91f7e26",
+      "bytes": 204108,
+      "durationSeconds": 4.2513,
+      "sampleRate": 24000,
+      "rms": 4228.22,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "里开了很多花",
+      "file": "dfe8d0458568170294a54751.wav",
+      "sha256": "c4a99face5ce7b5ef2b093ed9b8830ade7b889d9b91c7df64691bf553163587a",
+      "bytes": 127308,
+      "durationSeconds": 2.6513,
+      "sampleRate": 24000,
+      "rms": 4959.74,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "阳光照进了教室",
+      "file": "b8a1dea0194d29d38f54a91b.wav",
+      "sha256": "cd9b1c7ff0f8212d688f9ad01a919bfa4ce8d758676c3359e39bf22c79409997",
+      "bytes": 157260,
+      "durationSeconds": 3.2753,
+      "sampleRate": 24000,
+      "rms": 4328.04,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "颜色",
+      "file": "070a8016fcc3dffbefd26e4d.wav",
+      "sha256": "e82df545e13d4965052d617bed98083fc992178a90a1d6bd64f6f43a0dbb82cf",
+      "bytes": 106572,
+      "durationSeconds": 2.2193,
+      "sampleRate": 24000,
+      "rms": 2395.11,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "飞到花朵上",
+      "file": "2d0973aedd840c5b1a8a6a35.wav",
+      "sha256": "8e7929da95eaef3e2425419c007660b222fd85a2e98c0c844aa8e5def0cefdf8",
+      "bytes": 130380,
+      "durationSeconds": 2.7153,
+      "sampleRate": 24000,
+      "rms": 4603.36,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "，太阳在天上",
+      "file": "e5cc7f75d37ccbe74d03060b.wav",
+      "sha256": "9dbae038829ecfbb768e454ffe0d3d2197d620170cf15a8181e3ea14071ec821",
+      "bytes": 139596,
+      "durationSeconds": 2.9073,
+      "sampleRate": 24000,
+      "rms": 3360.86,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "，我带伞",
+      "file": "daf00b258b3f41abd0190027.wav",
+      "sha256": "6275c2373382e3812f1a00e699d2dff22bca2d4fd6beaa29072e7a6a6216f21a",
+      "bytes": 118860,
+      "durationSeconds": 2.4753,
+      "sampleRate": 24000,
+      "rms": 3877.68,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "买",
+      "file": "2cd2507d65de178ff6e3d7c4.wav",
+      "sha256": "243a845df1e5d5ad0d546eb7488e8ffbbcaa95a77f7bcd7316f7b1a79135d46a",
+      "bytes": 80460,
+      "durationSeconds": 1.6753,
+      "sampleRate": 24000,
+      "rms": 3186.9,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "伞",
+      "file": "99b0fd962a831543bbba914a.wav",
+      "sha256": "cfad7b43f9a156b28f3b5c824cd154e02ceb276c9809343b18d02ca6c2689f46",
+      "bytes": 74316,
+      "durationSeconds": 1.5473,
+      "sampleRate": 24000,
+      "rms": 3390.87,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "候",
+      "file": "8a5a45663745537c5ee5e209.wav",
+      "sha256": "6c82410ecfc92605321713674fa47cd801f465f1201c53b0ebc5c04f53d55ca4",
+      "bytes": 68172,
+      "durationSeconds": 1.4193,
+      "sampleRate": 24000,
+      "rms": 4065.27,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "够",
+      "file": "dbdb54d77a4c588f6eabc2a1.wav",
+      "sha256": "fae963c65bb0f675aa5b826ee67404c0d29a80b8b1c5afb961e64322bbfdb1f5",
+      "bytes": 80460,
+      "durationSeconds": 1.6753,
+      "sampleRate": 24000,
+      "rms": 4323.27,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "小草",
+      "file": "8e3160e60f23efbf15514dc3.wav",
+      "sha256": "9ad2954df33761587255cf31bb6e4187a8e0abc28cbb3edfcf65cff02c8ff61e",
+      "bytes": 115788,
+      "durationSeconds": 2.4113,
+      "sampleRate": 24000,
+      "rms": 3933.29,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "师",
+      "file": "8bc706d8f6d1838a93cd30aa.wav",
+      "sha256": "0c2257016b6175f9331927857a677c1a2dbce8f66c876d6aec019e4fe098232a",
+      "bytes": 88908,
+      "durationSeconds": 1.8513,
+      "sampleRate": 24000,
+      "rms": 2197.63,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "张",
+      "file": "f56a049fcc23f1ebfce1fdd6.wav",
+      "sha256": "bf623063b5b3cdb45ec827003ddfa7d3911a6558df764c2315a84f8fea60de1e",
+      "bytes": 91980,
+      "durationSeconds": 1.9153,
+      "sampleRate": 24000,
+      "rms": 3535.31,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "星星",
+      "file": "6a9fec7faf975f2e5c0758f1.wav",
+      "sha256": "32f77cca89b4637c9556aac15374c8e04f24f72b78798da48687c4bf426ac1b9",
+      "bytes": 115788,
+      "durationSeconds": 2.4113,
+      "sampleRate": 24000,
+      "rms": 2580.13,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "春",
+      "file": "b3c33b7abaf01360a71a0eeb.wav",
+      "sha256": "940a2f08003511f853bee20b89274829cb7f6584e5ce6638e0be281ec2a4d1d0",
+      "bytes": 88908,
+      "durationSeconds": 1.8513,
+      "sampleRate": 24000,
+      "rms": 2843.94,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "晚",
+      "file": "1917a52c057aad5cc3493ce6.wav",
+      "sha256": "c2f1e342d92364a4c578cd0a4832b30a62824d65513ecc6f4bdacc55d30c1f15",
+      "bytes": 68172,
+      "durationSeconds": 1.4193,
+      "sampleRate": 24000,
+      "rms": 4204.7,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "来",
+      "file": "6d8229118caa20c2dd8b4f1a.wav",
+      "sha256": "5cd24c0e55fc2db8e8161efb70861217e236b22b3b1c49cc5ffaf6cf06111ecf",
+      "bytes": 98124,
+      "durationSeconds": 2.0433,
+      "sampleRate": 24000,
+      "rms": 3742.48,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "看见",
+      "file": "7205426737a8c37c0274a23e.wav",
+      "sha256": "701acfcdebf80ad53d9b289f9c028c97e798a0a989f46ebeeb1dcf161a6cb11a",
+      "bytes": 88908,
+      "durationSeconds": 1.8513,
+      "sampleRate": 24000,
+      "rms": 3357.48,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "穿",
+      "file": "9fdbcf44709512bda25d4b43.wav",
+      "sha256": "82fc947c421319f75a385f28c97d54b896449fc054872fd4526752a5ea33cd25",
+      "bytes": 80460,
+      "durationSeconds": 1.6753,
+      "sampleRate": 24000,
+      "rms": 4153.4,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "第",
+      "file": "af50a0fe2a50a3d15556402b.wav",
+      "sha256": "9e68ab55b0c87409c568bb4271ef2b79bc648ef7550e3f7826587685bfa6e64f",
+      "bytes": 80460,
+      "durationSeconds": 1.6753,
+      "sampleRate": 24000,
+      "rms": 2695.5,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "纸",
+      "file": "62e2af28ab4a412b98fcd43b.wav",
+      "sha256": "f5fad71a932eab05b583fe755e110fb19c2cf35e29877e5f7c1932823dcca7ae",
+      "bytes": 98124,
+      "durationSeconds": 2.0433,
+      "sampleRate": 24000,
+      "rms": 2392.98,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "给",
+      "file": "6e55fb9d8a3dacc1708dbcd9.wav",
+      "sha256": "410a519fdb53da3b97a16f79bb827a72e7a54bab2f5699e10e9f39d2e54e987d",
+      "bytes": 56652,
+      "durationSeconds": 1.1793,
+      "sampleRate": 24000,
+      "rms": 2327.08,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "老",
+      "file": "f91f5faf747033148d6c6fc6.wav",
+      "sha256": "a47e813e4eed2ad074d138337bfb1015a8bf4a16dd3de317f60b14d629e4ba6d",
+      "bytes": 91980,
+      "durationSeconds": 1.9153,
+      "sampleRate": 24000,
+      "rms": 3899.01,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "花朵",
+      "file": "b0b3497bcf85ecd7c6baa661.wav",
+      "sha256": "91b899da4a1860d877fb94a708710680cabef9814de6b0a67e85bd881d1e43c9",
+      "bytes": 95052,
+      "durationSeconds": 1.9793,
+      "sampleRate": 24000,
+      "rms": 4087.02,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "蜂",
+      "file": "377bada41d87520f063b1cb7.wav",
+      "sha256": "bdfda6584bd4750654e754cab758dc1377e03c535780d88762e63798170e0dce",
+      "bytes": 91980,
+      "durationSeconds": 1.9153,
+      "sampleRate": 24000,
+      "rms": 3826.19,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "蜜",
+      "file": "28356e5b196b0603cecf844e.wav",
+      "sha256": "a5618b9d448af2c15b818377c9b36b659a94166ad378f53f9729073a21b4b042",
+      "bytes": 98124,
+      "durationSeconds": 2.0433,
+      "sampleRate": 24000,
+      "rms": 2331.98,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "见到",
+      "file": "04ee32c0819031b3005cd805.wav",
+      "sha256": "909569d234f8b8457c131b7dca7fa9499e66a19807616ec6c85caf8dd92e7a8a",
+      "bytes": 95052,
+      "durationSeconds": 1.9793,
+      "sampleRate": 24000,
+      "rms": 3628.55,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "足",
+      "file": "5b76d055140807c396877433.wav",
+      "sha256": "cf10381bc6e3acd7977e6a50f47761b9ab05b91c1c8191b5adcaa094418ea0ee",
+      "bytes": 91980,
+      "durationSeconds": 1.9153,
+      "sampleRate": 24000,
+      "rms": 3251.94,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "颜",
+      "file": "a70073342238ee86b440b0e1.wav",
+      "sha256": "476fc20146b3e91d4881f50f60810ad9113fee0e8bc5d7333461bcffe138ac37",
+      "bytes": 85836,
+      "durationSeconds": 1.7873,
+      "sampleRate": 24000,
+      "rms": 2961.35,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "飞到",
+      "file": "04c9f88b4cda9b345a0aa3f4.wav",
+      "sha256": "5e8881c5ef7dfd57ea799ef1f502c07bcc3ffcfa7a0534580f4733cb229329aa",
+      "bytes": 106572,
+      "durationSeconds": 2.2193,
+      "sampleRate": 24000,
+      "rms": 3737.56,
+      "grade": "Grade 2"
+    },
+    {
+      "text": "高",
+      "file": "b1c27820fec23edbd70cecde.wav",
+      "sha256": "b9f7a2e2bcd8c134c6455f3e2676df06d50c73c7acf20df9f812b777544c764b",
+      "bytes": 83532,
+      "durationSeconds": 1.7393,
+      "sampleRate": 24000,
+      "rms": 3953.67,
+      "grade": "Grade 2"
     }
   ]
 }

@@ -73,12 +73,13 @@ export type Tier2ReadingPracticeProps = {
 
 function defaultReadingReference(profile: Tier2ReadingProfile, target: Tier2ReadingTarget) {
   const audio = gradeAudioProfileFor(profile.grade)
-  return playCachedWordAudioOnce(target, { playbackRate: audio.readingRate })
+  return playCachedWordAudioOnce(target, { grade: profile.grade, playbackRate: audio.readingRate })
 }
 
 function defaultTeachingIntroduction(profile: Tier2ReadingProfile, target: Tier2ReadingTarget) {
   const audio = gradeAudioProfileFor(profile.grade)
   return playReadingTeachingSequence(target, {
+    grade: profile.grade,
     playbackRate: audio.readingRate,
     sentenceRate: audio.readingRate,
     instructionRate: audio.instructionRate,

@@ -159,9 +159,10 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
   }
   const audio = (text: string, language = 'zh-CN', rate = 0.65) =>
     promptAudioCompleted(
-      playAudioPlan([
-        { text, language: language as 'zh-CN', rate, storagePath: kindergartenAudioForText(text)?.storagePath },
-      ]),
+      playAudioPlan(
+        [{ text, language: language as 'zh-CN', rate, storagePath: kindergartenAudioForText(text)?.storagePath }],
+        { grade },
+      ),
     )
   const date = new URLSearchParams(location.search).get('week') || localDateKey(new Date())
   // The legacy model uses different warmup/scoring rules. Never expose its launch

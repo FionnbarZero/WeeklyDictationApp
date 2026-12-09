@@ -154,8 +154,8 @@ export function ReentryPractice({
               targets: channelWords(d, 'reading') as Tier2ReadingTarget[],
             })),
           }}
-          onPlayReference={(word) => playCachedWordAudioOnce(audioWord(word))}
-          onPlayTeachingIntroduction={(word) => playReadingTeachingSequence(audioWord(word))}
+          onPlayReference={(word) => playCachedWordAudioOnce(audioWord(word), { grade })}
+          onPlayTeachingIntroduction={(word) => playReadingTeachingSequence(audioWord(word), { grade })}
           onExit={onExit}
           onComplete={(summary) => finish(summary.correct, summary.attempted)}
         />
