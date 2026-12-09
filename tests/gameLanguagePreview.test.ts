@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { inspectSnapshot, validateCurriculum } from '../src/familyBeta/curriculum.ts'
+import { koreAudioSegments, koreRecordingForText } from '../src/audio/koreVoice.ts'
 import { reinforcementGames } from '../src/familyBeta/gamePools.ts'
 import {
   learningModuleCapabilities,
@@ -49,10 +50,13 @@ for (const [slug, grade] of grades) {
     const rows = GAME_LANGUAGE[grade]
     const terms = datasets(slug).flatMap((d) => learningModuleCohortFromDatasets(d.id, 'test', [d])!.terms)
     if (grade === 'Grade 2') {
-      const review = inspectSnapshot(novemberGrade2Snapshot()).datasets.find((d) => d.startDate === '2026-11-30')!
-      terms.push(
-        ...learningModuleCohortFromDatasets(review.id, 'review', [review])!.terms.filter((t) => !t.text.includes('…')),
-      )
+      for (const review of inspectSnapshot(novemberGrade2Snapshot()).datasets) {
+        terms.push(
+          ...learningModuleCohortFromDatasets(review.id, 'review', [review])!.terms.filter(
+            (t) => !t.text.includes('…'),
+          ),
+        )
+      }
     }
     assert.deepEqual(
       new Set(rows.map((row) => row[0])),
@@ -159,6 +163,20 @@ for (const [slug, grade] of grades) {
     }
   })
 }
+
+test('Grade 2 archived pronunciations and gapped clues use included Grade 2 recordings', () => {
+  for (const text of ['白天', '蜜蜂', '颜色', '帮手', '袋', '件', '种子', '把窗户打开了？']) {
+    const path = koreRecordingForText(text, 'Grade 2')
+    assert.ok(path, text)
+    assert.equal(koreRecordingForText(text, 'Grade 5'), undefined)
+    assert.equal(koreRecordingForText(text, 'Kindergarten'), undefined)
+    assert.equal(readFileSync(new URL(`../public/${path}`, import.meta.url)).toString('ascii', 0, 4), 'RIFF')
+  }
+  const text = dictationAudioText('白天', '白天，太阳在天上。')
+  const plan = koreAudioSegments({ text, language: 'zh-CN', rate: 0.65 }, 'Grade 2')
+  assert.equal(plan.length, 4)
+  assert.ok(plan.every((segment) => segment.storagePath))
+})
 
 test('Kindergarten Context Gap Dash adds earlier choices without scoring them', () => {
   const source = inspectSnapshot(weeklyPlan([oldWords, newWords])).datasets

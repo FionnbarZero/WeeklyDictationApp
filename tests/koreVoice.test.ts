@@ -51,14 +51,14 @@ for (const [grade, rows] of Object.entries(GAME_LANGUAGE)) {
         ...tokens.filter((token) => /\p{Script=Han}/u.test(token)),
         dictationAudioText(text, tokens.join('')),
       ]) {
-        const parts = koreAudioSegments({ ...segment(prompt), pauseAfterMs: 750 })
+        const parts = koreAudioSegments({ ...segment(prompt), pauseAfterMs: 750 }, grade)
         assert.ok(
           parts.every((part) => part.storagePath?.startsWith('audio/kore/')),
           prompt,
         )
         assert.equal(parts.at(-1)!.pauseAfterMs, 750)
       }
-      const dictation = koreAudioSegments(segment(dictationAudioText(text, tokens.join(''))))
+      const dictation = koreAudioSegments(segment(dictationAudioText(text, tokens.join(''))), grade)
       assert.equal(dictation.length, 4)
       assert.equal(dictation[0].storagePath, dictation[2].storagePath)
       assert.equal(dictation[0].storagePath, dictation[3].storagePath)
@@ -85,6 +85,6 @@ test('all Kore files match provider receipts and contain nonempty PCM', () => {
     assert.equal(bytes.length, item.bytes)
     assert.equal(createHash('sha256').update(bytes).digest('hex'), item.sha256)
     assert.ok(item.durationSeconds > 0 && item.rms > 5)
-    assert.equal(koreAudioSegments(segment(item.text))[0].storagePath, `audio/kore/${item.file}`)
+    assert.equal(koreAudioSegments(segment(item.text), item.grade)[0].storagePath, `audio/kore/${item.file}`)
   }
 })

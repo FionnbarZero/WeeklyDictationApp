@@ -37,6 +37,7 @@ type AudioElementLike = Pick<
 >
 
 export type AudioPlanOptions = {
+  grade?: string
   createAudio?: () => AudioElementLike
   createUtterance?: (text: string) => SpeechSynthesisUtterance | undefined
   pauseMs?: number
@@ -224,7 +225,7 @@ export function playAudioPlan(
   const segments = rawSegments
     .filter((segment) => segment.text.trim())
     .flatMap((segment) =>
-      import.meta.env?.VITE_KORE_VOICE_PREVIEW === 'true' ? koreAudioSegments(segment) : [segment],
+      import.meta.env?.VITE_KORE_VOICE_PREVIEW === 'true' ? koreAudioSegments(segment, options.grade) : [segment],
     )
   if (segments.length === 0) return
 
