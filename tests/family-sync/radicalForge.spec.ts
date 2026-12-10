@@ -68,6 +68,15 @@ async function draw(page: Page, frame: FrameLocator, stroke: readonly (readonly 
     y: box.y + (y / 100) * box.height,
   })
   const first = point(stroke[0])
+  if (await page.evaluate(() => navigator.maxTouchPoints > 0)) {
+    const session = await page.context().newCDPSession(page)
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...first, id: 1 }] })
+    for (const xy of stroke.slice(1))
+      await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point(xy), id: 1 }] })
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await session.detach()
+    return
+  }
   await page.mouse.move(first.x, first.y)
   await page.mouse.down()
   for (const xy of stroke.slice(1)) {
@@ -131,7 +140,8 @@ test('Kindergarten card saves each word, survives reload, retries a failed save 
   await expect(frame.getByRole('img', { name: 'Puzzle demonstration for 车' })).toBeVisible()
   await writing(page, frame, 1)
   await finishWord(page, frame, 1)
-  await expect(page.getByRole('heading', { name: 'Practice your Ninja Skills' })).toBeVisible()
+  await expect(frame.locator('.rf-shell')).toHaveCount(0)
+  await expect(frame.getByRole('button', { name: /^(Resume )?Radical Forge$/ })).toBeVisible()
   const records = await page.evaluate(() =>
     Object.keys(localStorage)
       .filter((key) => key.startsWith('family-beta-games-v1:') || key.startsWith('family-beta-preview-results-v1:'))
