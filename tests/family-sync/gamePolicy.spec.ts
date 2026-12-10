@@ -109,7 +109,11 @@ for (const [slug, grade, childId] of grades) {
     await launch.click()
     await expect(frame.locator('.lg-memory-card')).toHaveCount(0)
     await expect(frame.getByRole('button', { name: 'Temporarily unavailable', exact: true })).toHaveCount(6)
-    await expect(frame.getByRole('button', { name: 'Coming soon', exact: true })).toHaveCount(0)
+    await expect(frame.getByRole('button', { name: 'Coming soon', exact: true })).toHaveCount(
+      grade === 'Kindergarten' ? 1 : 0,
+    )
+    if (grade === 'Kindergarten')
+      await expect(frame.getByRole('heading', { name: 'Radical Forge', exact: true })).toBeVisible()
     expect(await page.evaluate((key) => localStorage.getItem(key), brokenKey)).toBe('{}')
     await page.evaluate((key) => localStorage.removeItem(key), brokenKey)
     await frame.getByRole('button', { name: 'Check saved history again', exact: true }).click()
@@ -124,7 +128,11 @@ for (const [slug, grade, childId] of grades) {
       test.setTimeout(120000)
       await page.goto(`/?grade=${slug}`)
       await page.getByRole('button', { name: 'Ninja Skills', exact: true }).click()
-      await expect(page.getByRole('button', { name: 'Coming soon', exact: true })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'Coming soon', exact: true })).toHaveCount(
+        grade === 'Kindergarten' ? 1 : 0,
+      )
+      if (grade === 'Kindergarten')
+        await expect(page.getByRole('heading', { name: 'Radical Forge', exact: true })).toBeVisible()
       const launch = page.getByRole('button', { name: title, exact: true })
       await expect(launch.locator('..')).toContainText('source targets')
       await launch.click()
