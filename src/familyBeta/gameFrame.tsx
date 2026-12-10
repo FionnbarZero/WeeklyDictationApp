@@ -46,7 +46,7 @@ function FamilyGame() {
   return (
     <div data-report-activity={game.pack.title} data-report-phase="game">
       {error && <p role="alert">{error}</p>}
-      {(!regressionPreview || savedGameRecoveryExample) &&
+      {(!regressionPreview || savedGameRecoveryExample || game.pack.moduleId === 'radical-forge') &&
       (game.pack.moduleId === 'memory-flip' ||
         game.pack.moduleId === 'sentence-scramble' ||
         game.pack.moduleId === 'context-gap-dash' ||
