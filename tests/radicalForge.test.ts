@@ -1,22 +1,26 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { inspectSnapshot } from '../src/familyBeta/curriculum.ts'
-import { reinforcementGames } from '../src/familyBeta/gamePools.ts'
 import { forgeResumeCheckpoint } from '../src/familyBeta/forgeResume.ts'
+import { gameScopeIsMounted } from '../src/familyBeta/gameOwner.ts'
+import { reinforcementGames } from '../src/familyBeta/gamePools.ts'
+import { saveGameAggregate } from '../src/familyBeta/gameResultBridge.ts'
 import { masteredGamesForGrade } from '../src/grade5PresentationPreview/masteredGames.ts'
 import { KINDER_WEEK_17 } from '../src/learningModules/radical-forge/data/kinderWeek17.ts'
 import { assessNextStroke, recordedStroke } from '../src/learningModules/radical-forge/runtime/strokeAssessment.ts'
 import { learningModuleCapabilities, learningModuleCapability } from '../src/ninjaSkills/content.ts'
 import type { LearningModuleAttempt, LearningModulePack } from '../src/ninjaSkills/contracts.ts'
 import { openGameSession } from '../src/ninjaSkills/gameSession.ts'
+import { NINJA_SKILLS_PROFILES } from '../src/ninjaSkills/profiles.ts'
 import {
   checkpointGameAnswer,
   completeGameCheckpoint,
+  reconcileGameCheckpoints,
   startGameCheckpoint,
   validateGameCompletion,
 } from '../src/ninjaSkills/progress.ts'
 import { createGameProgressStore } from '../src/ninjaSkills/progressStore.ts'
-import { NINJA_SKILLS_PROFILES } from '../src/ninjaSkills/profiles.ts'
+import { type GameProgressRemote, syncGameProgress } from '../src/ninjaSkills/progressSync.ts'
 import { RADICAL_FORGE_FACTS } from '../src/ninjaSkills/radicalForgeFacts.ts'
 import { assertGamePack, reviewGameAnswer } from '../src/ninjaSkills/review.ts'
 import { newWords, tab, weeklyPlan } from './fixtures/kindergartenCalendar.ts'
@@ -29,6 +33,91 @@ const source = tab(
   'Unit 3 Long Ago and Now\nWriting character 木、车\nHigh frequency word 玩具、汽车、方',
 )
 const datasets = inspectSnapshot(weeklyPlan([source, newWords], '2026-12-10')).datasets
+
+test('an embedded fresh-device Forge claim survives an old cloud writer until the final score is saved', async () => {
+  const values = new Map<string, string>()
+  const storage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      values.set(key, value)
+    },
+    removeItem: (key: string) => {
+      values.delete(key)
+    },
+    key: (index: number) => [...values.keys()][index] ?? null,
+    get length() {
+      return values.size
+    },
+  }
+  const store = createGameProgressStore(storage, 'test-family'),
+    value = pack()
+  const scope = {
+    childId: 'child-k',
+    grade: 'Kindergarten' as const,
+    week: '2026-12-07',
+    gameId: 'radical-forge' as const,
+  }
+  let old = startGameCheckpoint(scope, value, 'old-run', 'zzzz-old-device', now)
+  old = checkpointGameAnswer(old, answer(value), now)
+  await store.saveCheckpoint(old, null)
+  const session = await openGameSession({
+    store,
+    scope,
+    pack: value,
+    writerId: 'aaaa-new-device',
+    uuid: () => 'fresh-attempt',
+    now: () => '2026-12-10T18:00:01.000Z',
+    delivered: () => false,
+  })
+  const claimed = session.checkpoint()
+  assert.deepEqual(
+    reconcileGameCheckpoints(claimed, old, now),
+    old,
+    'the unchanged legacy tie policy would select the old writer',
+  )
+  const slot = {
+    profile: { id: 'child-k', nickname: 'K', grade: 'Kindergarten' as const, active: true },
+    week: '2026-12-14',
+  }
+  assert.equal(gameScopeIsMounted(slot, scope), false)
+  assert.equal(
+    gameScopeIsMounted(slot, scope, [undefined, scope]),
+    true,
+    'the opening marker protects the original week',
+  )
+  assert.equal(gameScopeIsMounted(slot, { ...scope, childId: 'other-child' }, [scope]), false)
+  assert.equal(
+    gameScopeIsMounted({ ...slot, week: scope.week, game: { attemptId: old.attemptId, pack: value } }, scope),
+    true,
+    'dedicated-game protection remains',
+  )
+  const remote: GameProgressRemote = {
+    saveCompletion: async (completion) => completion,
+    readCompletion: async () => null,
+    readCheckpoint: async () => ({ value: structuredClone(old), version: 'old', serverTime: now }),
+    writeCheckpoint: async () => {
+      throw new Error('The old cloud checkpoint should be deferred while this game is mounted.')
+    },
+    saveRetirement: async (retirement) => retirement,
+    readRetirement: async () => null,
+  }
+  await syncGameProgress({
+    store,
+    remote,
+    childId: scope.childId,
+    scopes: [scope],
+    stillOwner: () => true,
+    canReplaceCheckpoint: (candidate) => !gameScopeIsMounted(slot, candidate, [session.checkpoint().scope]),
+  })
+  assert.deepEqual(store.checkpoint(scope), claimed)
+  await session.review(answer(value, 1))
+  const result = saveGameAggregate(
+    storage,
+    completeGameCheckpoint(session.checkpoint(), session.checkpoint().reviewedAt!),
+  )
+  assert.equal(result.attempted, 2)
+  assert.equal(result.correct, 2)
+})
 
 test('pointer ink is judged at its recorded precision, including a shape-tolerance boundary', () => {
   const guide = RADICAL_FORGE_FACTS.木

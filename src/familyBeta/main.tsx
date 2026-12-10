@@ -18,7 +18,7 @@ import { fetchCurriculum, gradeSlugs } from './curriculum.ts'
 import { deviceExport } from './deviceExport.ts'
 import { familyDeviceSyncRepository, PracticeSyncConflictError } from './deviceSync.ts'
 import { deviceWriter } from './deviceWriter.ts'
-import type { FamilyGameWindow } from './gameOwner.ts'
+import { type FamilyGameWindow, gameScopeIsMounted } from './gameOwner.ts'
 import { latestEarlierTargets, reinforcementGames, resumableGameCheckpoints } from './gamePools.ts'
 import type { FamilyContinuationWindow, LessonChannel } from './lessonContinuationRuntime.ts'
 import {
@@ -46,6 +46,7 @@ import { syncCompletedBeforePractice } from './syncProgress.ts'
 import { createFamilyWorkspaceOwner, type FamilyWorkspaceWindow } from './workspaceOwner.ts'
 import '../styles.css'
 import './preview.css'
+import { useAcademyBack } from '../activity/academyBack.ts'
 import { grade5PresentationPreview, grade5Standalone } from '../grade5PresentationPreview/policy.ts'
 import {
   grade5ReadingReviewPreview,
@@ -58,17 +59,16 @@ import { compactParentPreview } from '../regressionPreview/compactParentPolicy.t
 import { regressionPreview } from '../regressionPreview/policy.ts'
 import {
   automaticCurriculumPreview,
+  curriculumCalendar,
   curriculumDateKey,
   curriculumMenuReady,
   scheduledCurriculumWeek,
-  curriculumCalendar,
   watchCurriculum,
 } from './automaticCurriculum.ts'
 import { gameRecoveryPreview, savedGameRecoveryExample } from './gameRecoveryPreview.ts'
 import { grade2WetlandReviewPreview, wetlandReviewLabel } from './grade2WetlandReview.ts'
 import { PreviewParentTools } from './PreviewParentTools.tsx'
 import { ReadyActivityFrame } from './ReadyActivityFrame.tsx'
-import { useAcademyBack } from '../activity/academyBack.ts'
 
 const ParentTools = compactParentPreview ? PreviewParentTools : Fragment
 const ActivityFrame = automaticCurriculumPreview ? ReadyActivityFrame : 'iframe'
@@ -560,13 +560,24 @@ function FamilyPreview() {
                 stillOwner: current,
                 canReplaceCheckpoint: (gameScope) =>
                   current() &&
-                  !slotsRef.current.some(
-                    (slot) =>
-                      slot.profile.id === gameScope.childId &&
-                      slot.profile.grade === gameScope.grade &&
-                      slot.week === gameScope.week &&
-                      slot.game?.pack.moduleId === gameScope.gameId,
-                  ),
+                  !slotsRef.current.some((slot) => {
+                    if (slot.profile.id !== gameScope.childId || slot.profile.grade !== gameScope.grade) return false
+                    if (gameScopeIsMounted(slot, gameScope)) return true
+                    const frame = [...document.querySelectorAll<HTMLIFrameElement>('iframe[data-family-slot]')].find(
+                      (value) => value.dataset.familySlot === slot.id && value.isConnected,
+                    )
+                    if (!frame) return false
+                    if (frame.getAttribute('data-family-profile') !== JSON.stringify(slot.profile)) return true
+                    try {
+                      const view = frame.contentWindow as FamilyGameWindow | null
+                      return gameScopeIsMounted(slot, gameScope, [
+                        view?.familyGameSession?.checkpoint?.().scope,
+                        view?.familyGameOpeningScope,
+                      ])
+                    } catch {
+                      return true
+                    }
+                  }),
               })
               gameSync.source = game.source
             },

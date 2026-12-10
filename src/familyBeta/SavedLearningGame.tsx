@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import type { LearningModulePack, PlayLearningModuleAudio } from '../ninjaSkills/contracts.ts'
 import { type GameSession, openGameSession } from '../ninjaSkills/gameSession.ts'
-import { completeGameCheckpoint, gameCheckpointComplete } from '../ninjaSkills/progress.ts'
+import { completeGameCheckpoint, gameCheckpointComplete, type GameScope } from '../ninjaSkills/progress.ts'
 import { browserGameWriteLock, createLockedGameProgressStore } from '../ninjaSkills/progressStore.ts'
 import type { FamilyGameOwner, FamilyGameWindow } from './gameOwner.ts'
 import { saveGameAggregate } from './gameResultBridge.ts'
@@ -65,6 +65,7 @@ export function SavedLearningGame({
   useEffect(() => {
     let cancelled = false
     let installed: GameSession | undefined
+    let opening: GameScope | undefined
     let releaseView: (() => void) | undefined
     void (async () => {
       const owner = (window.parent as FamilyGameWindow).familyGameOwner?.(window)
@@ -74,6 +75,10 @@ export function SavedLearningGame({
         grade: owner.profile.grade,
         week: pack.moduleId === 'radical-forge' && resumeWeek ? resumeWeek : owner.week,
         gameId: pack.moduleId,
+      }
+      if (pack.moduleId === 'radical-forge') {
+        opening = scope
+        ;(window as FamilyGameWindow).familyGameOpeningScope = scope
       }
       if (gameRecoveryPreview) {
         const { acquireGameView } = await import('./gameRecovery.ts')
@@ -112,8 +117,12 @@ export function SavedLearningGame({
       if (cancelled) return
       installed = session
       ;(window as FamilyGameWindow).familyGameSession = session
+      if ((window as FamilyGameWindow).familyGameOpeningScope === opening)
+        delete (window as FamilyGameWindow).familyGameOpeningScope
       setLoaded({ session, owner })
     })().catch((e) => {
+      if ((window as FamilyGameWindow).familyGameOpeningScope === opening)
+        delete (window as FamilyGameWindow).familyGameOpeningScope
       releaseView?.()
       if (!cancelled) setError(e instanceof Error ? e.message : 'Saved game could not be opened.')
     })
@@ -122,6 +131,8 @@ export function SavedLearningGame({
       releaseView?.()
       if ((window as FamilyGameWindow).familyGameSession === installed)
         delete (window as FamilyGameWindow).familyGameSession
+      if ((window as FamilyGameWindow).familyGameOpeningScope === opening)
+        delete (window as FamilyGameWindow).familyGameOpeningScope
     }
   }, [pack, retry, resumeWeek])
   if (!loaded)
