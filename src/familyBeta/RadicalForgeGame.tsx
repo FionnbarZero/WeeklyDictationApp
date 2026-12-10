@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { activityClock } from '../activity/activityLifecycle.ts'
 import { stopActiveAudio } from '../audio/promptAudio.ts'
 import { RadicalForge } from '../learningModules/radical-forge/Game.tsx'
@@ -35,6 +35,12 @@ export function RadicalForgeGame({
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const busy = useRef(false)
+  const lifetime = useRef(new AbortController())
+  useEffect(() => {
+    const controller = new AbortController()
+    lifetime.current = controller
+    return () => controller.abort()
+  }, [])
   const reviewed = useRef<LearningModuleAttempt[]>([])
   const pending = useRef<{ attempts: LearningModuleAttempt[]; next: number } | null>(null)
   const round = pack.rounds[position]
@@ -58,6 +64,7 @@ export function RadicalForgeGame({
   async function finish(summary?: ForgeSummary) {
     if (busy.current || activityClock.paused) return
     busy.current = true
+    const signal = lifetime.current.signal
     setSaving(true)
     setError('')
     try {
@@ -87,6 +94,7 @@ export function RadicalForgeGame({
         reviewed.current.push(attempt)
         pending.current.next++
       }
+      await activityClock.waitUntilRunning(signal)
       if (position + 1 < pack.rounds.length) {
         pending.current = null
         setPosition((current) => current + 1)
@@ -100,12 +108,18 @@ export function RadicalForgeGame({
         })
       }
     } catch (cause) {
+      if (signal.aborted) return
+      try {
+        await activityClock.waitUntilRunning(signal)
+      } catch {
+        return
+      }
       setError(
         `Your creation is still here. ${cause instanceof Error ? cause.message : 'Saving could not be confirmed.'}`,
       )
     } finally {
       busy.current = false
-      setSaving(false)
+      if (!signal.aborted) setSaving(false)
     }
   }
 

@@ -2,7 +2,7 @@ import { activityClock } from '../../../activity/activityLifecycle.ts'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import type { ForgeDrawing, ForgePiece, ForgePoint, ForgeTarget } from './contracts'
 import { clientToBoard, pieceAnchor } from './puzzle'
-import { assessNextStroke, type StrokeRejection } from './strokeAssessment'
+import { assessNextStroke, recordedStroke, type StrokeRejection } from './strokeAssessment'
 import { HINT_STROKE_MS, type HintMode } from './useHints'
 
 export function Grid() {
@@ -182,7 +182,7 @@ export function WritingPad({
   function finish(event: PointerEvent<SVGSVGElement>) {
     if (pointer.current !== event.pointerId) return
     addPoint(event)
-    const stroke = [...points.current]
+    const stroke = recordedStroke(points.current)
     cancel()
     if (stroke.length > 1) {
       const assessment = assessNextStroke(target, stroke, drawing.length)

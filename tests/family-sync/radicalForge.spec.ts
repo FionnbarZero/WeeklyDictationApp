@@ -130,7 +130,26 @@ test('Kindergarten card saves each word, survives reload, retries a failed save 
   await finishWord(page, frame, 0)
   await expect(frame.getByRole('button', { name: 'Retry saving creation' })).toBeVisible()
   expect((await checkpoints(page))[0].cleared).toHaveLength(0)
+  await page.evaluate(() => {
+    const target = window as Window & { releaseForgeSave?: () => void; forgeSaveHeld?: boolean }
+    void navigator.locks.request('ninja-game-storage-v1:family-synthetic-parent', async () => {
+      target.forgeSaveHeld = true
+      await new Promise<void>((resolve) => {
+        target.releaseForgeSave = resolve
+      })
+    })
+  })
+  await expect
+    .poll(() => page.evaluate(() => (window as Window & { forgeSaveHeld?: boolean }).forgeSaveHeld))
+    .toBe(true)
   await frame.getByRole('button', { name: 'Retry saving creation' }).click()
+  await page.getByRole('button', { name: 'Report a problem', exact: true }).click()
+  await expect(frame.locator('html')).toHaveAttribute('data-activity-paused', 'true')
+  await page.evaluate(() => (window as Window & { releaseForgeSave?: () => void }).releaseForgeSave?.())
+  await expect.poll(async () => (await checkpoints(page))[0].cleared.length).toBe(1)
+  await expect(frame.locator('.rf-collection strong')).toHaveText('木')
+  await expect(frame.getByRole('img', { name: 'Puzzle demonstration for 车' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Close and return', exact: true }).click()
   await expect(frame.getByRole('img', { name: 'Puzzle demonstration for 车' })).toBeVisible()
   const first = (await checkpoints(page))[0]
   expect(first.cleared).toHaveLength(1)
@@ -139,7 +158,49 @@ test('Kindergarten card saves each word, survives reload, retries a failed save 
   frame = await open(page, true)
   await expect(frame.getByRole('img', { name: 'Puzzle demonstration for 车' })).toBeVisible()
   await writing(page, frame, 1)
+  // Queue a lock between the last reviewed word and aggregate delivery.
+  await frame.locator('body').evaluate(() => {
+    const target = window as Window & { releaseForgeResult?: () => void; forgeResultHeld?: boolean }
+    const original = Storage.prototype.setItem
+    let queued = false
+    Storage.prototype.setItem = function (key, value) {
+      original.call(this, key, value)
+      if (
+        !queued &&
+        key.startsWith('family-beta-games-v1:') &&
+        key.includes(':checkpoint:') &&
+        JSON.parse(value).cleared?.length === 2
+      ) {
+        queued = true
+        void navigator.locks.request('ninja-game-storage-v1:family-synthetic-parent', async () => {
+          target.forgeResultHeld = true
+          await new Promise<void>((resolve) => {
+            target.releaseForgeResult = resolve
+          })
+        })
+      }
+    }
+  })
   await finishWord(page, frame, 1)
+  await expect
+    .poll(() =>
+      frame.locator('body').evaluate(() => (window as Window & { forgeResultHeld?: boolean }).forgeResultHeld),
+    )
+    .toBe(true)
+  await page.getByRole('button', { name: 'Report a problem', exact: true }).click()
+  await expect(frame.locator('html')).toHaveAttribute('data-activity-paused', 'true')
+  await frame
+    .locator('body')
+    .evaluate(() => (window as Window & { releaseForgeResult?: () => void }).releaseForgeResult?.())
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => Object.keys(localStorage).filter((key) => key.startsWith('family-beta-preview-results-v1:')).length,
+      ),
+    )
+    .toBe(1)
+  await expect(frame.locator('.rf-collection strong')).toHaveText('车')
+  await page.getByRole('button', { name: 'Close and return', exact: true }).click()
   await expect(frame.locator('.rf-shell')).toHaveCount(0)
   await expect(frame.getByRole('button', { name: /^(Resume )?Radical Forge$/ })).toBeVisible()
   const records = await page.evaluate(() =>

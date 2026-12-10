@@ -3,6 +3,11 @@ import type { ForgePoint, ForgeTarget } from './contracts'
 export type StrokeRejection = 'order' | 'direction' | 'shape' | 'complete'
 type Match = { fits: boolean; score: number; forward: boolean }
 
+// Match the precision retained by inkPath before accepting or displaying ink.
+export function recordedStroke(points: readonly ForgePoint[]): ForgePoint[] {
+  return points.map(([x, y]) => [Number(x.toFixed(2)), Number(y.toFixed(2))])
+}
+
 function distance(a: ForgePoint, b: ForgePoint) {
   return Math.hypot(a[0] - b[0], a[1] - b[1])
 }

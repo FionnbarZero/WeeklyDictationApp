@@ -4,6 +4,7 @@ import { inspectSnapshot } from '../src/familyBeta/curriculum.ts'
 import { reinforcementGames } from '../src/familyBeta/gamePools.ts'
 import { masteredGamesForGrade } from '../src/grade5PresentationPreview/masteredGames.ts'
 import { KINDER_WEEK_17 } from '../src/learningModules/radical-forge/data/kinderWeek17.ts'
+import { assessNextStroke, recordedStroke } from '../src/learningModules/radical-forge/runtime/strokeAssessment.ts'
 import { learningModuleCapabilities, learningModuleCapability } from '../src/ninjaSkills/content.ts'
 import type { LearningModuleAttempt, LearningModulePack } from '../src/ninjaSkills/contracts.ts'
 import { openGameSession } from '../src/ninjaSkills/gameSession.ts'
@@ -27,6 +28,20 @@ const source = tab(
   'Unit 3 Long Ago and Now\nWriting character 木、车\nHigh frequency word 玩具、汽车、方',
 )
 const datasets = inspectSnapshot(weeklyPlan([source, newWords], '2026-12-10')).datasets
+
+test('pointer ink is judged at its recorded precision, including a shape-tolerance boundary', () => {
+  const guide = RADICAL_FORGE_FACTS.木
+  const boundary = [[38.799968000010665, 36.63199997866667] as const, ...guide.strokes[0].slice(1)]
+  assert.equal(assessNextStroke(guide, boundary, 0).accepted, true)
+  const recorded = recordedStroke(boundary)
+  assert.equal(assessNextStroke(guide, recorded, 0).accepted, false)
+  const value = pack(),
+    valid = answer(value)
+  const path = recorded.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ')
+  assert.throws(() => reviewGameAnswer(value, { ...valid, response: [path, ...(valid.response as string[]).slice(1)] }))
+  assert.equal(assessNextStroke(guide, recordedStroke(guide.strokes[0]), 0).accepted, true)
+  assert.equal(reviewGameAnswer(value, valid).correct, true)
+})
 function pack() {
   const capability = reinforcementGames(datasets, '2026-12-07', 'Kindergarten').find(
     (item) => item.capability.status === 'ready' && item.capability.pack.moduleId === 'radical-forge',

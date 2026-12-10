@@ -169,7 +169,11 @@ export function SavedLearningGame({
           completeGameCheckpoint(session.checkpoint(), session.checkpoint().reviewedAt!),
         )
       })
-        .then((result) => {
+        .then(async (result) => {
+          if (pack.moduleId === 'radical-forge') {
+            await activityClock.waitUntilRunning()
+            if (!owner.stillOwner() || (window as FamilyGameWindow).familyGameSession !== session) return false
+          }
           parent.postMessage({ type: 'family-beta-result-ready' }, location.origin)
           if (gameRecoveryPreview && (window as FamilyGameWindow).familyGameSession !== session) return
           onComplete(result)
