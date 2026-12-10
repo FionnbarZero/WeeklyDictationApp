@@ -25,8 +25,6 @@ import {
   Volume2,
 } from 'lucide-react'
 import { KINDER_WEEK_17 } from './data/kinderWeek17'
-import { GRADE_2_DEC_7_TARGETS } from './data/grade2Dec7'
-import { WORD_TEST_TEMPLATE } from './data/wordTest'
 import { ForgeShell } from './runtime/GameShell'
 import { CreationChallenge, type CreationKind } from './CreationChallenge'
 import { WordWritingRound } from './WordWritingRound'
@@ -202,8 +200,7 @@ export function RadicalForge({
   onAttempt,
   onComplete,
 }: RadicalForgeProps) {
-  const targets: readonly ForgeTarget[] =
-    suppliedTargets ?? (profileId === 'grade-2' ? GRADE_2_DEC_7_TARGETS : KINDER_WEEK_17)
+  const targets: readonly ForgeTarget[] = suppliedTargets ?? KINDER_WEEK_17
   const gameId = profileId === 'grade-2' ? 'radical-forge-grade-2' : 'radical-forge-kinder'
   const wordLesson = lessonMode === 'word'
   const gradeLabel = wordLesson
@@ -1363,43 +1360,5 @@ function AudioButton({
       <Volume2 size={17} />
       {state === 'playing' ? 'Listening…' : state === 'blocked' ? 'Tap to hear' : 'Hear the word'}
     </button>
-  )
-}
-
-export function RadicalForgeGrade2(props: Omit<RadicalForgeProps, 'profileId'>) {
-  if (
-    typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('lesson') === WORD_TEST_TEMPLATE.id
-  )
-    return <RadicalForgeWordTest {...props} />
-  return <RadicalForge {...props} profileId="grade-2" />
-}
-
-export function RadicalForgeWordTest(
-  props: Omit<RadicalForgeProps, 'profileId' | 'targets' | 'lessonLabel' | 'lessonMode'>,
-) {
-  function clearTestLink() {
-    if (typeof window === 'undefined') return
-    const url = new URL(window.location.href)
-    if (url.searchParams.get('lesson') !== WORD_TEST_TEMPLATE.id) return
-    url.searchParams.delete('lesson')
-    window.history.replaceState(window.history.state, '', url)
-  }
-  return (
-    <RadicalForge
-      {...props}
-      profileId="grade-2"
-      targets={WORD_TEST_TEMPLATE.targets}
-      lessonLabel={WORD_TEST_TEMPLATE.label}
-      lessonMode="word"
-      onExit={() => {
-        clearTestLink()
-        props.onExit()
-      }}
-      onComplete={(summary) => {
-        clearTestLink()
-        props.onComplete(summary)
-      }}
-    />
   )
 }

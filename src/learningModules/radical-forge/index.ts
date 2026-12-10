@@ -1,4 +1,5 @@
-export { RadicalForge, RadicalForge as default, RadicalForgeGrade2, RadicalForgeWordTest } from './Game'
+export { RadicalForge, RadicalForge as default } from './Game'
+export { RadicalForgeGrade2, RadicalForgeWordTest } from './prototypeProfiles'
 export { WORD_TEST_TEMPLATE } from './data/wordTest'
 export { gameManifest, grade2GameManifest, gradeGameManifests } from './manifest'
 export { KINDER_WEEK_17, WEEK_17_SOURCE } from './data/kinderWeek17'
