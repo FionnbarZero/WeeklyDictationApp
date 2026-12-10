@@ -745,3 +745,9 @@ Before game implementation, produce a code-grounded readiness assessment for eac
 For each confirmed failure, add a meaningful regression, implement the repair, and verify the exact package. Cover all three affected grades and desktop/iPad layouts with synthetic records. Report physical audio/performance checks automation cannot establish. Passing unrelated tests does not complete an acceptance gate.
 
 The detailed behavior is maintained in [ADR 0009](./docs/decisions/0009-activity-reliability-and-staged-delivery.md), not duplicated here. In particular, validated game subsets are allowed; distinct completed attempts remain separate; offline continuation and curriculum pinning are required; obsolete hosting is slated for retirement after dependency checks. These are approved requirements, not claims about the current release.
+## Kindergarten Radical Forge integration — December 10
+
+The owner approved the EduGames puzzle/writing/creation prototype and requested it in Kindergarten **Practice your Ninja Skills**. The isolated Academy integration is prepared in [PR 89](https://github.com/FionnbarZero/WeeklyDictationApp/pull/89), using the current teacher writing targets 木 and 车. Completed-word progress uses existing child-owned saved-game infrastructure; raw writing remains temporary. Other grades and teaching lifecycles are unchanged.
+
+Continue the existing **Astra · Extra High** behavior/integration stage. Node 24 units and quality/build/performance checks pass; packaged browser acceptance is finishing. Next: independent review and final CI, then applicable authenticated compatibility/backend/recovery gates and ordinary canonical publication under standing release authority. No independent review, publication, new hosted test website, physical-device acceptance, or model switch is claimed. Smoke testing on the permanent site is premature until its exact served build contains the integration. See STATUS for verified state and limits.
+

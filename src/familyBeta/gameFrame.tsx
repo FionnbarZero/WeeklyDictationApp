@@ -52,7 +52,8 @@ function FamilyGame() {
         game.pack.moduleId === 'context-gap-dash' ||
         game.pack.moduleId === 'target-blast' ||
         game.pack.moduleId === 'dictation-streak' ||
-        game.pack.moduleId === 'speed-match' || game.pack.moduleId === 'radical-forge') ? (
+        game.pack.moduleId === 'speed-match' ||
+        game.pack.moduleId === 'radical-forge') ? (
         <SavedLearningGame
           pack={game.pack}
           onExit={exit}

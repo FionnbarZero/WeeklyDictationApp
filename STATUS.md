@@ -1,5 +1,15 @@
 # Weekly Dictation status
 
+## Prepared December 10 — Kindergarten Radical Forge
+
+[PR 89](https://github.com/FionnbarZero/WeeklyDictationApp/pull/89) adds the approved Radical Forge prototype to Kindergarten **Practice your Ninja Skills**, through both Academy and family menus. It uses the latest arrived Kindergarten writing source. The teacher's Week 17 12/07 cell B5 was verified read-only on December 10: **木、车**. Other grades, Spirit Realm, acquisition, and Final Boss retain their existing menus. The original EduGames working files and unrelated Academy menu work were preserved in separate worktrees.
+
+The Academy supplies existing audio, report/navigation pauses, child ownership, completed-word resume, reviewed game results and exact save retry. Raw paths and hint histories remain temporary; only reviewed counters are saved. Source stroke order, direction and path shape are checked automatically; final appearance remains the child's self-assessment. Verified pieces currently cover 木 and 车 only; unsupported future words do not borrow a demo lesson. No sign-in or dependency was added.
+
+Node 24 verification passes **1,340 units**, typecheck, lint, standard formatting and unchanged production/performance gates (**548,944/550,000 initial JavaScript bytes**, **46,342/60,000 CSS bytes**). Desktop/tablet packaged acceptance is in progress; the full two-word desktop flow confirms save retry, Academy-menu resume, reviewed results and history. The final history locator was corrected to match the existing chart heading. Six initial report/hint and other-grade menu cases passed. Final browser results and CI belong in the PR before release acceptance.
+
+**Not live.** Independent review and applicable final CI, authenticated/backend and guarded-recovery release acceptance remain pending. Physical iPad speaker/touch testing is unverified. No hosted preview, live activation, teacher edit or real-family data mutation occurred. The permanent site remains the December 9 release described below; do not ask the owner to test Radical Forge there yet. Existing Astra · Extra High behavior-stage routing continues without claiming a model switch or an independent review.
+
 ## Published December 9 — Grade 2 archived reading and game audio
 
 Grade 2 fixes are live on build `f754267`. The November 2 and November 9 reading lessons advance through all seven previously missing pronunciations with the system voice unavailable. Context Gap Dash can play the sentence around the blank, and Spirit Realm Memory Lanterns can say **白天**. Validated support for 23 existing words enables the four audited games in the retained November 9, 16 and 30 Ninja Skills menus. The language entries and 88 Kore recordings apply only to Grade 2. The current book card displays Coming soon because the supplied lesson has no book destination. [Grade 2 Academy](https://ninjadojo.meghangames.com/family-beta-preview?grade=grade2) · [PR 88](https://github.com/FionnbarZero/WeeklyDictationApp/pull/88)

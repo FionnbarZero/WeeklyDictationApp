@@ -1,4 +1,4 @@
-import { expect, test, type FrameLocator, type Page } from '@playwright/test'
+import { expect, type FrameLocator, type Page, test } from '@playwright/test'
 import { inspectSnapshot } from '../../src/familyBeta/curriculum.ts'
 import { KINDER_WEEK_17 } from '../../src/learningModules/radical-forge/data/kinderWeek17.ts'
 import { pieceAnchor } from '../../src/learningModules/radical-forge/runtime/puzzle.ts'
@@ -158,7 +158,7 @@ test('Kindergarten card saves each word, survives reload, retries a failed save 
   expect(JSON.stringify(records)).not.toMatch(/M22\.80|"response"|"strokes"|"outlines"/)
   await page.reload()
   await page.getByRole('button', { name: 'Progress', exact: true }).click()
-  await expect(page.getByRole('cell', { name: 'Radical Forge', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Kindergarten · Radical Forge · game', exact: true })).toBeVisible()
 })
 
 test('reporting freezes the demonstration and one Help me click visibly draws the next stroke', async ({ page }) => {
