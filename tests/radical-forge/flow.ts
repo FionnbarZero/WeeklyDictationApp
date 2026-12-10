@@ -20,6 +20,7 @@ inspectSnapshot(snapshot)
 
 async function open(page: Page, embedded = false, academy = false) {
   await page.goto('/?grade=kindergarten')
+  if (academy) await expect(page).toHaveTitle('Mandarin Ninja Academy · Family app')
   if (embedded || academy)
     await page
       .frameLocator('iframe:visible')
@@ -60,7 +61,10 @@ async function draw(page: Page, frame: FrameLocator, stroke: readonly (readonly 
     y: box.y + (y / 100) * box.height,
   })
   const first = point(stroke[0])
-  if (await page.evaluate(() => navigator.maxTouchPoints > 0)) {
+  if (
+    page.context().browser()?.browserType().name() === 'chromium' &&
+    (await page.evaluate(() => navigator.maxTouchPoints > 0))
+  ) {
     const session = await page.context().newCDPSession(page)
     await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...first, id: 1 }] })
     for (const xy of stroke.slice(1))
@@ -253,6 +257,7 @@ export function registerForgeChecks(academy: boolean) {
   for (const grade of ['grade2', 'grade5'])
     test(`${grade} keeps its existing Ninja Skills menu without Radical Forge`, async ({ page }) => {
       await page.goto(`/?grade=${grade}`)
+      if (academy) await expect(page).toHaveTitle('Mandarin Ninja Academy · Family app')
       if (academy)
         await page
           .frameLocator('iframe:visible')
