@@ -119,6 +119,8 @@ export function registerForgeChecks(academy: boolean) {
     page,
   }) => {
     test.setTimeout(180_000)
+    await page.goto('/family-beta-manifest.json')
+    await page.evaluate(() => localStorage.setItem('family-beta-device-writer-v1', 'zzzz-old-forge-device'))
     let frame = await open(page, false, academy)
     await writing(page, frame, 0)
     await draw(page, frame, KINDER_WEEK_17[0].strokes[1])
@@ -178,8 +180,13 @@ export function registerForgeChecks(academy: boolean) {
     await page.route('**/curriculum/beta/kindergarten.json*', (route) =>
       route.fulfill({ contentType: 'application/json', body: JSON.stringify(revised) }),
     )
+    await page.evaluate(() => localStorage.setItem('family-beta-device-writer-v1', 'aaaa-new-forge-device'))
     frame = await open(page, true, academy, true)
     await expect(frame.getByRole('img', { name: 'Puzzle demonstration for 车' })).toBeVisible()
+    await expect.poll(async () => (await checkpoints(page))[0].writerId).toBe('aaaa-new-forge-device')
+    // Force background reconciliation while the continued game is mounted.
+    // Its old cloud writer sorts higher; it must not replace this live scope.
+    await page.evaluate(() => window.dispatchEvent(new Event('online')))
     await writing(page, frame, 1)
     // Queue a lock between the last reviewed word and aggregate delivery.
     await frame.locator('body').evaluate(() => {
