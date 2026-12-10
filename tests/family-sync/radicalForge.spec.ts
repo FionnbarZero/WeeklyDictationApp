@@ -107,7 +107,7 @@ test('Kindergarten card saves each word, survives reload, retries a failed save 
   await expect(frame.locator('.rf-writing-pad .rf-ink path:not(.rf-live-ink)')).toHaveCount(0)
   await page.screenshot({ path: test.info().outputPath('kindergarten-writing.png'), fullPage: true })
   // An interrupted local save must leave the completed creation available.
-  await page.evaluate(() => {
+  await frame.locator('body').evaluate(() => {
     const original = Storage.prototype.setItem
     let fail = true
     Storage.prototype.setItem = function (key, value) {
