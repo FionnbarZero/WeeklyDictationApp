@@ -6,6 +6,7 @@ import type { SupportedGrade } from '../config.ts'
 import { serializeGameRecord } from './serialization.ts'
 import { grade5PresentationPreview } from '../grade5PresentationPreview/policy.ts'
 import { grade5AssessmentGameProfile } from '../grade5PresentationPreview/gameProfile.ts'
+import { reviewForgeWriting } from './radicalForgeReview.ts'
 
 /** Rebuild against the pinned cohort, not today's source or a new language
  * catalog. The cohort contains the exact supporting content used at launch. */
@@ -25,6 +26,7 @@ export function assertGamePack(pack: LearningModulePack) {
 }
 
 function reviewedCorrect(pack: LearningModulePack, attempt: LearningModuleAttempt) {
+  if (pack.moduleId === 'radical-forge') return reviewForgeWriting(pack, attempt)
   if (pack.moduleId === 'dictation-streak') {
     const round = pack.rounds.find(round => round.id === attempt.promptId && round.targetId === attempt.targetId)
     if (!round || typeof attempt.response !== 'string' ||
@@ -86,7 +88,7 @@ function reviewedGameFact(pack: LearningModulePack, attempt: LearningModuleAttem
   const term = pack.cohort.terms.find((term) => term.occurrenceId === attempt.targetId)
   if (
     attempt.gameId !== pack.moduleId ||
-    attempt.assessmentMode !== 'automatic' ||
+    attempt.assessmentMode !== (pack.moduleId === 'radical-forge' ? 'self-assessment' : 'automatic') ||
     !term?.datasetId ||
     !pack.cohort.provenance.some((source) => source.datasetId === term.datasetId) ||
     reviewedCorrect(pack, attempt) !== attempt.correct

@@ -26,6 +26,7 @@ const ContextGapDash = lazy(() =>
 const SushiScramble = lazy(() =>
   import('../learningModules/sushi-scramble/Game.tsx').then((module) => ({ default: module.SentenceScramble })),
 )
+const RadicalForgeGame = lazy(() => import('../familyBeta/RadicalForgeGame.tsx').then(module => ({ default: module.RadicalForgeGame })))
 
 export type LearningModuleHostProps = {
   readonly pack: LearningModulePack
@@ -71,7 +72,9 @@ export function LearningModuleHost({
             </main>
           }
         >
-          {pack.moduleId === 'dictation-streak' ? (
+          {pack.moduleId === 'radical-forge' ? (
+            <RadicalForgeGame pack={pack} playAudio={playAudio} onExit={onExit} onAttempt={onAttempt} onComplete={onComplete} />
+          ) : pack.moduleId === 'dictation-streak' ? (
             <DictationStreak {...shared} rounds={pack.rounds} />
           ) : pack.moduleId === 'speed-match' ? (
             <SpeedMatch {...shared} pairs={pack.pairs} correctionPolicy={correctionPolicy} />

@@ -1,6 +1,6 @@
 import type { Dataset } from '../domain/contracts.ts'
 import type { BetaResult } from '../familyBeta/model.ts'
-import { LEARNING_MODULE_CATALOG } from '../ninjaSkills/catalog.ts'
+import { LEARNING_MODULE_CATALOG, learningModuleVisible } from '../ninjaSkills/catalog.ts'
 import { learningModuleCapability, learningModuleCohortFromDatasets } from '../ninjaSkills/content.ts'
 import { NINJA_SKILLS_PROFILES } from '../ninjaSkills/profiles.ts'
 import { grade5AssessmentGameProfile } from './gameProfile.ts'
@@ -13,7 +13,7 @@ export function grade5AssessmentGames(datasets: Dataset[], completed: readonly B
     datasets,
   )
   const profile = NINJA_SKILLS_PROFILES['Grade 5']
-  return LEARNING_MODULE_CATALOG.map((entry) => {
+  return LEARNING_MODULE_CATALOG.filter(entry => learningModuleVisible(entry.id, 'Grade 5')).map((entry) => {
     const visit = new Set(
       completed
         .filter(

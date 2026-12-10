@@ -114,7 +114,7 @@ async function open(page: Page, slug = 'grade5', resuming = false) {
   const frame = page.frameLocator('iframe:visible')
   await frame.getByRole('button', { name: /Enter the Dojo/ }).click()
   await frame.getByRole('button', { name: 'Whispering Scrolls', exact: true }).click()
-  await expect(frame.locator('[data-report-activity="Whispering Scrolls"]')).toBeVisible()
+  await expect(frame.locator('main[data-report-activity="Whispering Scrolls"]')).toBeVisible()
   return frame
 }
 

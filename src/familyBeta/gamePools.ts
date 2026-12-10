@@ -4,7 +4,7 @@ import type { LearningHubSection } from '../learningHub/contracts.ts'
 import type { WeeklyDatasetCandidate } from '../curriculum/model.ts'
 import { learningModuleCapability, learningModuleCohortFromDatasets } from '../ninjaSkills/content.ts'
 import { GAME_POLICIES } from '../ninjaSkills/policy.ts'
-import { LEARNING_MODULE_CATALOG } from '../ninjaSkills/catalog.ts'
+import { LEARNING_MODULE_CATALOG, learningModuleVisible } from '../ninjaSkills/catalog.ts'
 import { NINJA_SKILLS_PROFILES } from '../ninjaSkills/profiles.ts'
 import { gameCheckpointComplete, type GameCheckpoint } from '../ninjaSkills/progress.ts'
 import type { BetaGrade, BetaResult } from './model.ts'
@@ -44,8 +44,8 @@ export function resumableGameCheckpoints(
     if (!selected.has(checkpoint.scope.gameId)) selected.set(checkpoint.scope.gameId, checkpoint)
   return selected
 }
-/** Resolve each tier's earlier relevant week independently; never borrow targets
- * from the current week or the other channel of an older week's dataset. */
+/** Existing games retain each tier's earlier relevant week independently.
+ * Kindergarten Radical Forge uses the latest arrived writing lesson only. */
 export function reinforcementGames(
   datasets: readonly Dataset[], anchor: string, grade: BetaGrade,
   completed: readonly BetaResult[] = [], childId = '', includeEarlierChoices = false,
@@ -53,12 +53,15 @@ export function reinforcementGames(
   const sources = datasets.filter(dataset => dataset.grade === grade)
   const writing = latestEarlierTargets(sources, anchor, 'writing')
   const reading = latestEarlierTargets(sources, anchor, 'reading')
-  return LEARNING_MODULE_CATALOG.map(entry => {
+  return LEARNING_MODULE_CATALOG.filter(entry => learningModuleVisible(entry.id, grade)).map(entry => {
     const tiers: readonly string[] = GAME_POLICIES[entry.id].tiers
     const channels = (['writing', 'reading'] as const).filter(channel => tiers.includes(channel === 'writing' ? 'tier-1' : 'tier-2'))
-    const cohorts = channels.map(channel => channelCohort(channel === 'writing' ? writing : reading, channel, 'Earlier targets'))
+    const writingForGame = entry.id === 'radical-forge'
+      ? [...sources].filter(dataset => dataset.startDate <= anchor && channelWords(dataset, 'writing').length).sort((a, b) => b.startDate.localeCompare(a.startDate)).slice(0, 1)
+      : writing
+    const cohorts = channels.map(channel => channelCohort(channel === 'writing' ? writingForGame : reading, channel, entry.id === 'radical-forge' ? 'Current writing targets' : 'Earlier targets'))
       .filter(cohort => cohort !== null)
-    const selected = [...new Map(channels.flatMap(channel => channel === 'writing' ? writing : reading).map(dataset => [dataset.id, dataset])).values()]
+    const selected = [...new Map(channels.flatMap(channel => channel === 'writing' ? writingForGame : reading).map(dataset => [dataset.id, dataset])).values()]
     const terms = cohorts.flatMap(item => item.terms)
     if (includeEarlierChoices && grade === 'Kindergarten' && entry.id === 'context-gap-dash' && writing[0]) {
       const available = new Set(terms.map(term => term.text))
@@ -80,7 +83,7 @@ export function reinforcementGames(
         }
       }
     }
-    const base = learningModuleCohortFromDatasets(`game:${selected.map(dataset => dataset.id).join(':')}`, 'Earlier relevant writing/reading targets', selected)
+    const base = learningModuleCohortFromDatasets(`game:${selected.map(dataset => dataset.id).join(':')}`, entry.id === 'radical-forge' ? 'Current writing targets' : 'Earlier relevant writing/reading targets', selected)
     const cohort = base ? { ...base, terms } : null
     // Distinct immutable completions, not wrong answers or upload retries. This
     // cursor reflects the confirmed history available on this device.

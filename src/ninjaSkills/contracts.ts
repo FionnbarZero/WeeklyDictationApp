@@ -7,6 +7,7 @@ export type LearningModuleId =
   | 'memory-flip'
   | 'context-gap-dash'
   | 'sentence-scramble'
+  | 'radical-forge'
 
 export type LearningModuleChoice = {
   readonly id: string
@@ -141,6 +142,7 @@ export type LearningModulePack =
       readonly moduleId: 'sentence-scramble'
       readonly rounds: readonly LearningModuleSequenceRound[]
     })
+  | (LearningModulePackBase & { readonly moduleId: 'radical-forge'; readonly rounds: readonly LearningModuleProductionRound[] })
 
 export type LearningModuleCapability =
   | { readonly status: 'ready'; readonly pack: LearningModulePack }

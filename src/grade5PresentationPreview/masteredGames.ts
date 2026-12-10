@@ -83,7 +83,7 @@ export function masteredGamesForGrade(
         ],
       })
     : null
-  return LEARNING_MODULE_CATALOG.filter((entry) => grade !== 'Grade 5' || entry.id !== 'dictation-streak').map(
+  return LEARNING_MODULE_CATALOG.filter((entry) => entry.id !== 'radical-forge' && (grade !== 'Grade 5' || entry.id !== 'dictation-streak')).map(
     (entry) => {
       const visit = new Set(
         completed

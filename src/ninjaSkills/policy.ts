@@ -13,6 +13,14 @@ type Policy = {
 
 /** Approved product rules. Availability is separate from the intended contract. */
 export const GAME_POLICIES = {
+  'radical-forge': {
+    tiers: ['tier-1'],
+    phase: 'reinforcement',
+    content: ['ordered-stroke-pieces', 'whole-word-writing'],
+    audio: 'full-word',
+    scoring: 'reviewed-game-attempts',
+    implementation: 'stage-b',
+  },
   'memory-flip': {
     tiers: ['tier-2'],
     phase: 'reinforcement',

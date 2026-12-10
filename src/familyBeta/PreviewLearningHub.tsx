@@ -35,6 +35,8 @@ import {
   sectionDatasets,
 } from './gamePools.ts'
 import { gameRecoveryPreview } from './gameRecoveryPreview.ts'
+import type { FamilyGameWindow } from './gameOwner.ts'
+import { forgeResumeCheckpoint } from './forgeResume.ts'
 import wetlandSource from './grade2WetlandSource.json'
 import { continueFamilyLesson } from './lessonContinuationRuntime.ts'
 import type { BetaGrade, BetaResult } from './model.ts'
@@ -74,6 +76,7 @@ export type ExtraLaunch =
       datasets: Dataset[]
       mastered?: boolean
       boss?: boolean
+      resumeWeek?: string
     }
   | {
       previewAction: 'continue-lesson' | 'ninja-reentry' | 'reenter' | 'stroke' | 'sky' | 'test' | 'recognition-reading'
@@ -411,7 +414,18 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
               launch: { previewAction: 'lily', channel: 'reading', datasets: reading, mastered: masteredArcade },
             },
           })
-        const games = masteredArcade
+        let forgeResume: ReturnType<typeof forgeResumeCheckpoint> = null
+        let forgeResumeError = ''
+        if (grade === 'Kindergarten' && !masteredArcade && completedGames !== null) {
+          try {
+            const owner = (window.parent as FamilyGameWindow).familyGameOwner?.(window)
+            if (owner) forgeResume = forgeResumeCheckpoint(localStorage, owner, completedGames)
+          } catch {
+            forgeResumeError =
+              'Saved Forge words could not be checked. Keep this browser’s data and reopen Ninja Skills.'
+          }
+        }
+        const currentGames = masteredArcade
           ? masteredGamesForGrade(masteredScope, completedGames || [], previewProfile()?.id || '', grade)
           : grade5PresentationPreview && assessment
             ? grade5AssessmentGames(scope, completedGames || [], previewProfile()?.id || '')
@@ -423,6 +437,28 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
                 previewProfile()?.id,
                 academyRelease,
               )
+        const games = currentGames.map((game) => {
+          const id = game.capability.status === 'ready' ? game.capability.pack.moduleId : game.capability.moduleId
+          if (id !== 'radical-forge') return game
+          if (forgeResumeError)
+            return {
+              ...game,
+              capability: {
+                status: 'unavailable' as const,
+                moduleId: 'radical-forge' as const,
+                reason: forgeResumeError,
+              },
+            }
+          return forgeResume
+            ? {
+                ...game,
+                capability: { status: 'ready' as const, pack: forgeResume.pack },
+                datasets: source.practiceDatasets.filter((dataset) =>
+                  forgeResume!.pack.cohort.provenance.some((item) => item.datasetId === dataset.id),
+                ),
+              }
+            : game
+        })
         for (const { capability: availableCapability, channel, datasets } of games) {
           if (assessment && availableCapability.status !== 'ready') continue
           const capability =
@@ -448,7 +484,9 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
               capability.status === 'unavailable'
                 ? capability.reason
                 : [
-                    capability.pack.scopeNote,
+                    id === 'radical-forge' && forgeResume
+                      ? `Resume saved writing words from ${forgeResume.scope.week}.`
+                      : capability.pack.scopeNote,
                     capability.pack.cohort.terms.some((term) => term.role === 'choice-only')
                       ? 'Some choices come from earlier lessons.'
                       : '',
@@ -459,12 +497,13 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
               capability.status === 'ready'
                 ? {
                     kind: 'launch',
-                    label: entry.title,
+                    label: id === 'radical-forge' && forgeResume ? 'Resume Radical Forge' : entry.title,
                     launch: {
                       previewAction: 'game',
                       pack: capability.pack,
                       channel,
                       datasets,
+                      ...(id === 'radical-forge' && forgeResume ? { resumeWeek: forgeResume.scope.week } : {}),
                       ...(masteredArcade ? { mastered: true } : {}),
                       ...(grade5PresentationPreview && assessment && section.id === 'test-review-2'
                         ? { boss: true }
@@ -761,6 +800,7 @@ function EnhancedHub<Launch>(props: PreviewHubProps<Launch>) {
         <Suspense fallback={<p>Loading game…</p>}>
           <ModuleHost
             pack={active.pack}
+            resumeWeek={active.resumeWeek}
             destination={active.mastered ? 'Spirit Realm' : active.boss ? 'Boss Games' : undefined}
             correctionPolicy={
               (grade5PresentationPreview || gameRecoveryPreview) &&

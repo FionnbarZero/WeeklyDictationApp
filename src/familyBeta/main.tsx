@@ -18,7 +18,7 @@ import { fetchCurriculum, gradeSlugs } from './curriculum.ts'
 import { deviceExport } from './deviceExport.ts'
 import { familyDeviceSyncRepository, PracticeSyncConflictError } from './deviceSync.ts'
 import { deviceWriter } from './deviceWriter.ts'
-import type { FamilyGameWindow } from './gameOwner.ts'
+import { type FamilyGameWindow, gameScopeIsMounted } from './gameOwner.ts'
 import { latestEarlierTargets, reinforcementGames, resumableGameCheckpoints } from './gamePools.ts'
 import type { FamilyContinuationWindow, LessonChannel } from './lessonContinuationRuntime.ts'
 import {
@@ -46,6 +46,7 @@ import { syncCompletedBeforePractice } from './syncProgress.ts'
 import { createFamilyWorkspaceOwner, type FamilyWorkspaceWindow } from './workspaceOwner.ts'
 import '../styles.css'
 import './preview.css'
+import { useAcademyBack } from '../activity/academyBack.ts'
 import { grade5PresentationPreview, grade5Standalone } from '../grade5PresentationPreview/policy.ts'
 import {
   grade5ReadingReviewPreview,
@@ -58,17 +59,16 @@ import { compactParentPreview } from '../regressionPreview/compactParentPolicy.t
 import { regressionPreview } from '../regressionPreview/policy.ts'
 import {
   automaticCurriculumPreview,
+  curriculumCalendar,
   curriculumDateKey,
   curriculumMenuReady,
   scheduledCurriculumWeek,
-  curriculumCalendar,
   watchCurriculum,
 } from './automaticCurriculum.ts'
 import { gameRecoveryPreview, savedGameRecoveryExample } from './gameRecoveryPreview.ts'
 import { grade2WetlandReviewPreview, wetlandReviewLabel } from './grade2WetlandReview.ts'
 import { PreviewParentTools } from './PreviewParentTools.tsx'
 import { ReadyActivityFrame } from './ReadyActivityFrame.tsx'
-import { useAcademyBack } from '../activity/academyBack.ts'
 
 const ParentTools = compactParentPreview ? PreviewParentTools : Fragment
 const ActivityFrame = automaticCurriculumPreview ? ReadyActivityFrame : 'iframe'
@@ -560,13 +560,24 @@ function FamilyPreview() {
                 stillOwner: current,
                 canReplaceCheckpoint: (gameScope) =>
                   current() &&
-                  !slotsRef.current.some(
-                    (slot) =>
-                      slot.profile.id === gameScope.childId &&
-                      slot.profile.grade === gameScope.grade &&
-                      slot.week === gameScope.week &&
-                      slot.game?.pack.moduleId === gameScope.gameId,
-                  ),
+                  !slotsRef.current.some((slot) => {
+                    if (slot.profile.id !== gameScope.childId || slot.profile.grade !== gameScope.grade) return false
+                    if (gameScopeIsMounted(slot, gameScope)) return true
+                    const frame = [...document.querySelectorAll<HTMLIFrameElement>('iframe[data-family-slot]')].find(
+                      (value) => value.dataset.familySlot === slot.id && value.isConnected,
+                    )
+                    if (!frame) return false
+                    if (frame.getAttribute('data-family-profile') !== JSON.stringify(slot.profile)) return true
+                    try {
+                      const view = frame.contentWindow as FamilyGameWindow | null
+                      return gameScopeIsMounted(slot, gameScope, [
+                        view?.familyGameSession?.checkpoint?.().scope,
+                        view?.familyGameOpeningScope,
+                      ])
+                    } catch {
+                      return true
+                    }
+                  }),
               })
               gameSync.source = game.source
             },
@@ -781,16 +792,19 @@ function FamilyPreview() {
     /* Preserve an unreadable history; do not start a replacement round. */
   }
   const savedOwner = child ? `${scope}:${child.id}:${child.grade}` : ''
-  // Session-only games must ignore the entire legacy resume route, not just its
-  // pack: the label and launch week otherwise reintroduce the old lesson scope.
-  // Leave the underlying checkpoints intact for older clients/recovery.
+  // Existing session-only games ignore the legacy resume route. Forge alone
+  // can resume its pinned words and original week in the Academy configuration.
   const savedByModule =
-    (!regressionPreview || savedGameRecoveryExample) &&
-    savedGames.owner === savedOwner &&
-    !savedGames.warning &&
-    completedGames &&
-    child
-      ? resumableGameCheckpoints(savedGames.checkpoints, completedGames, child.id, child.grade)
+    savedGames.owner === savedOwner && !savedGames.warning && completedGames && child
+      ? resumableGameCheckpoints(
+          savedGames.checkpoints.filter(
+            (checkpoint) =>
+              !regressionPreview || savedGameRecoveryExample || checkpoint.scope.gameId === 'radical-forge',
+          ),
+          completedGames,
+          child.id,
+          child.grade,
+        )
       : new Map<string, GameCheckpoint>()
   const capabilities = reinforcementGames(
     practiceDatasets,
@@ -1033,9 +1047,14 @@ function FamilyPreview() {
           now: () => new Date().toISOString(),
         })
       } else if (
-        ['memory-flip', 'sentence-scramble', 'context-gap-dash', 'speed-match', 'target-blast'].includes(
-          slot.game?.pack.moduleId || '',
-        ) &&
+        [
+          'memory-flip',
+          'sentence-scramble',
+          'context-gap-dash',
+          'speed-match',
+          'target-blast',
+          'radical-forge',
+        ].includes(slot.game?.pack.moduleId || '') &&
         !gameSession
       )
         throw new Error('Wait for the saved game to open before discarding it.')
@@ -1391,6 +1410,7 @@ function FamilyPreview() {
       {child && practiceReady && tab === 'games' && !pack && (
         <section className="beta-panel">
           <h1>Practice your Ninja Skills</h1>
+          {child.grade === 'Kindergarten' && <p>Radical Forge uses the current writing targets.</p>}
           <p>
             Games use the most recent earlier week with relevant targets, separately for writing and reading. Writing:{' '}
             {earlierWriting[0]?.dateRange || 'No earlier targets'}. Reading:{' '}

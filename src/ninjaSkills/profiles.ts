@@ -8,6 +8,7 @@ export type NinjaSkillsProfile = {
 }
 
 const STANDARD_LIMITS: Readonly<Record<LearningModuleId, number>> = {
+  'radical-forge': 4,
   'dictation-streak': 6,
   'speed-match': 8,
   'target-blast': 6,

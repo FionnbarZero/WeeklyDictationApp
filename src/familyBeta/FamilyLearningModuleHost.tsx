@@ -7,12 +7,13 @@ const SavedLearningGame = lazy(() => import('./SavedLearningGame.tsx').then((m) 
 
 /** Family persistence stays outside the reusable standalone game modules. */
 export function FamilyLearningModuleHost(
-  props: LearningModuleHostProps & { onSavedComplete: (result: BetaResult) => void },
+  props: LearningModuleHostProps & { onSavedComplete: (result: BetaResult) => void; resumeWeek?: string },
 ) {
-  // Games are session-only in this prototype. Completed results still go
-  // through the existing validated onComplete handler; old records are intact.
-  if (regressionPreview) return <LearningModuleHost {...props} />
-  return props.pack.moduleId === 'memory-flip' ||
+  // Existing Academy games keep their session-only policy. Forge alone uses
+  // reviewed word checkpoints in both supported family configurations.
+  if (regressionPreview && props.pack.moduleId !== 'radical-forge') return <LearningModuleHost {...props} />
+  return props.pack.moduleId === 'radical-forge' ||
+    props.pack.moduleId === 'memory-flip' ||
     props.pack.moduleId === 'sentence-scramble' ||
     props.pack.moduleId === 'context-gap-dash' ||
     props.pack.moduleId === 'target-blast' ||
@@ -23,6 +24,7 @@ export function FamilyLearningModuleHost(
       playAudio={props.playAudio}
       onExit={props.onExit}
       onComplete={props.onSavedComplete}
+      resumeWeek={props.pack.moduleId === 'radical-forge' ? props.resumeWeek : undefined}
     />
   ) : (
     <LearningModuleHost {...props} />

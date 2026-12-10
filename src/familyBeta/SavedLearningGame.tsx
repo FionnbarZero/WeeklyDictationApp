@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import type { LearningModulePack, PlayLearningModuleAudio } from '../ninjaSkills/contracts.ts'
 import { type GameSession, openGameSession } from '../ninjaSkills/gameSession.ts'
-import { completeGameCheckpoint } from '../ninjaSkills/progress.ts'
+import { completeGameCheckpoint, gameCheckpointComplete, type GameScope } from '../ninjaSkills/progress.ts'
 import { browserGameWriteLock, createLockedGameProgressStore } from '../ninjaSkills/progressStore.ts'
 import type { FamilyGameOwner, FamilyGameWindow } from './gameOwner.ts'
 import { saveGameAggregate } from './gameResultBridge.ts'
@@ -29,12 +29,16 @@ const TargetBlast = lazy(() =>
 const DictationStreak = lazy(() =>
   import('../learningModules/dictation-streak/Game.tsx').then((module) => ({ default: module.DictationStreak })),
 )
+const RadicalForgeGame = lazy(() =>
+  import('./RadicalForgeGame.tsx').then((module) => ({ default: module.RadicalForgeGame })),
+)
 
 export function SavedLearningGame({
   pack,
   playAudio,
   onExit,
   onComplete,
+  resumeWeek,
 }: {
   pack: Extract<
     LearningModulePack,
@@ -46,11 +50,13 @@ export function SavedLearningGame({
         | 'speed-match'
         | 'target-blast'
         | 'dictation-streak'
+        | 'radical-forge'
     }
   >
   playAudio: PlayLearningModuleAudio
   onExit: () => void
   onComplete: (result: BetaResult) => void
+  resumeWeek?: string
 }) {
   const [loaded, setLoaded] = useState<{ session: GameSession; owner: FamilyGameOwner } | null>(null)
   const [error, setError] = useState('')
@@ -59,27 +65,44 @@ export function SavedLearningGame({
   useEffect(() => {
     let cancelled = false
     let installed: GameSession | undefined
+    let opening: GameScope | undefined
     let releaseView: (() => void) | undefined
     void (async () => {
       const owner = (window.parent as FamilyGameWindow).familyGameOwner?.(window)
       if (!owner) throw new Error('Open this game from the family page.')
+      const scope = {
+        childId: owner.profile.id,
+        grade: owner.profile.grade,
+        week: pack.moduleId === 'radical-forge' && resumeWeek ? resumeWeek : owner.week,
+        gameId: pack.moduleId,
+      }
+      if (pack.moduleId === 'radical-forge') {
+        opening = scope
+        ;(window as FamilyGameWindow).familyGameOpeningScope = scope
+      }
       if (gameRecoveryPreview) {
         const { acquireGameView } = await import('./gameRecovery.ts')
-        releaseView = await acquireGameView(owner.familyId, {
-          childId: owner.profile.id,
-          grade: owner.profile.grade,
-          week: owner.week,
-          gameId: pack.moduleId,
-        })
+        releaseView = await acquireGameView(owner.familyId, scope)
         if (cancelled) {
           releaseView()
           return
         }
       }
       const store = createLockedGameProgressStore(localStorage, owner.familyId, () => !cancelled && owner.stillOwner())
+      if (pack.moduleId === 'radical-forge' && resumeWeek) {
+        const saved = store.checkpoint(scope)
+        if (
+          !saved ||
+          (gameCheckpointComplete(saved) &&
+            readResultLedger(localStorage, RESULT_KEY).some((result) => result.id === saved.attemptId))
+        )
+          throw new Error(
+            'This saved Forge round has changed or already finished. Return to Ninja Skills to check its saved words.',
+          )
+      }
       const session = await openGameSession({
         store,
-        scope: { childId: owner.profile.id, grade: owner.profile.grade, week: owner.week, gameId: pack.moduleId },
+        scope,
         pack,
         writerId: owner.writerId,
         uuid: () => crypto.randomUUID(),
@@ -94,8 +117,12 @@ export function SavedLearningGame({
       if (cancelled) return
       installed = session
       ;(window as FamilyGameWindow).familyGameSession = session
+      if ((window as FamilyGameWindow).familyGameOpeningScope === opening)
+        delete (window as FamilyGameWindow).familyGameOpeningScope
       setLoaded({ session, owner })
     })().catch((e) => {
+      if ((window as FamilyGameWindow).familyGameOpeningScope === opening)
+        delete (window as FamilyGameWindow).familyGameOpeningScope
       releaseView?.()
       if (!cancelled) setError(e instanceof Error ? e.message : 'Saved game could not be opened.')
     })
@@ -104,8 +131,10 @@ export function SavedLearningGame({
       releaseView?.()
       if ((window as FamilyGameWindow).familyGameSession === installed)
         delete (window as FamilyGameWindow).familyGameSession
+      if ((window as FamilyGameWindow).familyGameOpeningScope === opening)
+        delete (window as FamilyGameWindow).familyGameOpeningScope
     }
-  }, [pack, retry])
+  }, [pack, retry, resumeWeek])
   if (!loaded)
     return (
       <section data-report-activity={pack.title} data-report-phase="opening-saved-game">
@@ -158,7 +187,7 @@ export function SavedLearningGame({
     },
     onAttempt: (attempt: Parameters<GameSession['review']>[0]) => saveChange(() => session.review(attempt)),
     onComplete: () => {
-      void browserGameWriteLock(`ninja-game-storage-v1:${owner.familyId}`, () => {
+      return browserGameWriteLock(`ninja-game-storage-v1:${owner.familyId}`, () => {
         if (!owner.stillOwner()) throw new Error('The family account changed. Saved work was preserved.')
         if (gameRecoveryPreview && (window as FamilyGameWindow).familyGameSession !== session)
           throw new Error('The game was reopened. Its saved work is preserved.')
@@ -167,25 +196,33 @@ export function SavedLearningGame({
           completeGameCheckpoint(session.checkpoint(), session.checkpoint().reviewedAt!),
         )
       })
-        .then((result) => {
+        .then(async (result) => {
+          if (pack.moduleId === 'radical-forge') {
+            await activityClock.waitUntilRunning()
+            if (!owner.stillOwner() || (window as FamilyGameWindow).familyGameSession !== session) return false
+          }
           parent.postMessage({ type: 'family-beta-result-ready' }, location.origin)
           if (gameRecoveryPreview && (window as FamilyGameWindow).familyGameSession !== session) return
           onComplete(result)
+          return true
         })
         .catch((e) => {
           if (gameRecoveryPreview && (window as FamilyGameWindow).familyGameSession !== session) return
           setError(
             `This game result could not be saved. ${e instanceof Error ? e.message : ''} Keep the game open and retry completion.`,
           )
+          return false
         })
     },
   }
   return (
     <div className="ninja-game-surface">
       <p>
-        {savedGameRecoveryExample
-          ? 'Reviewed turns save in this browser for this test learner.'
-          : 'Reviewed turns save on this device and sync with the parent’s family account when connected.'}
+        {pack.moduleId === 'radical-forge'
+          ? 'Completed writing words save here. An unfinished word starts again when you return.'
+          : savedGameRecoveryExample
+            ? 'Reviewed turns save in this browser for this test learner.'
+            : 'Reviewed turns save on this device and sync with the parent’s family account when connected.'}
       </p>
       {error && <p role="alert">{error}</p>}
       {gameRecoveryPreview && turnFailed && (
@@ -208,7 +245,20 @@ export function SavedLearningGame({
         </div>
       )}
       <Suspense fallback={<p role="status">Opening saved game…</p>}>
-        {initial.pack.moduleId === 'memory-flip' ? (
+        {initial.pack.moduleId === 'radical-forge' ? (
+          <RadicalForgeGame
+            pack={initial.pack}
+            playAudio={playAudio}
+            cleared={initial.cleared}
+            resumeWeek={resumeWeek}
+            onExit={onExit}
+            onAttempt={shared.onAttempt}
+            onComplete={async () => {
+              if ((await shared.onComplete()) === false)
+                throw new Error('The completed game result could not be saved. Retry saving.')
+            }}
+          />
+        ) : initial.pack.moduleId === 'memory-flip' ? (
           <MemoryFlip {...shared} pairs={initial.pack.pairs} />
         ) : initial.pack.moduleId === 'target-blast' ? (
           <TargetBlast {...shared} rounds={initial.pack.rounds} />
