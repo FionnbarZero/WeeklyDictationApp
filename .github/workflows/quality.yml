@@ -140,7 +140,8 @@ jobs:
       fail-fast: false
       matrix:
         suite: [timing, continuity, current-writing, academy]
-    runs-on: ubuntu-latest
+    # Keep the pinned browser dependency/font set on the verified runner image.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
