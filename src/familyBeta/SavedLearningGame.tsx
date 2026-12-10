@@ -29,6 +29,7 @@ const TargetBlast = lazy(() =>
 const DictationStreak = lazy(() =>
   import('../learningModules/dictation-streak/Game.tsx').then((module) => ({ default: module.DictationStreak })),
 )
+const RadicalForgeGame = lazy(() => import('./RadicalForgeGame.tsx').then(module => ({ default: module.RadicalForgeGame })))
 
 export function SavedLearningGame({
   pack,
@@ -46,6 +47,7 @@ export function SavedLearningGame({
         | 'speed-match'
         | 'target-blast'
         | 'dictation-streak'
+        | 'radical-forge'
     }
   >
   playAudio: PlayLearningModuleAudio
@@ -158,7 +160,7 @@ export function SavedLearningGame({
     },
     onAttempt: (attempt: Parameters<GameSession['review']>[0]) => saveChange(() => session.review(attempt)),
     onComplete: () => {
-      void browserGameWriteLock(`ninja-game-storage-v1:${owner.familyId}`, () => {
+      return browserGameWriteLock(`ninja-game-storage-v1:${owner.familyId}`, () => {
         if (!owner.stillOwner()) throw new Error('The family account changed. Saved work was preserved.')
         if (gameRecoveryPreview && (window as FamilyGameWindow).familyGameSession !== session)
           throw new Error('The game was reopened. Its saved work is preserved.')
@@ -171,19 +173,21 @@ export function SavedLearningGame({
           parent.postMessage({ type: 'family-beta-result-ready' }, location.origin)
           if (gameRecoveryPreview && (window as FamilyGameWindow).familyGameSession !== session) return
           onComplete(result)
+          return true
         })
         .catch((e) => {
           if (gameRecoveryPreview && (window as FamilyGameWindow).familyGameSession !== session) return
           setError(
             `This game result could not be saved. ${e instanceof Error ? e.message : ''} Keep the game open and retry completion.`,
           )
+          return false
         })
     },
   }
   return (
     <div className="ninja-game-surface">
       <p>
-        {savedGameRecoveryExample
+        {pack.moduleId === 'radical-forge' ? 'Completed writing words save here. An unfinished word starts again when you return.' : savedGameRecoveryExample
           ? 'Reviewed turns save in this browser for this test learner.'
           : 'Reviewed turns save on this device and sync with the parent’s family account when connected.'}
       </p>
@@ -208,7 +212,10 @@ export function SavedLearningGame({
         </div>
       )}
       <Suspense fallback={<p role="status">Opening saved game…</p>}>
-        {initial.pack.moduleId === 'memory-flip' ? (
+        {initial.pack.moduleId === 'radical-forge' ? (
+          <RadicalForgeGame pack={initial.pack} playAudio={playAudio} cleared={initial.cleared} onExit={onExit} onAttempt={shared.onAttempt}
+            onComplete={async () => { if (await shared.onComplete() === false) throw new Error('The completed game result could not be saved. Retry saving.') }} />
+        ) : initial.pack.moduleId === 'memory-flip' ? (
           <MemoryFlip {...shared} pairs={initial.pack.pairs} />
         ) : initial.pack.moduleId === 'target-blast' ? (
           <TargetBlast {...shared} rounds={initial.pack.rounds} />

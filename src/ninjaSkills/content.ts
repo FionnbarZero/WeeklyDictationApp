@@ -6,7 +6,8 @@ import { isGrade5AssessmentSource } from '../grade5PresentationPreview/sourceIde
 import { grade5ReadingReviewPreview } from '../grade5RecognitionReview/policy.ts'
 import type { LearningHubActivity } from '../learningHub/contracts.ts'
 import { isExactPinyin } from '../learningModules/dictation-streak/runtime/pinyin.ts'
-import { LEARNING_MODULE_CATALOG, learningModuleCatalogEntry } from './catalog.ts'
+import { LEARNING_MODULE_CATALOG, learningModuleCatalogEntry, learningModuleVisible } from './catalog.ts'
+import { supportedForgeWord } from './radicalForgeFacts.ts'
 import type {
   LearningModuleCapability,
   LearningModuleChoice,
@@ -435,7 +436,7 @@ export function learningModuleCapabilities(
   cohort: LearningModuleCohort | null,
   profile: NinjaSkillsProfile,
 ): readonly LearningModuleCapability[] {
-  return LEARNING_MODULE_CATALOG.map((entry) => learningModuleCapability(entry.id, cohort, profile))
+  return LEARNING_MODULE_CATALOG.filter(entry => learningModuleVisible(entry.id, profile.grade)).map((entry) => learningModuleCapability(entry.id, cohort, profile))
 }
 
 export function learningModuleCapability(
@@ -448,6 +449,7 @@ export function learningModuleCapability(
   if (!cohort || !cohort.provenance.length || cohort.grade !== profile.grade)
     return unavailable(id, `Validated ${profile.grade} source targets are needed for this game.`)
   const builders = {
+    'radical-forge': forgePack,
     'dictation-streak': dictationPack,
     'speed-match': speedMatchPack,
     'target-blast': targetBlastPack,
@@ -463,6 +465,17 @@ export function learningModuleCapability(
     profile,
     visit,
   )
+}
+
+function forgePack(cohort: LearningModuleCohort, profile: NinjaSkillsProfile, visit = 0): LearningModuleCapability {
+  if (profile.grade !== 'Kindergarten') return unavailable('radical-forge', 'Radical Forge is available in Kindergarten.')
+  const eligible = distinctTermsByText(cohort.terms.filter(term => term.tier === 'tier-1' && term.role !== 'choice-only')).filter(term => supportedForgeWord(term.text) && (Array.from(term.text).length === 1 || Boolean(term.meaning && term.pinyinText)))
+  const terms = rotatingGameTerms('radical-forge', eligible, profile.maximumItems['radical-forge'], visit)
+  if (!terms.length) return unavailable('radical-forge', 'Stroke pieces for these assigned writing words are not ready yet.')
+  return ready({ moduleId: 'radical-forge', title: learningModuleCatalogEntry('radical-forge').title, cohort,
+    ...selectedScope('radical-forge', cohort, terms.length, eligible.length, visit),
+    rounds: terms.map(term => ({ id: `forge:${term.occurrenceId}`, targetId: term.occurrenceId, targetText: term.text, audioText: term.text,
+      ...(term.meaning ? { cueText: term.meaning } : {}), ...(term.pinyinText ? { pinyinText: term.pinyinText } : {}) })) })
 }
 
 export function learningModuleActivities<Launch>(

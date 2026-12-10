@@ -1033,7 +1033,7 @@ function FamilyPreview() {
           now: () => new Date().toISOString(),
         })
       } else if (
-        ['memory-flip', 'sentence-scramble', 'context-gap-dash', 'speed-match', 'target-blast'].includes(
+        ['memory-flip', 'sentence-scramble', 'context-gap-dash', 'speed-match', 'target-blast', 'radical-forge'].includes(
           slot.game?.pack.moduleId || '',
         ) &&
         !gameSession
@@ -1391,6 +1391,7 @@ function FamilyPreview() {
       {child && practiceReady && tab === 'games' && !pack && (
         <section className="beta-panel">
           <h1>Practice your Ninja Skills</h1>
+          {child.grade === 'Kindergarten' && <p>Radical Forge uses the current writing targets.</p>}
           <p>
             Games use the most recent earlier week with relevant targets, separately for writing and reading. Writing:{' '}
             {earlierWriting[0]?.dateRange || 'No earlier targets'}. Reading:{' '}

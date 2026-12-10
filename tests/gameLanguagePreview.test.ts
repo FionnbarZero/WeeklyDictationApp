@@ -319,12 +319,22 @@ for (const cohort of newlySupported) {
     )
     const games = reinforcementGames(withGameLanguage(source.datasets), '2026-11-02', cohort.grade)
     for (const game of games) {
+      const moduleId = game.capability.status === 'ready' ? game.capability.pack.moduleId : game.capability.moduleId
+      if (moduleId === 'radical-forge') {
+        // Forge uses current writing, not this test's earlier reinforcement pool.
+        assert.deepEqual(
+          game.datasets.map((d) => d.id),
+          [source.datasets[0].id],
+        )
+        assert.equal(game.capability.status, 'unavailable')
+        if (game.capability.status === 'unavailable') assert.match(game.capability.reason, /Stroke pieces/)
+        continue
+      }
       assert.deepEqual(
         game.datasets.map((d) => d.id),
         [current.id],
         'never borrow unrelated words to make a game ready',
       )
-      const moduleId = game.capability.status === 'ready' ? game.capability.pack.moduleId : game.capability.moduleId
       if (cohort.slug === 'kindergarten' && moduleId === 'context-gap-dash') {
         assert.equal(game.capability.status, 'unavailable')
         if (game.capability.status === 'unavailable')

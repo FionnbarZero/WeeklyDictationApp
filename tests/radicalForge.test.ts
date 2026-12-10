@@ -1,0 +1,209 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { inspectSnapshot } from '../src/familyBeta/curriculum.ts'
+import { reinforcementGames } from '../src/familyBeta/gamePools.ts'
+import { masteredGamesForGrade } from '../src/grade5PresentationPreview/masteredGames.ts'
+import { KINDER_WEEK_17 } from '../src/learningModules/radical-forge/data/kinderWeek17.ts'
+import { learningModuleCapabilities, learningModuleCapability } from '../src/ninjaSkills/content.ts'
+import type { LearningModuleAttempt, LearningModulePack } from '../src/ninjaSkills/contracts.ts'
+import { openGameSession } from '../src/ninjaSkills/gameSession.ts'
+import {
+  checkpointGameAnswer,
+  completeGameCheckpoint,
+  startGameCheckpoint,
+  validateGameCompletion,
+} from '../src/ninjaSkills/progress.ts'
+import { createGameProgressStore } from '../src/ninjaSkills/progressStore.ts'
+import { NINJA_SKILLS_PROFILES } from '../src/ninjaSkills/profiles.ts'
+import { RADICAL_FORGE_FACTS } from '../src/ninjaSkills/radicalForgeFacts.ts'
+import { assertGamePack, reviewGameAnswer } from '../src/ninjaSkills/review.ts'
+import { newWords, tab, weeklyPlan } from './fixtures/kindergartenCalendar.ts'
+
+const now = '2026-12-10T18:00:00.000Z'
+// Matches the read-only teacher-sheet check: Week 17 12/07, B5, 木、车.
+const source = tab(
+  968150633,
+  'Week 17 12/07',
+  'Unit 3 Long Ago and Now\nWriting character 木、车\nHigh frequency word 玩具、汽车、方',
+)
+const datasets = inspectSnapshot(weeklyPlan([source, newWords], '2026-12-10')).datasets
+function pack() {
+  const capability = reinforcementGames(datasets, '2026-12-07', 'Kindergarten').find(
+    (item) => item.capability.status === 'ready' && item.capability.pack.moduleId === 'radical-forge',
+  )!.capability
+  assert.equal(capability.status, 'ready')
+  if (capability.status !== 'ready' || capability.pack.moduleId !== 'radical-forge')
+    throw new Error('Missing Forge lesson.')
+  return capability.pack
+}
+function answer(value: Extract<LearningModulePack, { moduleId: 'radical-forge' }>, index = 0): LearningModuleAttempt {
+  const round = value.rounds[index]
+  return {
+    gameId: value.moduleId,
+    promptId: round.id,
+    targetId: round.targetId,
+    correct: true,
+    assessmentMode: 'self-assessment',
+    response: Array.from(round.targetText).flatMap((character) =>
+      RADICAL_FORGE_FACTS[character as keyof typeof RADICAL_FORGE_FACTS].strokes.map((stroke) =>
+        stroke.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' '),
+      ),
+    ),
+  }
+}
+
+test('Kindergarten Forge uses the current writing source only; other games, grades and Spirit Realm keep their menus', () => {
+  const games = reinforcementGames(datasets, '2026-12-07', 'Kindergarten')
+  const value = pack()
+  assert.deepEqual(
+    value.rounds.map((round) => round.targetText),
+    ['木', '车'],
+  )
+  assert.equal(value.cohort.provenance[0].source.sourceUnitId, '968150633')
+  assert.equal(value.cohort.label, 'Current writing targets')
+  assertGamePack(value)
+  const otherWriting = games.find(
+    (item) =>
+      (item.capability.status === 'ready' ? item.capability.pack.moduleId : item.capability.moduleId) ===
+      'context-gap-dash',
+  )
+  assert.ok(otherWriting?.datasets.every((dataset) => dataset.startDate < '2026-12-07'))
+  for (const grade of ['Grade 2', 'Grade 5'] as const) {
+    assert.ok(
+      !reinforcementGames(datasets, '2026-12-07', grade).some(
+        (item) =>
+          (item.capability.status === 'ready' ? item.capability.pack.moduleId : item.capability.moduleId) ===
+          'radical-forge',
+      ),
+    )
+    assert.ok(
+      !learningModuleCapabilities(value.cohort, NINJA_SKILLS_PROFILES[grade]).some(
+        (item) => (item.status === 'ready' ? item.pack.moduleId : item.moduleId) === 'radical-forge',
+      ),
+    )
+  }
+  assert.ok(
+    !masteredGamesForGrade(datasets, [], 'child', 'Kindergarten').some(
+      (item) =>
+        (item.capability.status === 'ready' ? item.capability.pack.moduleId : item.capability.moduleId) ===
+        'radical-forge',
+    ),
+  )
+  const future = inspectSnapshot(weeklyPlan([tab(9, 'Week 18 12/14', 'Writing character 火、飞'), source])).datasets
+  const current = reinforcementGames(future, '2026-12-07', 'Kindergarten')[0].capability
+  assert.equal(current.status, 'ready')
+  if (current.status === 'ready' && 'rounds' in current.pack)
+    assert.deepEqual(
+      current.pack.rounds.map((round) => round.targetText),
+      ['木', '车'],
+    )
+  assert.equal(reinforcementGames(future, '2026-12-14', 'Kindergarten')[0].capability.status, 'unavailable')
+})
+
+test('the host reviewer uses exactly the frozen puzzle stroke guides and rejects wrong order, direction, missing and malformed ink', () => {
+  for (const target of KINDER_WEEK_17)
+    assert.deepEqual(RADICAL_FORGE_FACTS[target.targetText as keyof typeof RADICAL_FORGE_FACTS].strokes, target.strokes)
+  const value = pack(),
+    valid = answer(value)
+  assert.equal(reviewGameAnswer(value, valid).correct, true)
+  const paths = [...(valid.response as string[])]
+  for (const response of [
+    [paths[1], paths[0], ...paths.slice(2)],
+    paths.slice(1),
+    [...paths, paths[0]],
+    ['MNaN NaN', ...paths.slice(1)],
+    ['M0 0 L100 100', ...paths.slice(1)],
+  ])
+    assert.throws(() => reviewGameAnswer(value, { ...valid, response }))
+  assert.throws(() => reviewGameAnswer(value, { ...valid, correct: 1 as unknown as boolean }))
+  assert.throws(() => reviewGameAnswer(value, { ...valid, targetId: 'different-child-target' }))
+  const reversed = [...RADICAL_FORGE_FACTS.木.strokes[0]]
+    .reverse()
+    .map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`)
+    .join(' ')
+  assert.throws(() => reviewGameAnswer(value, { ...valid, response: [reversed, ...paths.slice(1)] }))
+})
+
+test('whole-word mode requires fresh ordered ink for both characters, and persists reviewed facts without ink', () => {
+  const base = pack()
+  const word = { ...base.cohort.terms[0], text: '木车', meaning: 'wooden cart', pinyinText: 'mù chē' }
+  const capability = learningModuleCapability(
+    'radical-forge',
+    { ...base.cohort, terms: [word] },
+    NINJA_SKILLS_PROFILES.Kindergarten,
+  )
+  assert.equal(capability.status, 'ready')
+  if (capability.status !== 'ready' || capability.pack.moduleId !== 'radical-forge')
+    throw new Error('Missing word test.')
+  const value = capability.pack,
+    valid = answer(value)
+  assert.equal((valid.response as string[]).length, 8)
+  assert.throws(() => reviewGameAnswer(value, { ...valid, response: (valid.response as string[]).slice(0, 4) }))
+  let checkpoint = startGameCheckpoint(
+    { childId: 'child-k', grade: 'Kindergarten', week: '2026-12-07', gameId: value.moduleId },
+    value,
+    'attempt-k',
+    'writer-k',
+    now,
+  )
+  checkpoint = checkpointGameAnswer(checkpoint, { ...valid, correct: false }, now)
+  checkpoint = checkpointGameAnswer(checkpoint, valid, now)
+  const completion = completeGameCheckpoint(checkpoint, now)
+  validateGameCompletion(completion)
+  assert.equal(completion.result.childId, 'child-k')
+  assert.equal(completion.result.attempted, 2)
+  assert.equal(completion.result.correct, 1)
+  assert.doesNotMatch(JSON.stringify(completion), /M22\.80|assessmentMode|responseKind|"response"|"strokes"|"outlines"/)
+})
+
+test('saving retries the exact pending word once; reopening resumes the next word and keeps child ownership', async () => {
+  const values = new Map<string, string>()
+  let fail = false
+  const storage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      if (fail) {
+        fail = false
+        throw new Error('Synthetic storage failure')
+      }
+      values.set(key, value)
+    },
+    removeItem: (key: string) => {
+      values.delete(key)
+    },
+    key: (index: number) => [...values.keys()][index] ?? null,
+    get length() {
+      return values.size
+    },
+  }
+  const store = createGameProgressStore(storage, 'test-family'),
+    value = pack()
+  const scope = {
+    childId: 'child-k',
+    grade: 'Kindergarten' as const,
+    week: '2026-12-07',
+    gameId: 'radical-forge' as const,
+  }
+  let uid = 0
+  const options = {
+    store,
+    scope,
+    pack: value,
+    writerId: 'writer-k',
+    uuid: () => `identity-${++uid}`,
+    now: () => now,
+    delivered: () => false,
+  }
+  const session = await openGameSession(options)
+  fail = true
+  await assert.rejects(session.review(answer(value)), /Synthetic/)
+  await assert.rejects(session.review(answer(value, 1)), /pending turn/)
+  await session.review(answer(value))
+  assert.equal(session.checkpoint().prompts[0].attempted, 1)
+  const resumed = await openGameSession(options)
+  assert.deepEqual(resumed.initial.cleared, [value.rounds[0].id])
+  await resumed.review(answer(value, 1))
+  assert.equal(store.completions('child-k')[0].result.attempted, 2)
+  assert.equal(store.completions('different-child').length, 0)
+  assert.doesNotMatch(JSON.stringify([...values.values()]), /M22\.80|"response"|"strokes"/)
+})

@@ -11,6 +11,14 @@ export type LearningModuleCatalogEntry = {
 
 export const LEARNING_MODULE_CATALOG = [
   {
+    id: 'radical-forge',
+    title: 'Radical Forge',
+    eyebrow: 'Tier 1 · Build and write',
+    description: 'Fit stroke pieces together, write from memory, then bring your creation to life.',
+    icon: '⚒️',
+    missingDataDescription: 'verified stroke pieces for the assigned writing words',
+  },
+  {
     id: 'dictation-streak',
     title: 'Dictation Streak',
     eyebrow: 'Tier 1 + Tier 2',
@@ -62,4 +70,8 @@ export const LEARNING_MODULE_CATALOG = [
 
 export function learningModuleCatalogEntry(id: LearningModuleId) {
   return LEARNING_MODULE_CATALOG.find((entry) => entry.id === id)!
+}
+
+export function learningModuleVisible(id: LearningModuleId, grade: string) {
+  return id !== 'radical-forge' || grade === 'Kindergarten'
 }
