@@ -2,6 +2,8 @@
 
 ## Academy integration
 
+An unfinished Forge round has a clearly labeled **Resume Radical Forge** card, including its original practice week. It keeps its pinned words even if the teacher changes that week's list or a newer week arrives. After completion, fresh games use the current assignment. The saved-word view lease and checkpoint use the original week. Existing Academy games retain their session-only policy. Release packages must apply the complete `scripts/academyReleaseBuild.ts` environment; legacy family-sync packages are a separate compatibility check, not a live Academy candidate.
+
 This folder is a frozen copy of the owner-approved EduGames prototype, imported on December 10, 2026. `prototype-source.json` records the original file hashes; the original EduGames files are untouched. The sections below describe that prototype, including its separate Grade 2 test exports. Academy exposes only the Kindergarten game under **Practice your Ninja Skills**. It is not added to Grade 2, Grade 5, Spirit Realm, acquisition, or Final Boss.
 
 The Academy adapter (`familyBeta/RadicalForgeGame.tsx`) selects the latest arrived Kindergarten writing lesson using the existing curriculum source, rather than substituting the demonstration deck. The live teacher sheet was checked read-only on December 10: **Week 17 12/07, B5, 木、车**. Verified local stroke pieces currently cover those two characters only. Unsupported later words stay unavailable until their guides are added; no fallback to an older lesson or Grade 2 examples occurs.

@@ -7,7 +7,7 @@ const SavedLearningGame = lazy(() => import('./SavedLearningGame.tsx').then((m) 
 
 /** Family persistence stays outside the reusable standalone game modules. */
 export function FamilyLearningModuleHost(
-  props: LearningModuleHostProps & { onSavedComplete: (result: BetaResult) => void },
+  props: LearningModuleHostProps & { onSavedComplete: (result: BetaResult) => void; resumeWeek?: string },
 ) {
   // Existing Academy games keep their session-only policy. Forge alone uses
   // reviewed word checkpoints in both supported family configurations.
@@ -24,6 +24,7 @@ export function FamilyLearningModuleHost(
       playAudio={props.playAudio}
       onExit={props.onExit}
       onComplete={props.onSavedComplete}
+      resumeWeek={props.pack.moduleId === 'radical-forge' ? props.resumeWeek : undefined}
     />
   ) : (
     <LearningModuleHost {...props} />

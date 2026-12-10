@@ -18,7 +18,7 @@ const snapshot = weeklyPlan(
 )
 inspectSnapshot(snapshot)
 
-async function open(page: Page, embedded = false, academy = false) {
+async function open(page: Page, embedded = false, academy = false, resume = false) {
   await page.goto('/?grade=kindergarten')
   if (academy) await expect(page).toHaveTitle('Mandarin Ninja Academy · Family app')
   if (embedded || academy)
@@ -28,6 +28,10 @@ async function open(page: Page, embedded = false, academy = false) {
       .click()
   else await page.getByRole('button', { name: 'Ninja Skills', exact: true }).click()
   const menu = embedded || academy ? page.frameLocator('iframe:visible') : page
+  if (resume) {
+    await expect(menu.getByRole('button', { name: 'Resume Radical Forge', exact: true })).toBeVisible()
+    await expect(menu.getByText('Resume saved writing words from 2026-12-07.', { exact: false })).toBeVisible()
+  }
   await menu.getByRole('button', { name: /^(Resume )?Radical Forge$/ }).click()
   const frame = page.frameLocator('iframe:visible')
   await expect(frame.locator('.rf-shell')).toBeVisible()
@@ -159,8 +163,22 @@ export function registerForgeChecks(academy: boolean) {
     const first = (await checkpoints(page))[0]
     expect(first.cleared).toHaveLength(1)
     expect(first.prompts[0].attempted).toBe(1)
-    // Returning through the Academy menu uses the same saved session.
-    frame = await open(page, true, academy)
+    // A same-week teacher correction must not hide or replace the pinned round.
+    const revised = weeklyPlan(
+      [
+        tab(
+          968150633,
+          'Week 17 12/07',
+          'Unit 3 Long Ago and Now\nWriting character 火、飞\nHigh frequency word 火车、飞机、看',
+        ),
+        newWords,
+      ],
+      '2026-12-10',
+    )
+    await page.route('**/curriculum/beta/kindergarten.json*', (route) =>
+      route.fulfill({ contentType: 'application/json', body: JSON.stringify(revised) }),
+    )
+    frame = await open(page, true, academy, true)
     await expect(frame.getByRole('img', { name: 'Puzzle demonstration for 车' })).toBeVisible()
     await writing(page, frame, 1)
     // Queue a lock between the last reviewed word and aggregate delivery.
@@ -207,7 +225,8 @@ export function registerForgeChecks(academy: boolean) {
     await expect(frame.locator('.rf-collection strong')).toHaveText('车')
     await page.getByRole('button', { name: 'Close and return', exact: true }).click()
     await expect(frame.locator('.rf-shell')).toHaveCount(0)
-    await expect(frame.getByRole('button', { name: /^(Resume )?Radical Forge$/ })).toBeVisible()
+    await expect(frame.getByRole('heading', { name: 'Radical Forge', exact: true })).toBeVisible()
+    await expect(frame.getByRole('button', { name: 'Resume Radical Forge', exact: true })).toHaveCount(0)
     const records = await page.evaluate(() =>
       Object.keys(localStorage)
         .filter((key) => key.startsWith('family-beta-games-v1:') || key.startsWith('family-beta-preview-results-v1:'))

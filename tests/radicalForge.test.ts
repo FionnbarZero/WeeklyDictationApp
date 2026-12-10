@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { inspectSnapshot } from '../src/familyBeta/curriculum.ts'
 import { reinforcementGames } from '../src/familyBeta/gamePools.ts'
+import { forgeResumeCheckpoint } from '../src/familyBeta/forgeResume.ts'
 import { masteredGamesForGrade } from '../src/grade5PresentationPreview/masteredGames.ts'
 import { KINDER_WEEK_17 } from '../src/learningModules/radical-forge/data/kinderWeek17.ts'
 import { assessNextStroke, recordedStroke } from '../src/learningModules/radical-forge/runtime/strokeAssessment.ts'
@@ -215,10 +216,25 @@ test('saving retries the exact pending word once; reopening resumes the next wor
   await assert.rejects(session.review(answer(value, 1)), /pending turn/)
   await session.review(answer(value))
   assert.equal(session.checkpoint().prompts[0].attempted, 1)
+  const owner = {
+    familyId: 'test-family',
+    writerId: 'writer-k',
+    profile: { id: 'child-k', nickname: 'K', grade: 'Kindergarten' as const, active: true },
+    week: '2026-12-14',
+    stillOwner: () => true,
+  }
+  const pinned = forgeResumeCheckpoint(storage, owner, [])!
+  assert.equal(pinned.scope.week, '2026-12-07')
+  assert.deepEqual('rounds' in pinned.pack && pinned.pack.rounds.map((round) => round.targetText), ['木', '车'])
+  assert.equal(forgeResumeCheckpoint(storage, { ...owner, familyId: 'other-family' }, []), null)
+  assert.equal(forgeResumeCheckpoint(storage, { ...owner, profile: { ...owner.profile, id: 'other-child' } }, []), null)
+  assert.throws(() => forgeResumeCheckpoint(storage, { ...owner, stillOwner: () => false }, []), /learner changed/)
   const resumed = await openGameSession(options)
   assert.deepEqual(resumed.initial.cleared, [value.rounds[0].id])
   await resumed.review(answer(value, 1))
   assert.equal(store.completions('child-k')[0].result.attempted, 2)
+  assert.ok(forgeResumeCheckpoint(storage, owner, []), 'undelivered completion remains resumable')
+  assert.equal(forgeResumeCheckpoint(storage, owner, [store.completions('child-k')[0].result]), null)
   assert.equal(store.completions('different-child').length, 0)
   assert.doesNotMatch(JSON.stringify([...values.values()]), /M22\.80|"response"|"strokes"/)
 })

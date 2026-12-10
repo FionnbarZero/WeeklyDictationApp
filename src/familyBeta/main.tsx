@@ -781,16 +781,19 @@ function FamilyPreview() {
     /* Preserve an unreadable history; do not start a replacement round. */
   }
   const savedOwner = child ? `${scope}:${child.id}:${child.grade}` : ''
-  // Session-only games must ignore the entire legacy resume route, not just its
-  // pack: the label and launch week otherwise reintroduce the old lesson scope.
-  // Leave the underlying checkpoints intact for older clients/recovery.
+  // Existing session-only games ignore the legacy resume route. Forge alone
+  // can resume its pinned words and original week in the Academy configuration.
   const savedByModule =
-    (!regressionPreview || savedGameRecoveryExample) &&
-    savedGames.owner === savedOwner &&
-    !savedGames.warning &&
-    completedGames &&
-    child
-      ? resumableGameCheckpoints(savedGames.checkpoints, completedGames, child.id, child.grade)
+    savedGames.owner === savedOwner && !savedGames.warning && completedGames && child
+      ? resumableGameCheckpoints(
+          savedGames.checkpoints.filter(
+            (checkpoint) =>
+              !regressionPreview || savedGameRecoveryExample || checkpoint.scope.gameId === 'radical-forge',
+          ),
+          completedGames,
+          child.id,
+          child.grade,
+        )
       : new Map<string, GameCheckpoint>()
   const capabilities = reinforcementGames(
     practiceDatasets,
@@ -1033,9 +1036,14 @@ function FamilyPreview() {
           now: () => new Date().toISOString(),
         })
       } else if (
-        ['memory-flip', 'sentence-scramble', 'context-gap-dash', 'speed-match', 'target-blast', 'radical-forge'].includes(
-          slot.game?.pack.moduleId || '',
-        ) &&
+        [
+          'memory-flip',
+          'sentence-scramble',
+          'context-gap-dash',
+          'speed-match',
+          'target-blast',
+          'radical-forge',
+        ].includes(slot.game?.pack.moduleId || '') &&
         !gameSession
       )
         throw new Error('Wait for the saved game to open before discarding it.')

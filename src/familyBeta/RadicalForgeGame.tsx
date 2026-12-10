@@ -20,6 +20,7 @@ export function RadicalForgeGame({
   onAttempt,
   onComplete,
   onExit,
+  resumeWeek,
 }: {
   readonly pack: ForgePack
   readonly playAudio: PlayLearningModuleAudio
@@ -27,6 +28,7 @@ export function RadicalForgeGame({
   readonly onAttempt?: (attempt: LearningModuleAttempt) => void | Promise<unknown>
   readonly onComplete: (summary: LearningModuleSummary) => void | Promise<unknown>
   readonly onExit: () => void
+  readonly resumeWeek?: string
 }) {
   const [position, setPosition] = useState(() => {
     const first = pack.rounds.findIndex((round) => !cleared.includes(round.id))
@@ -127,6 +129,7 @@ export function RadicalForgeGame({
     <div
       className="forge-integrated"
       data-report-activity="Radical Forge"
+      data-report-week={resumeWeek}
       data-report-game="radical-forge"
       data-report-phase={saving || error ? 'save-writing-word' : 'game'}
     >
@@ -149,7 +152,7 @@ export function RadicalForgeGame({
             key={round.id}
             targets={targets}
             profileId="kinder"
-            lessonLabel={`${pack.cohort.label} · Word ${position + 1} of ${pack.rounds.length}`}
+            lessonLabel={`${resumeWeek ? `Saved words · ${resumeWeek}` : pack.cohort.label} · Word ${position + 1} of ${pack.rounds.length}`}
             completionLabel={position + 1 < pack.rounds.length ? 'Next word' : 'Back to Ninja Skills'}
             lessonMode={targets.length > 1 ? 'word' : 'characters'}
             playWord={playAudio}
